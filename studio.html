@@ -4509,8 +4509,29 @@
         if ($('recBtn').disabled) { status('Turning on the camera…'); await startCamera(); }
         if ($('recBtn').disabled) { status('The camera did not start. Allow the camera and microphone, then try again.'); return; }
         $('spPlayer').pause(); $('spPlayer').style.display = 'none';
+        // A simple-mode scene is the script and nothing else (found by test, 2026-11-20): no show intro and no
+        // "coming up next" end screen, which belong to the full studio's whole-episode recording and carry its
+        // show title. The ticks are put back when the recording ends.
+        simpleRec = { intro: $('introOn').checked, end: $('endOn').checked };
+        $('introOn').checked = false; $('endOn').checked = false;
         $('recBtn').click();
       };
+      // And it stops by itself: a moment after the last word, so the last caption is seen.
+      let simpleRec = null;
+      const SIMPLE_TAIL_MS = 1500;
+      const origReachedEnd = _promptReachedEnd;
+      _promptReachedEnd = function () {
+        const r = origReachedEnd.apply(this, arguments);
+        if (simpleRec && recording) setTimeout(() => { if (simpleRec && recording && recorder && recorder.state === 'recording') recorder.stop(); }, SIMPLE_TAIL_MS);
+        return r;
+      };
+      // Put the intro and end-screen ticks back once the recording has ended (or never started within 20 s).
+      setInterval(() => {
+        if (!simpleRec) return;
+        if (recording) { simpleRec.started = true; return; }
+        simpleRec.asked = simpleRec.asked || Date.now();
+        if (simpleRec.started || Date.now() - simpleRec.asked > 20000) { $('introOn').checked = simpleRec.intro; $('endOn').checked = simpleRec.end; simpleRec = null; }
+      }, 250);
       setInterval(() => { const live = typeof recording !== 'undefined' && recording; $('spRec').classList.toggle('live', !!live); $('spRec').textContent = live ? '■ Stop' : (scenes[cur] && scenes[cur].url ? '● Record another take' : '● Record this scene'); }, 300);
 
       // ── Save: one scene saves as it is; several are spliced in order ────────────
