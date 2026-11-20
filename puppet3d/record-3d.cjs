@@ -21,7 +21,7 @@ const server = http.createServer((q, r) => {
     args: ['--autoplay-policy=no-user-gesture-required', '--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=d3d11', '--enable-unsafe-swiftshader'] });
   const p = await b.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warn') errs.push(m.text()); });
   await p.setViewport({ width: 1280, height: 720 });
-  await p.goto('http://127.0.0.1:8911/puppet3d/stage.html?manifest=' + encodeURIComponent(MANIFEST));
+  await p.goto('http://127.0.0.1:8911/puppet3d/stage.html?manifest=' + encodeURIComponent(MANIFEST) + (process.env.TALL ? '&tall=1' : '') + (process.env.LEAD ? '&lead=' + process.env.LEAD : ''));
   const ok = await p.waitForFunction(() => window.ready, { timeout: 180000 }).then(() => true, () => false);
   if (!ok) { console.log('the stage never got ready:', errs); await b.close(); server.close(); process.exit(1); }
   console.log('gpu:', await p.evaluate(() => { const g = document.createElement('canvas').getContext('webgl2'); const d = g && g.getExtension('WEBGL_debug_renderer_info'); return d ? g.getParameter(d.UNMASKED_RENDERER_WEBGL) : 'unknown'; }));
@@ -29,7 +29,8 @@ const server = http.createServer((q, r) => {
     const [OUT, TIMES] = ARGS, times = TIMES.split(',').map(Number), shots = [];
     for (const t of times) { await p.evaluate((t) => window.renderAt(t), t); shots.push(await p.evaluate(() => document.getElementById('out').toDataURL('image/jpeg', 0.8))); }
     const sheet = await p.evaluate(async (shots, times) => {
-      const c = document.createElement('canvas'), cols = 2, w = 960, h = 540; c.width = cols * w; c.height = Math.ceil(shots.length / cols) * h; const g = c.getContext('2d');
+      const tall = document.getElementById('out').height > document.getElementById('out').width;
+      const c = document.createElement('canvas'), cols = tall ? 4 : 2, w = tall ? 360 : 960, h = tall ? 640 : 540; c.width = cols * w; c.height = Math.ceil(shots.length / cols) * h; const g = c.getContext('2d');
       for (let i = 0; i < shots.length; i++) { const im = new Image(); im.src = shots[i]; await im.decode(); g.drawImage(im, (i % cols) * w, Math.floor(i / cols) * h, w, h); g.fillStyle = '#000a'; g.fillRect((i % cols) * w, Math.floor(i / cols) * h, 120, 40); g.fillStyle = '#fff'; g.font = '28px sans-serif'; g.fillText(times[i] + ' s', (i % cols) * w + 10, Math.floor(i / cols) * h + 30); }
       return c.toDataURL('image/jpeg', 0.82);
     }, shots, times);

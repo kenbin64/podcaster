@@ -34,8 +34,11 @@ const LOOKS = {
   marlin:  { model: 'black-marlin', x: 1.6, fish: true },
 };
 
-const W = 1920, H = 1080;
+// ?tall=1: an upright 1080 x 1920 frame (phones), the camera on whoever is talking the whole time.
+const TALL = new URLSearchParams(location.search).get('tall') === '1';
+const W = TALL ? 1080 : 1920, H = TALL ? 1920 : 1080;
 const out = document.getElementById('out'), octx = out.getContext('2d');
+out.width = W; out.height = H; if (TALL) out.style.aspectRatio = '9 / 16';
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
 renderer.setSize(W, H, false); renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping;
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(32, W / H, 0.05, 50);
@@ -46,7 +49,9 @@ const panel = await (await fetch('/abs?path=' + encodeURIComponent(manifestPath)
 const audioCtx = new AudioContext();
 const loadAudio = async (p) => audioCtx.decodeAudioData(await (await fetch('/abs?path=' + encodeURIComponent(p))).arrayBuffer());
 const lookOf = (c) => LOOKS[c.look] || LOOKS.ken;
-const timeline = await buildTimeline(panel, loadAudio, (c) => lookOf(c).x);
+// ?lead=ms: silence before the first line (default 400), so a clip can be lined up with sound played elsewhere.
+const leadQ = new URLSearchParams(location.search).get('lead');
+const timeline = await buildTimeline(panel, loadAudio, (c) => lookOf(c).x, leadQ !== null ? { leadMs: Number(leadQ) } : {});
 
 buildSet(scene, timeline.people.map((p) => ({ x: lookOf(p).x, noMic: !!lookOf(p).fish })));
 
@@ -66,7 +71,9 @@ function closeOn(p) {
   const f = p.actor.face; return { pos: new THREE.Vector3(f.x * 0.82, f.noseY + 0.02, 1.75), look: new THREE.Vector3(f.x, f.noseY - 0.14, 0), fov: 30 };
 }
 const byName = Object.fromEntries(timeline.people.map((p) => [p.name, p]));
-const shots = timeline.lines.map((l, i) => ({ t: i === 0 ? 0 : l.start - 150, shot: i === 0 || i % 4 === 3 ? WIDE : closeOn(byName[l.who]) }));
+// Tall: a head-and-shoulders shot of the speaker, a little wider than the close-up so the shoulders and desk show.
+const tallOn = (p) => { const s = closeOn(p); s.pos.z += 0.55; s.pos.y -= 0.05; s.fov = 36; return s; };
+const shots = timeline.lines.map((l, i) => ({ t: i === 0 ? 0 : l.start - 150, shot: TALL ? tallOn(byName[l.who]) : (i === 0 || i % 4 === 3 ? WIDE : closeOn(byName[l.who])) }));
 function aimCamera(ms) {
   let s = shots[0]; for (const x of shots) { if (x.t <= ms) s = x; else break; }
   const since = (ms - s.t) / 1000, drift = Math.min(since, 8) * 0.025;

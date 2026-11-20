@@ -28,10 +28,15 @@ Fields are separated by `|`. The first word picks the cue, and is not case-sensi
 | `{section \| Title \| subtitle}` | The same, with a subtitle. |
 | `{section \| Title \| style}` | The same, with one of the styles `wipe`, `slide`, `pop` or `butterfly`. |
 | `{fx \| name}` | A sound and visual effect. `{sfx …}` and `{effect …}` work too. Names below. |
-| `{music \| mood}` / `{music \| off}` | Starts, changes or stops the adaptive score. Needs "Follow script" ticked in the Score panel. |
+| `{music \| mood}` / `{music \| off}` | Starts, changes or stops the adaptive score. Moods: `warm`, `hopeful`, `reflective`, `tense`, `triumphant`, `game`. Needs "Follow script" ticked in the Score panel. |
+| `{music \| custom \| title}` | An original song made by geometry, its own for each title ([how](MUSIC.md)). `{music \| custom 80s \| title}` plays it in a techy 80s style. |
+| `{pop POS \| words}` | A big, fun caption that bounces in, in a bold cartoon font. Positions `top`, `mid` or `bot`; the default is `top`. `{cleartext}` removes it. |
+| `{transition \| style}` | A quick transition with no title card, revealing what comes next: `fade`, `wipe` or `flash`. Put it right before a picture or video cue. |
 | `{theme \| name}` | Sets a recurring melody, derived from the name. |
 | `{recap \| a; b; c}` | Points for the end screen's "Today:" list. The last recap in the script is the one used. |
 | `{scene \| topic}` / `{take}` | Where the director splits the script into takes (see below). |
+
+**Videos can start partway in:** `{full | clip.webm @6}` plays `clip.webm` from 6 seconds, a trim with no editor. Clip to clip, the last frame holds until the next clip is ready, so a cut never flashes.
 
 **Files** in `news`, `full`, `left` and `right` are matched by file name against the media you loaded. If a file is missing, a labeled placeholder holds its place, and the script view lists the missing files in red.
 

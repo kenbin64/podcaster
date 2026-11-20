@@ -9,3 +9,13 @@ puppet/*.webm
 puppet/demo/__pycache__/
 
 projects/*/voices/
+
+# finished videos, clips and narration audio for the ads (large; rebuilt by each project's capture and video scripts)
+projects/*/clips/*.webm
+projects/*/clips/*.mp4
+projects/*/clips/*-frames.png
+projects/*/*.mp4
+projects/*/*.webm
+projects/*/video/audio/
+projects/*/video/timeline.json
+projects/*/capture/*.cast.json

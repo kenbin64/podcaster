@@ -14,6 +14,11 @@ This is a portfolio project, built to demonstrate my work.
 - **A director for takes.** It splits the script into scenes, waits until your delivery is in range, records each take, lets you pick the keeper with a double-click, and assembles the keepers with transitions.
 - **AI script writing, on your machine.** Describe the topic and the studio's local AI (Ollama) writes a script in the cue format, or rewrites a scene on request. Nothing leaves your computer.
 - **The look.** Backdrops, background removal (MediaPipe, on-device), props, spotlights, an animated intro and end screen, sound and visual effects, and an adaptive music score.
+- **Music made by geometry.** `{music | custom | any title}` plays an original song made on the spot by geometry: the saddle surface z = x·y is played as an instrument, where a point's height is its pitch and its place is its tone colour. Bass, chords, lead, high notes and drums each walk their own path on the surface, in a steady four beats with golden-ratio phrasing. Each title gives its own song. See [Music made by geometry](docs/MUSIC.md).
+
+## No AI needed, not a single token
+
+Everything above is ordinary software running in your browser: the teleprompter, the cues, the captions, the transitions, the director and the music. Write a script, read it, and the video is finished, without one AI call and without one token spent. AI is included, but anything can be done by hand or with AI's help, your choice: the local script writer (Ollama) and image generation are there when you want them.
 
 ## Start it
 
@@ -37,9 +42,10 @@ Optional, for AI writing: install [Ollama](https://ollama.com) and run `ollama p
 - [Writing scripts that bring their own visuals](docs/WRITING-SCRIPTS-WITH-ASSETS.md): how to write so the right picture lands on the right word
 - [Writing scripts with AI](docs/AI-SCRIPTS.md): the studio's local AI, or any chatbot
 - [How the demo videos were made](docs/DEMO-VIDEO.md): a narrated walkthrough, and a complete episode with no host and no editing
+- [Music made by geometry](docs/MUSIC.md): how the custom songs are made, and why there is nothing to license
 
 ## Credit
 
 Concept and direction: Kenneth W. Bingham. Built with the help of Claude AI under a standing directive to be skeptical, to insist on proof, and to allow no claim that is not demonstrated in tested code. The ideas are the author's; the AI implemented and verified them, it did not originate them.
 
-MIT licensed. The files in `vendor/selfie` are MediaPipe Selfie Segmentation by Google, under the Apache License 2.0.
+MIT licensed. The files in `vendor/selfie` are MediaPipe Selfie Segmentation by Google, under the Apache License 2.0. The fun-caption font, Luckiest Guy (`assets/fonts`), is by Astigmatic, under the Apache License 2.0.

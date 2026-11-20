@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">
+  <!-- Round-one benchmark (2026-11-18, hand-audited both directions): bugs found automatically out of 21 planted.
+       Source: C:\projects\testthispuppy\benchmark\RESULTS.md and audit.json. SonarQube = Community, comprehensive rules. -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1b2e"/><stop offset="1" stop-color="#070b12"/></linearGradient>
+    <linearGradient id="win" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2dd4bf"/><stop offset="1" stop-color="#7cf3ff"/></linearGradient>
+  </defs>
+  <rect width="1080" height="1920" fill="url(#bg)"/>
+  <text x="540" y="560" fill="#9fb6cc" font-family="Segoe UI, Arial, sans-serif" font-size="46" text-anchor="middle">Bugs found automatically</text>
+  <text x="540" y="625" fill="#9fb6cc" font-family="Segoe UI, Arial, sans-serif" font-size="46" text-anchor="middle">out of 21 planted</text>
+  <g font-family="Segoe UI, Arial, sans-serif" font-size="44" fill="#eaf6ff">
+    <!-- bar length = found / 21 * 760 -->
+    <text x="90" y="760" font-weight="700">TestThisPuppy</text>
+    <rect x="90" y="785" width="362" height="70" rx="12" fill="url(#win)"/><text x="470" y="836" font-weight="800" fill="#7cf3ff">10</text>
+    <text x="90" y="950">SonarQube</text>
+    <rect x="90" y="975" width="290" height="70" rx="12" fill="#3b5470"/><text x="398" y="1026" font-weight="700">8</text>
+    <text x="90" y="1140">SpotBugs</text>
+    <rect x="90" y="1165" width="217" height="70" rx="12" fill="#3b5470"/><text x="325" y="1216" font-weight="700">6</text>
+    <text x="90" y="1330">ZAP</text>
+    <rect x="90" y="1355" width="109" height="70" rx="12" fill="#3b5470"/><text x="217" y="1406" font-weight="700">3</text>
+    <text x="90" y="1520">OSV-Scanner</text>
+    <rect x="90" y="1545" width="36" height="70" rx="12" fill="#3b5470"/><text x="144" y="1596" font-weight="700">1</text>
+  </g>
+  <text x="540" y="1740" fill="#6f8aa3" font-family="Segoe UI, Arial, sans-serif" font-size="30" text-anchor="middle">Hand-audited benchmark, method and results on GitHub</text>
+</svg>

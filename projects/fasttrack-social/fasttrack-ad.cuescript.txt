@@ -1,0 +1,29 @@
+{music | game} {full | gameplay.webm} {pop top | FASTTRACK}
+Play FastTrack, the board game where you race your pegs to the safe zone
+{pop bot | 3D. Easy to learn!}
+and send your friends back home.
+
+{transition | flash} {full | cut.webm @2.5} {cleartext} {pop top | Send them home!}
+Land on your opponent and send them packing.
+
+{transition | wipe} {full | closeup.webm @3.5} {cleartext} {pop bot | Victory dance!}
+Then do a little victory dance.
+
+{transition | flash} {full | fasttrack.webm @4.5} {cleartext} {pop top | Take the shortcut!}
+Take the FastTrack shortcut to victory,
+{full | traverse.webm}
+ride it all the way around,
+{full | controls.webm @7.5} {cleartext} {pop top | BULLSEYE!}
+or jump to the bullseye.
+
+{transition | fade} {full | emoji.webm @3.5} {cleartext} {pop top | Up to 6 players}
+Up to six players. Solo with bots, or online with friends.
+{pop bot | Fun for everyone!}
+3D, immersive, easy to learn and play. Fun for everyone.
+
+{transition | flash} {full | gameplay.webm @3} {cleartext} {pop mid | FASTTRACK}
+FastTrack.
+{pop bot | Free. No sign-up. Pick a name and play!}
+Play free. No sign-up. Just pick a name and play.
+{pop top | playbutterflyfx.com}
+At play butterfly f x dot com.

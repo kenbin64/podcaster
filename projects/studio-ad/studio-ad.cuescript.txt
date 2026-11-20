@@ -1,0 +1,21 @@
+{voice | natasha} {music | custom | Podcast Creator} {full | host-open.webm} {pop top | Made with no editing}
+G'day! I'm Petunia. This whole video was made in ButterflyFx Podcast Creator, with no editing afterward.
+
+{transition | flash} {full | write.webm @0.5} {cleartext} {pop top | Write it. Cue it.}
+Write your script, and tap a button wherever a caption, a picture, a clip or music should come in.
+
+{transition | wipe} {full | read.webm @0.5} {cleartext} {pop bot | Read it. Done.}
+Then hit record and read. The words scroll big, right under the camera, and every cue fires on its word.
+
+{transition | flash} {full | fasttrack-ad.mp4 @6} {cleartext} {pop top | Made in the studio}
+These ads were made the same way,
+{full | testthispuppy-ad.mp4 @17}
+start to finish, tall or wide.
+
+{transition | fade} {full | gameplay.webm} {cleartext} {pop top | Music made by geometry}
+The music is made by geometry, not AI. No samples, nothing borrowed.
+{cleartext} {pop bot | No AI needed. Not one token.}
+And the studio needs no AI at all. Not a single token.
+
+{voice | natasha} {transition | flash} {full | host-close.webm @0.1} {cleartext} {pop top | ButterflyFx Podcast Creator} {pop bot | github.com/kenbin64/podcaster}
+It's free on GitHub. Go make your first video!

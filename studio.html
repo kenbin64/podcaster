@@ -411,7 +411,7 @@
         <h2>Score: manifold-plucked, piano + techy pulse (live, free, synth)</h2>
         <div class="hint">A soft piano score that holds a theme and shifts with your script. The melody notes are read off the manifold (z = x&middot;y) and quantized to the mood's scale, then struck like a piano string. No stored music: the geometry itself is what gets plucked. All synth, no files, no licenses.</div>
         <div class="btns" style="margin-top:6px;align-items:center;flex-wrap:wrap;">
-          <select id="scMood" style="width:auto;"><option value="warm">Warm</option><option value="hopeful">Hopeful</option><option value="reflective">Reflective</option><option value="tense">Tense</option><option value="triumphant">Triumphant</option></select>
+          <select id="scMood" style="width:auto;"><option value="warm">Warm</option><option value="hopeful">Hopeful</option><option value="reflective">Reflective</option><option value="tense">Tense</option><option value="triumphant">Triumphant</option><option value="game">Game</option><option value="custom">Custom (made by geometry)</option></select>
           <button id="scPlay" class="primary">▶ Play score</button>
           <button id="scStop">■ Stop</button>
           <label style="margin:0;display:flex;align-items:center;gap:6px;color:#9aa6bd;">Intensity <input type="range" id="scInt" min="0" max="100" value="50" style="width:120px;"></label>
@@ -737,6 +737,7 @@
   <script src="vendor/selfie/selfie_segmentation.js"></script>
   <script src="segmentation.js"></script>
   <script src="manifold-music.js"></script>
+  <script src="surface-music.js"></script>
   <script src="intro.js"></script>
   <script>
     'use strict';
@@ -1705,7 +1706,9 @@
       if (type === 'news' || type === 'full' || type === 'img') { const a = at(parts[1]); return { anchor, type: type === 'img' ? 'full' : type, asset: a.asset, from: a.from, label: parts[2] || a.asset }; }
       if (type === 'fx' || type === 'sfx' || type === 'effect') return { anchor, type: 'fx', name: (head[1] || (parts[1] || '').trim() || '').toLowerCase() };
       if (type === 'emoji') return { anchor, type: 'emoji', pos: head[1] || 'ur', text: parts.slice(1).join(' | ') };
-      if (type === 'music' || type === 'score') return { anchor, type: 'music', mood: (head[1] || (parts[1] || '').trim() || '').toLowerCase() };
+      // {music | custom | any title}: original music made on the spot by the surface instrument (surface-music.js),
+      // seeded by the title so each video gets its own song and the same title always gets the same song.
+      if (type === 'music' || type === 'score') return { anchor, type: 'music', mood: (head[1] || (parts[1] || '').trim() || '').toLowerCase(), seed: (parts[2] || '').trim() };
       // {transition | fade|wipe|flash}: a quick transition with no title card (Ken, 2026-11-19). It reveals what
       // comes next, so put it right before a picture or video cue (or before {clear}, to come back to camera).
       if (type === 'transition' || type === 'trans') { const s = (head[1] || (parts[1] || '').trim() || 'fade').toLowerCase(); return { anchor, type: 'trans', style: /^(fade|wipe|flash)$/.test(s) ? s : 'fade' }; }
@@ -1742,7 +1745,7 @@
       if (c.type === 'dir') { applyDir(c); return; }
       if (c.type === 'fx') { if (typeof fireEffect === 'function') fireEffect(c.name); return; }
       if (c.type === 'emoji') { emojiOv.push({ text: c.text, pos: c.pos || 'ur', t0: performance.now() / 1000, dur: 3.6 }); return; }
-      if (c.type === 'music') { if (scoreFollowing()) { if (c.mood === 'off' || c.mood === 'stop') Score.stop(); else { Score.setMood(c.mood); if (!Score.isOn()) Score.start(c.mood); } } return; }
+      if (c.type === 'music') { if (scoreFollowing()) { if (c.mood === 'off' || c.mood === 'stop') Score.stop(); else { Score.setMood(c.mood, c.seed); if (!Score.isOn()) Score.start(c.mood, c.seed); } } return; }
       if (c.type === 'theme') { if (scoreFollowing()) Score.setMotif(motifFromName(c.name)); return; }
       if (c.type === 'section') { sectionActive = true; sectionStart = performance.now(); sectionCfg = { title: c.title, sub: c.sub, idx: c.secIdx || 1, total: c.secTotal || 1, style: c.style || ($('transStyle') ? $('transStyle').value : 'wipe') }; pauseUntil = now + SECTION_DUR; if (typeof Score !== 'undefined' && scoreFollowing()) Score.bump(); return; }
       mediaHold = (mediaOv && mediaOv.kind === 'full') ? mediaOv : null;   // keep showing it until the new one has a frame
@@ -2263,7 +2266,7 @@
       tense:      { root: 57, scale: [0, 2, 3, 5, 7, 8, 10], prog: [0, 5, 3, 4], bpm: 104, bright: 0.30 },
       triumphant: { root: 60, scale: [0, 2, 4, 5, 7, 9, 11], prog: [0, 3, 4, 4], bpm: 112, bright: 0.90 },
       // Game (Ken, 2026-11-19): upbeat game-play music. A steady four-on-the-floor beat, claps on 2 and 4, off-beat
-      // hats, a bass on the I-V-vi-IV loop, and a catchy lead read from z = x*y, in two parts that swap every 8 bars.
+      // hats, a bass on the I-V-vi-IV loop, and a catchy generated lead, in two parts that swap every 8 bars.
       game:       { root: 60, scale: [0, 2, 4, 5, 7, 9, 11], prog: [0, 4, 5, 3], bpm: 124, bright: 0.85, game: true }
     };
     function motifFromName(name) { let h = 0; const s = (name || '').toLowerCase(); for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) & 0x7fffffff; const len = 4 + (h % 3), m = []; let v = h || 1; for (let i = 0; i < len; i++) { m.push(v % 7); v = Math.floor(v / 3) + 1; } return m; }
@@ -2281,7 +2284,15 @@
       function noiseHit(t, dur, gain, type, freq) { const n = ac.createBufferSource(), b = ac.createBuffer(1, Math.floor(ac.sampleRate * dur), ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1); n.buffer = b; const f = ac.createBiquadFilter(); f.type = type; f.frequency.value = freq; const g = ac.createGain(); g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); n.connect(f); f.connect(g); g.connect(master); n.start(t); n.stop(t + dur + 0.01); }
       function kick(t) { const o = ac.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.13); const g = ac.createGain(); g.gain.setValueAtTime(0.32, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18); o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.2); }
       function square(freq, t, dur, gain, cutoff) { const o = ac.createOscillator(); o.type = 'square'; o.frequency.value = freq; const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = cutoff; const g = ac.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(gain, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); o.connect(lp); lp.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.03); }
-      let phrase = [];                                   // the lead's 2-bar phrase, read from z = x*y, repeated so it sticks
+      // 'custom' = the surface instrument (surface-music.js): its own song per seed. Without that file, the game style.
+      let surf = null;
+      function pick(m, seed) {
+        if (/^custom\b/.test(m || '')) {                  // 'custom' or 'custom 80s'
+          if (typeof window.SurfaceMusic === 'function') { surf = window.SurfaceMusic(seed || 'custom', (m.split(/\s+/)[1] || '')); cfg = { surface: true, bpm: surf.bpm, root: surf.root, scale: MUSIC.game.scale, prog: MUSIC.game.prog, bright: 0.8 }; bar = 0; beat = 0; }
+          else cfg = MUSIC.game;
+        } else if (MUSIC[m]) cfg = MUSIC[m];
+      }
+      let phrase = [];                                   // the lead's 2-bar phrase, repeated so it sticks
       function gameBeat(t, spb, ch) {
         const s16 = spb / 4, part = Math.floor(bar / 8) % 2;            // part A, then part B, every 8 bars
         if (beat === 0 && bar % 4 === 0) { phrase = []; for (let k = 0; k < 16; k++) phrase.push(manifoldNote(12)); }   // a new phrase every 4 bars, played twice
@@ -2298,6 +2309,7 @@
       }
       function tick() { const a = ctx(), spb = 60 / cfg.bpm; while (nextT < a.currentTime + 0.25) { const t = nextT, deg = cfg.prog[bar % cfg.prog.length], ch = chord(deg);
         if (cfg.game) { gameBeat(t, spb, ch); beat = (beat + 1) % 4; if (beat === 0) bar++; nextT += spb; continue; }
+        if (cfg.surface && surf) { surf.beat(ac, master, t, spb, bar, beat); beat = (beat + 1) % 4; if (beat === 0) bar++; nextT += spb; continue; }
         if (beat === 0 && intensity > 0.02) { ch.forEach((m, k) => piano(hz(m), t + k * 0.045, spb * 3.4, 0.05 * (0.6 + cfg.bright * 0.4))); voice(hz(ch[0] - 12), t, spb * 2, 'sine', 0.06); }
         if (intensity > 0.3 && beat % 2 === 0) { piano(hz(manifoldNote(12)), t, spb * 1.3, 0.06 * (0.6 + cfg.bright * 0.4)); }
         if (intensity > 0.6) { const md = cfg.scale[((motif[mi % motif.length]) % 7 + 7) % 7]; piano(hz(cfg.root + md + 24), t + spb * 0.5, spb * 0.9, 0.032 * (0.6 + cfg.bright * 0.4)); mi++; }
@@ -2307,9 +2319,9 @@
         if (intensity > 0.55 && beat % 2 === 1) perc(t, false);
         beat = (beat + 1) % 4; if (beat === 0) bar++; nextT += spb; } }
       return {
-        start(m) { if (MUSIC[m]) cfg = MUSIC[m]; const a = ctx(); on = true; bar = 0; beat = 0; mphase = 0; phrase = []; nextT = a.currentTime + 0.1; if (!timer) timer = setInterval(tick, 60); },
+        start(m, seed) { pick(m, seed); const a = ctx(); on = true; bar = 0; beat = 0; mphase = 0; phrase = []; nextT = a.currentTime + 0.1; if (!timer) timer = setInterval(tick, 60); },
         stop() { on = false; if (timer) { clearInterval(timer); timer = null; } if (ac && master) { const t = ac.currentTime; master.gain.cancelScheduledValues(t); master.gain.setValueAtTime(master.gain.value, t); master.gain.linearRampToValueAtTime(0.0001, t + 0.4); setTimeout(() => { try { master.gain.value = 0.45; } catch (_) {} }, 480); } },
-        setMood(m) { if (MUSIC[m]) cfg = MUSIC[m]; },
+        setMood(m, seed) { pick(m, seed); },
         setIntensity(x) { intensity = Math.max(0, Math.min(1, x)); },
         setMotif(a) { if (a && a.length) { motif = a; mi = 0; } },
         bump() { intensity = Math.min(1, intensity + 0.15); setTimeout(() => { intensity = Math.max(0, intensity - 0.15); }, 4000); },
@@ -4338,7 +4350,7 @@
             <button data-trans="fade">Fade</button><button data-trans="wipe">Wipe</button><button data-trans="flash">Flash</button><button id="spTitleCard">Title card</button></div>
           <div class="sp-row" style="margin-top:6px;"><span class="sp-lbl">Music:</span>
             <button data-music="warm">Warm</button><button data-music="hopeful">Hopeful</button><button data-music="reflective">Reflective</button>
-            <button data-music="tense">Tense</button><button data-music="triumphant">Triumphant</button><button data-music="game">Game</button><button data-music="off">Off</button></div>
+            <button data-music="tense">Tense</button><button data-music="triumphant">Triumphant</button><button data-music="game">Game</button><button data-music="custom">Custom</button><button data-music="off">Off</button></div>
           <div class="sp-row" style="margin-top:6px;"><button id="spAddPics">+ Add pictures or videos</button><span class="sp-lbl">They show:</span>
             <button id="spTop" class="on">Top</button><button id="spFull">Full screen</button></div>
           <div class="sp-row" id="spPics" style="margin-top:6px;"></div></div>
@@ -4460,7 +4472,8 @@
       $('spPop').onclick = () => { const w = prompt('Fun caption words (big, bouncy, at the top):'); if (w) insert('{pop top | ' + w.replace(/[{}|]/g, '') + '} '); };
       document.querySelectorAll('#spScriptCard [data-trans]').forEach((x) => { x.onclick = () => insert('{transition | ' + x.dataset.trans + '} '); });
       $('spTitleCard').onclick = () => { const t = prompt('Title card words (a full-screen card with a transition):'); if (t) insert('{section | ' + t.replace(/[{}|]/g, '') + ' | wipe} '); };
-      document.querySelectorAll('#spScriptCard [data-music]').forEach((x) => { x.onclick = () => insert('{music | ' + x.dataset.music + '} '); });
+      // Custom gets a fresh seed each press, so each press is a new song; change the words to change the song.
+      document.querySelectorAll('#spScriptCard [data-music]').forEach((x) => { x.onclick = () => insert(x.dataset.music === 'custom' ? '{music | custom | song ' + Math.floor(1000 + Math.random() * 9000) + '} ' : '{music | ' + x.dataset.music + '} '); });
       $('spCaption').onclick = () => { const w = prompt('Caption words (shown at the bottom of the video):'); if (w) insert('{text ll | ' + w.replace(/[{}|]/g, '') + '} '); };
       let picKind = 'news';
       $('spTop').onclick = () => { picKind = 'news'; $('spTop').classList.add('on'); $('spFull').classList.remove('on'); };
