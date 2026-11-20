@@ -2766,7 +2766,9 @@
       async function saveVideoBlob(blob) {
         const say = (m) => { if ($('status')) $('status').textContent = m; };
         if (!blob || blob.size < 2000) { say('There is no recorded video to save yet. Record one first.'); return; }
-        const name = (typeof _slug === 'function' ? _slug($('introTitle').value || 'episode') : 'episode') + '.webm';
+        // Name the file by what it really is: phones that record MP4 (iPhone) must not get a ".webm" name.
+        const ext = /mp4/i.test(blob.type || '') ? '.mp4' : '.webm';
+        const name = (typeof _slug === 'function' ? _slug($('introTitle').value || 'episode') : 'episode') + ext;
         say('Saving your video…');
         let resp = null;
         if (!window.WEB_MODE) {
@@ -4319,6 +4321,11 @@
     #spStatus { color: #8fb9d6; font-size: 13px; margin-top: 8px; min-height: 16px; }
     #spPlayer { width: 100%; max-height: 50vh; margin-top: 8px; border-radius: 9px; background: #000; display: none; }
     .sp-more { background: none; border: 0; color: #7f9bbd; text-decoration: underline; cursor: pointer; margin-top: 12px; font-size: 14px; }
+    /* The instructions link (Ken, 2026-11-20): at the top of simple mode and in the title bar; opens help.html. */
+    #spHelp, #bbHelp { display: inline-block; color: #ffd166; border: 1px solid #ffd166; border-radius: 999px; padding: 6px 14px; font: 700 14px system-ui, sans-serif; text-decoration: none; }
+    #spHelp { margin: 4px 0 10px; }
+    #bbHelp { margin-left: 8px; padding: 3px 11px; font-size: 12px; }
+    #spHelp:hover, #bbHelp:hover { background: rgba(255, 209, 102, 0.14); }
     #spBack { display: none; margin-left: 8px; background: #103a3a; border: 1px solid #2dd4bf; color: #fff; border-radius: 7px; padding: 4px 10px; font-size: 12px; cursor: pointer; }
     html:not(.simple) #spBack { display: inline-block; }
   </style>
@@ -4331,6 +4338,7 @@
       const panel = document.createElement('div');
       panel.id = 'simplePanel';
       panel.innerHTML = `
+        <a id="spHelp" href="help.html" target="_blank" rel="noopener" title="Complete instructions, step by step">? How to use the studio</a>
         <div class="sp-card"><h3>Scenes</h3><div id="spScenes"></div>
           <div class="sp-row"><button id="spNewScene">+ New scene</button><button id="spAddVideo">+ Add a video</button></div>
           <video id="spPlayer" controls playsinline></video>
@@ -4520,6 +4528,8 @@
       // ── Simple by default; "More tools" opens the full studio (remembered) ─────
       const back = document.createElement('button'); back.id = 'spBack'; back.textContent = '← Simple mode';
       const bar = document.querySelector('.brandbar'); if (bar) bar.appendChild(back);
+      // The same instructions from the title bar, so they are one tap away in the full studio too.
+      if (bar) { const h = document.createElement('a'); h.id = 'bbHelp'; h.href = 'help.html'; h.target = '_blank'; h.rel = 'noopener'; h.textContent = '? Help'; h.title = 'Complete instructions, step by step'; bar.appendChild(h); }
       // The studio rearranges its own layout as it loads, so instead of guessing the structure: walk up from the
       // stage to the page's main area and mark everything beside that path. In simple mode the marked parts hide.
       function markAside() {

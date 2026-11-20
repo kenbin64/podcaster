@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Podcast Creator: how to use it</title>
+<meta name="description" content="Complete instructions for ButterflyFx Podcast Creator: write a script, add captions, pictures, videos and music with buttons, record, pick takes, and save a finished video. With or without AI.">
+<meta name="theme-color" content="#070b12">
+<!--
+  ButterflyFx Podcast Creator: complete instructions (Ken, 2026-11-20). Opened in a new window or tab by the
+  ? button in the studio. One self-contained page: no scripts, no outside files, so it also works offline.
+  Every section has an id, so any step can be linked to: help.html#record, help.html#music ...
+  Every button and behaviour here was read from studio.html (the simple-mode panel and the recorder) on
+  2026-11-20. When a button changes in the studio, change it here too.
+-->
+<style>
+  :root { --bg: #070b12; --panel: #0f1826; --line: #22303f; --ink: #e6edf3; --soft: #9fb6cc; --accent: #2dd4bf; --gold: #ffd166; --warn: #ff9a7a; }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 16px; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.55 system-ui, "Segoe UI", Roboto, Arial, sans-serif; }
+  a { color: #8fd3ff; }
+  a:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  .wrap { display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 28px; max-width: 1180px; margin: 0 auto; padding: 20px 16px 80px; }
+  header.top { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px 18px; border-bottom: 1px solid var(--line); padding-bottom: 12px; }
+  header.top h1 { margin: 0; font-size: 30px; }
+  header.top h1 span { color: var(--accent); }
+  header.top p { margin: 0; color: var(--soft); }
+  nav.toc { position: sticky; top: 12px; align-self: start; max-height: calc(100vh - 24px); overflow: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+  nav.toc h2 { margin: 0 0 8px; font-size: 15px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--soft); }
+  nav.toc ol { margin: 0; padding-left: 22px; }
+  nav.toc li { margin: 5px 0; }
+  nav.toc a { text-decoration: none; }
+  nav.toc a:hover { text-decoration: underline; }
+  main section { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; margin-bottom: 18px; }
+  main h2 { margin: 0 0 10px; font-size: 24px; color: var(--gold); }
+  main h3 { margin: 18px 0 6px; font-size: 18px; color: var(--accent); }
+  main p { margin: 8px 0; }
+  main ol, main ul { margin: 8px 0; padding-left: 24px; }
+  main li { margin: 5px 0; }
+  .top-link { float: right; font-size: 14px; text-decoration: none; }
+  table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 16px; }
+  th, td { border: 1px solid var(--line); padding: 7px 9px; text-align: left; vertical-align: top; }
+  th { background: #14233a; color: var(--soft); font-weight: 600; }
+  code { background: #070c14; border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; font: 15px Consolas, monospace; color: #d7f5ee; white-space: nowrap; }
+  pre { background: #070c14; border: 1px solid var(--line); border-radius: 10px; padding: 12px; overflow: auto; font: 15px/1.5 Consolas, monospace; color: #d7f5ee; }
+  .btn { display: inline-block; background: #13202e; color: #dfe9f5; border: 1px solid #2a3b4d; border-radius: 8px; padding: 1px 9px; font-weight: 700; white-space: nowrap; }
+  .btn.rec { background: #6b1d2a; border-color: #b4344d; color: #fff; }
+  .btn.save { background: #0f5a4f; border-color: var(--accent); color: #fff; }
+  .note { border-left: 4px solid var(--gold); background: rgba(255, 209, 102, 0.08); padding: 8px 12px; border-radius: 0 8px 8px 0; margin: 10px 0; }
+  .warn { border-left-color: var(--warn); background: rgba(255, 154, 122, 0.08); }
+  figure { margin: 12px 0; }
+  figure svg { width: 100%; height: auto; background: #0a111c; border: 1px solid var(--line); border-radius: 12px; }
+  figcaption { color: var(--soft); font-size: 15px; margin-top: 6px; }
+  .index { columns: 3 200px; column-gap: 26px; }
+  .index p { margin: 3px 0; break-inside: avoid; }
+  .index .letter { color: var(--gold); font-weight: 800; margin-top: 10px; }
+  footer { grid-column: 1 / -1; color: var(--soft); font-size: 14px; border-top: 1px solid var(--line); padding-top: 12px; }
+  @media (max-width: 860px) {
+    .wrap { grid-template-columns: 1fr; }
+    nav.toc { position: static; max-height: none; }
+    body { font-size: 16px; }
+    table { font-size: 14px; }
+    th, td { padding: 6px; }
+    code { white-space: normal; word-break: break-word; }
+  }
+  @media print { body { background: #fff; color: #000; } nav.toc { position: static; } main section, nav.toc { border-color: #999; background: #fff; } main h2, main h3 { color: #000; } a { color: #000; } figure svg { background: #fff; } }
+</style>
+</head>
+<body>
+<div class="wrap" id="top">
+
+<header class="top">
+  <h1>ButterflyFx <span>Podcast Creator</span></h1>
+  <p>How to make a finished video: write it, read it, save it. No editing afterward.</p>
+</header>
+
+<nav class="toc" aria-label="Table of contents">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#quick-start">Quick start</a></li>
+    <li><a href="#how-it-works">How it works</a></li>
+    <li><a href="#start">Start the studio</a></li>
+    <li><a href="#screen">The screen</a></li>
+    <li><a href="#script">Write your script</a></li>
+    <li><a href="#buttons">The script buttons</a></li>
+    <li><a href="#pictures">Pictures and videos</a></li>
+    <li><a href="#music">Music</a></li>
+    <li><a href="#effects">Effects</a></li>
+    <li><a href="#record">Record</a></li>
+    <li><a href="#takes">Takes</a></li>
+    <li><a href="#scenes">Scenes</a></li>
+    <li><a href="#save">Save your video</a></li>
+    <li><a href="#project">Your work is kept</a></li>
+    <li><a href="#phone">On a phone</a></li>
+    <li><a href="#ai">With or without AI</a></li>
+    <li><a href="#full-studio">The full studio</a></li>
+    <li><a href="#cues">Cue reference</a></li>
+    <li><a href="#trouble">If something goes wrong</a></li>
+    <li><a href="#index">Index, A to Z</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<section id="quick-start">
+  <h2>1. Quick start</h2>
+  <ol>
+    <li><b>Write your script</b> in the Script box, or paste it in.</li>
+    <li><b>Add what should appear.</b> Click in the script right before a word, then tap a button: a caption, a picture, music. It will appear when you say that word.</li>
+    <li><b>Press <span class="btn rec">● Record this scene</span></b> and read. Your words scroll in big letters right under the camera.</li>
+    <li><b>Press <span class="btn save">💾 Save to video</span>.</b></li>
+  </ol>
+  <p class="note">That is the whole job. Everything you added shows up on its word while you talk, so when you stop talking the video is finished.</p>
+</section>
+
+<section id="how-it-works">
+  <h2>2. How it works <a class="top-link" href="#top">top ↑</a></h2>
+  <p>Most video tools make you record first and edit afterward. This one turns that around: <b>the script does the editing.</b></p>
+  <ol>
+    <li>Your script holds your words and small markers called <b>cues</b>, written in curly braces, like <code>{pop top | Hello!}</code>.</li>
+    <li>A cue sits right before a word. When you reach that word, the cue fires: the caption pops up, the picture appears, the music starts.</li>
+    <li>You never type cues yourself unless you want to. <a href="#buttons">The buttons</a> write them for you.</li>
+  </ol>
+  <p>Cues are never read aloud and never shown as words. Only your own lines appear on the teleprompter.</p>
+</section>
+
+<section id="start">
+  <h2>3. Start the studio <a class="top-link" href="#top">top ↑</a></h2>
+  <h3>On a computer</h3>
+  <ol>
+    <li>Install <a href="https://nodejs.org" target="_blank" rel="noopener">Node.js</a> (version 18 or later), once.</li>
+    <li>Get the studio from <a href="https://github.com/kenbin64/podcaster" target="_blank" rel="noopener">github.com/kenbin64/podcaster</a>: press the green <b>Code</b> button, choose <b>Download ZIP</b>, and unzip it. (Or <code>git clone https://github.com/kenbin64/podcaster.git</code>.)</li>
+    <li>Double-click <b>Start-Podcaster.cmd</b> (Windows) or run <code>./start-podcaster.sh</code> (Mac and Linux).</li>
+  </ol>
+  <p>The first start sets itself up, which takes a minute. The studio opens in its own window and serves itself only to your own computer.</p>
+  <p>The first time, a Setup window appears. <b>Skip for now</b> closes it. You can reopen it with <span class="btn">⚙ Setup</span>.</p>
+  <h3>Allow the camera and microphone</h3>
+  <p>The first time you record, the studio asks to use your camera and microphone. Choose <b>Allow</b>. Nothing you record leaves your device.</p>
+</section>
+
+<section id="screen">
+  <h2>4. The screen <a class="top-link" href="#top">top ↑</a></h2>
+  <p>The studio opens in <b>simple mode</b>: one column, top to bottom, in the order you use it.</p>
+  <figure>
+    <svg viewBox="0 0 640 560" role="img" aria-labelledby="fig-screen-title fig-screen-desc">
+      <title id="fig-screen-title">The simple mode screen</title>
+      <desc id="fig-screen-desc">From top to bottom: the stage with the teleprompter across the middle, the Scenes list, the Script box with its buttons, the Effects buttons, the Record button and the Save button.</desc>
+      <g font-family="system-ui, Segoe UI, Arial" font-size="14" fill="#e6edf3">
+        <rect x="150" y="14" width="250" height="150" rx="10" fill="#0c1a2c" stroke="#2dd4bf" stroke-width="2"/>
+        <rect x="150" y="76" width="250" height="34" fill="#05080d"/>
+        <text x="275" y="99" text-anchor="middle" font-size="19" font-weight="800" fill="#00fff0">your words here</text>
+        <text x="275" y="66" text-anchor="middle" font-size="11" fill="#2dd4bf">↑ CAMERA ↑</text>
+        <text x="420" y="60" fill="#ffd166" font-weight="700">1. The stage</text>
+        <text x="420" y="80" fill="#9fb6cc" font-size="13">What the video will look like,</text>
+        <text x="420" y="97" fill="#9fb6cc" font-size="13">with the teleprompter across it.</text>
+
+        <rect x="150" y="178" width="250" height="60" rx="8" fill="#0f1826" stroke="#22303f" stroke-width="2"/>
+        <text x="162" y="198" font-size="12" fill="#7fe0c4" font-weight="700">SCENES</text>
+        <rect x="160" y="206" width="230" height="24" rx="5" fill="rgba(45,212,191,.1)" stroke="#2dd4bf"/>
+        <text x="168" y="223" font-size="12">1. Scene 1</text><text x="335" y="223" font-size="12" fill="#9fb6cc">↑ ↓ ✕</text>
+        <text x="420" y="204" fill="#ffd166" font-weight="700">2. Scenes</text>
+        <text x="420" y="224" fill="#9fb6cc" font-size="13">The parts of your video, in order.</text>
+
+        <rect x="150" y="252" width="250" height="150" rx="8" fill="#0f1826" stroke="#22303f" stroke-width="2"/>
+        <text x="162" y="272" font-size="12" fill="#7fe0c4" font-weight="700">SCRIPT</text>
+        <rect x="160" y="280" width="230" height="54" rx="5" fill="#070c14" stroke="#22303f"/>
+        <text x="168" y="299" font-size="12" font-family="Consolas, monospace">Hi! {pop top | Hello!} Today</text>
+        <text x="168" y="317" font-size="12" font-family="Consolas, monospace">I will show you ...</text>
+        <g font-size="11"><rect x="160" y="342" width="70" height="20" rx="5" fill="#13202e" stroke="#2a3b4d"/><text x="195" y="356" text-anchor="middle">💬 Caption</text>
+        <rect x="236" y="342" width="92" height="20" rx="5" fill="#13202e" stroke="#2a3b4d"/><text x="282" y="356" text-anchor="middle">🎉 Fun caption</text>
+        <rect x="334" y="342" width="56" height="20" rx="5" fill="#13202e" stroke="#2a3b4d"/><text x="362" y="356" text-anchor="middle">Custom</text>
+        <rect x="160" y="370" width="150" height="20" rx="5" fill="#13202e" stroke="#2a3b4d"/><text x="235" y="384" text-anchor="middle">+ Add pictures or videos</text>
+        <rect x="316" y="370" width="40" height="20" rx="5" fill="#13202e" stroke="#2a3b4d"/><text x="336" y="384" text-anchor="middle">Fade</text></g>
+        <text x="420" y="290" fill="#ffd166" font-weight="700">3. Script</text>
+        <text x="420" y="310" fill="#9fb6cc" font-size="13">Your words, and buttons that</text>
+        <text x="420" y="327" fill="#9fb6cc" font-size="13">drop in captions, pictures,</text>
+        <text x="420" y="344" fill="#9fb6cc" font-size="13">transitions and music.</text>
+
+        <rect x="150" y="416" width="250" height="40" rx="8" fill="#0f1826" stroke="#22303f" stroke-width="2"/>
+        <text x="162" y="441" font-size="12" fill="#7fe0c4" font-weight="700">EFFECTS</text><text x="230" y="441" font-size="13">👏 😂 💡 🤯 🦘 💥</text>
+        <text x="420" y="434" fill="#ffd166" font-weight="700">4. Effects</text>
+        <text x="420" y="452" fill="#9fb6cc" font-size="13">Tap one any time, even live.</text>
+
+        <rect x="150" y="470" width="250" height="34" rx="8" fill="#6b1d2a" stroke="#b4344d" stroke-width="2"/>
+        <text x="275" y="492" text-anchor="middle" font-weight="800">● Record this scene</text>
+        <text x="420" y="492" fill="#ffd166" font-weight="700">5. Record</text>
+        <rect x="150" y="512" width="250" height="34" rx="8" fill="#0f5a4f" stroke="#2dd4bf" stroke-width="2"/>
+        <text x="275" y="534" text-anchor="middle" font-weight="800">💾 Save to video</text>
+        <text x="420" y="534" fill="#ffd166" font-weight="700">6. Save</text>
+        <g stroke="#3a4a66" stroke-width="2" fill="none"><path d="M120 30 V540"/><path d="M114 534 l6 8 l6 -8"/></g>
+        <text x="100" y="290" fill="#9fb6cc" font-size="13" transform="rotate(-90 100 290)" text-anchor="middle">top to bottom, in the order you use it</text>
+      </g>
+    </svg>
+    <figcaption>Simple mode. Work from the top down: scenes, script, record, save.</figcaption>
+  </figure>
+  <p>Under the Save button, <span class="btn">More tools (the full studio) ▾</span> opens <a href="#full-studio">everything else</a>. <span class="btn">← Simple mode</span> at the top brings you back.</p>
+</section>
+
+<section id="script">
+  <h2>5. Write your script <a class="top-link" href="#top">top ↑</a></h2>
+  <p>There are three ways to get a script into the Script box.</p>
+  <table>
+    <tr><th>Way</th><th>How</th></tr>
+    <tr><td><b>Type or paste</b></td><td>Click in the Script box and write. Write the way you talk.</td></tr>
+    <tr><td><span class="btn">⤓ Import script only</span></td><td>Pick a <code>.txt</code> or <code>.md</code> file. Its text becomes this scene's script.</td></tr>
+    <tr><td><span class="btn">📂 Open files</span></td><td>Pick the script file <b>and</b> its pictures and videos in one go. The text becomes the script, and every picture and video becomes a button, matched by file name.</td></tr>
+  </table>
+  <ul>
+    <li>Words in <code>[square brackets]</code> are notes to yourself. They are never recorded. <code>[pause 2]</code> holds the teleprompter for 2 seconds.</li>
+    <li>A word in CAPITALS is marked for emphasis.</li>
+    <li>Punctuation sets the rhythm for you: the teleprompter takes a breath at a full stop and a short beat at a comma.</li>
+  </ul>
+</section>
+
+<section id="buttons">
+  <h2>6. The script buttons <a class="top-link" href="#top">top ↑</a></h2>
+  <p><b>Click in the script where it should happen, then tap a button.</b> The button writes a cue at that spot. It fires when you read the word after it.</p>
+  <table>
+    <tr><th>Button</th><th>What you get</th><th>What it writes</th></tr>
+    <tr><td><span class="btn">⏸ Pause</span></td><td>The teleprompter waits 2 seconds, so you can breathe or let something land.</td><td><code>[pause 2]</code></td></tr>
+    <tr><td><span class="btn">💬 Caption</span></td><td>A caption at the bottom of the video. It asks you for the words.</td><td><code>{text ll | words}</code></td></tr>
+    <tr><td><span class="btn">🎉 Fun caption</span></td><td>Big, bouncy words at the top of the video, in a cartoon font. It asks you for the words.</td><td><code>{pop top | words}</code></td></tr>
+    <tr><td><span class="btn">📷 Back to me</span></td><td>Takes the picture or video away and comes back to the camera.</td><td><code>{clear}</code></td></tr>
+    <tr><td><span class="btn">Fade</span> <span class="btn">Wipe</span> <span class="btn">Flash</span></td><td>A quick transition into whatever comes next. Put it right before a picture or video.</td><td><code>{transition | fade}</code></td></tr>
+    <tr><td><span class="btn">Title card</span></td><td>A full-screen title card with a transition. It asks you for the words. The teleprompter waits while it shows.</td><td><code>{section | words | wipe}</code></td></tr>
+    <tr><td><b>Music:</b> <span class="btn">Warm</span> and the rest</td><td>Starts <a href="#music">music</a> in that mood. <span class="btn">Off</span> stops it.</td><td><code>{music | warm}</code></td></tr>
+    <tr><td>A picture or video button</td><td>Shows <a href="#pictures">that picture or video</a>.</td><td><code>{news | file | name}</code></td></tr>
+  </table>
+  <p class="note">A cue is plain text. To move one, cut and paste it. To remove one, delete it. To change a caption's words, just edit them.</p>
+</section>
+
+<section id="pictures">
+  <h2>7. Pictures and videos <a class="top-link" href="#top">top ↑</a></h2>
+  <ol>
+    <li>Press <span class="btn">+ Add pictures or videos</span> and pick your files. Each one becomes a button: 🖼 for a picture, 🎞 for a video.</li>
+    <li>Choose how they show: <span class="btn">Top</span> puts them in a box at the top of the video, with you still in view. <span class="btn">Full screen</span> covers the whole frame.</li>
+    <li>Click in the script right before the word, then tap the picture's button.</li>
+    <li>When you want to be back on camera, click after that part and tap <span class="btn">📷 Back to me</span>.</li>
+  </ol>
+  <ul>
+    <li><b>A video plays while you keep talking,</b> so you can narrate over it live. Its own sound is off.</li>
+    <li><b>Start a video partway in:</b> add <code>@</code> and the seconds after its name. <code>{full | clip.mp4 @6}</code> starts 6 seconds in. That is a trim with no editor.</li>
+    <li>One picture replaces the last. Going from one video straight to another, the first holds its last frame until the next is ready, so there is no blank flash.</li>
+  </ul>
+</section>
+
+<section id="music">
+  <h2>8. Music <a class="top-link" href="#top">top ↑</a></h2>
+  <p>The studio makes its own music as you record. There are no music files to find and nothing to license.</p>
+  <table>
+    <tr><th>Button</th><th>Sound</th></tr>
+    <tr><td><span class="btn">Warm</span> <span class="btn">Hopeful</span> <span class="btn">Reflective</span> <span class="btn">Tense</span> <span class="btn">Triumphant</span></td><td>A gentle backing score in that mood.</td></tr>
+    <tr><td><span class="btn">Game</span></td><td>An upbeat beat with a bouncy melody.</td></tr>
+    <tr><td><span class="btn">Custom</span></td><td>A full original song: bass, chords, melody, bells and drums. Each press writes a new title, and each title is its own song.</td></tr>
+    <tr><td><span class="btn">Off</span></td><td>Stops the music.</td></tr>
+  </table>
+  <ul>
+    <li>Put the music cue where the music should start, usually at the very beginning.</li>
+    <li>With Custom, the words after the second bar are the song's title: <code>{music | custom | my show}</code>. The same title always gives the same song, so change the words to get a different one.</li>
+    <li><code>{music | custom 80s | my show}</code> plays it in a techy 80s style.</li>
+  </ul>
+  <p>The custom songs are made by geometry, not by AI and not from recordings: the program works out every note from a mathematical shape.</p>
+</section>
+
+<section id="effects">
+  <h2>9. Effects <a class="top-link" href="#top">top ↑</a></h2>
+  <p>The Effects buttons play at once when you tap them, including while you are recording:</p>
+  <p>👏 Applause, 😂 Laugh, 💡 Lightbulb, 🤯 Mind blown, 🦘 Boing, 📉 Womp womp, 💥 Shake, 🔍 Close-up, 🎉 Emoji pops, 🤦 Facepalm, 😉 Wink, 🤔 Hmm.</p>
+  <p>To have one fire by itself on a word, write it in the script: <code>{fx | applause}</code>.</p>
+</section>
+
+<section id="record">
+  <h2>10. Record <a class="top-link" href="#top">top ↑</a></h2>
+  <ol>
+    <li>Press <span class="btn rec">● Record this scene</span>. The first time, the studio turns the camera on. Choose <b>Allow</b> if it asks.</li>
+    <li>Read your script. The word to say sits in the middle of the screen, right under the <b>↑ CAMERA ↑</b> mark, so your eyes stay on the lens.</li>
+    <li>Everything you put in the script fires on its word: captions, pictures, transitions, music.</li>
+    <li>Recording stops by itself at the last word. To stop sooner, press <span class="btn rec">■ Stop</span>.</li>
+  </ol>
+  <ul>
+    <li>The teleprompter moves at a steady reading pace. Use <span class="btn">⏸ Pause</span> in the script wherever you want it to wait for you.</li>
+    <li>Made a mistake? Just <a href="#takes">record it again</a>. Nothing is lost.</li>
+  </ul>
+</section>
+
+<section id="takes">
+  <h2>11. Takes <a class="top-link" href="#top">top ↑</a></h2>
+  <p>Every recording of a scene is a <b>take</b>, and every take is kept.</p>
+  <ol>
+    <li>Press <span class="btn rec">● Record another take</span> as many times as you like.</li>
+    <li>On the scene's row, <span class="btn">‹</span> and <span class="btn">›</span> step through the takes and play each one.</li>
+    <li>The take showing is the one that goes in the final video. The row says so: <i>take 2 of 3 in the final ✓</i>.</li>
+  </ol>
+  <p><span class="btn">▶</span> on a scene's row plays its chosen take again.</p>
+</section>
+
+<section id="scenes">
+  <h2>12. Scenes <a class="top-link" href="#top">top ↑</a></h2>
+  <p>A short video can be one scene. A longer one is easier in parts: record each part when you are ready, in any order, on any day.</p>
+  <table>
+    <tr><th>Button</th><th>What it does</th></tr>
+    <tr><td><span class="btn">+ New scene</span></td><td>Adds a scene with its own script. Tap a scene's row to work on it.</td></tr>
+    <tr><td><span class="btn">+ Add a video</span></td><td>Adds a video file as a scene of its own, right after the one you are on. Use it for an intro, a screen recording, or footage you already have.</td></tr>
+    <tr><td><span class="btn">↑</span> <span class="btn">↓</span></td><td>Moves a scene up or down. The final video plays them from top to bottom.</td></tr>
+    <tr><td><span class="btn">✕</span></td><td>Removes a scene. It asks first if the scene has a recording.</td></tr>
+  </table>
+  <p>Each row shows where the scene stands: <i>not recorded yet</i>, <i>recorded ✓</i>, or which take is in the final.</p>
+</section>
+
+<section id="save">
+  <h2>13. Save your video <a class="top-link" href="#top">top ↑</a></h2>
+  <p>Press <span class="btn save">💾 Save to video</span>.</p>
+  <ul>
+    <li><b>One scene:</b> it saves straight away.</li>
+    <li><b>Several scenes:</b> the studio joins them in order by playing them through once, then saves. A 3-minute video takes about 3 minutes to join.</li>
+    <li>If a scene has no recording yet, it asks whether to save without it.</li>
+  </ul>
+  <p>On a computer the studio shows where the video was saved and opens that folder. In a web browser it goes to your Downloads folder.</p>
+  <p class="note warn"><b>The file type.</b> On a computer the video is a <b>WebM</b> file. YouTube and Facebook accept WebM. Instagram and TikTok want <b>MP4</b>, so for those, convert the file first with any free video converter.</p>
+</section>
+
+<section id="project">
+  <h2>14. Your work is kept <a class="top-link" href="#top">top ↑</a></h2>
+  <p>You do not have to finish in one sitting. The studio keeps your scripts, takes, pictures and videos on this device, and they come back the next time you open it. The Scenes box says <i>Kept on this device</i>.</p>
+  <table>
+    <tr><th>Button</th><th>What it does</th></tr>
+    <tr><td><span class="btn">📦 Save project file</span></td><td>Puts every script, take, picture and video into one file. Use it to move a project to another device, or to keep a copy.</td></tr>
+    <tr><td><span class="btn">📂 Open project file</span></td><td>Opens a project file and puts everything back.</td></tr>
+    <tr><td><span class="btn">🗑 New project</span></td><td>Starts over with an empty project. It asks first.</td></tr>
+  </table>
+  <p class="note">Your work is stored by your browser on your own device. Nothing is uploaded. Clearing your browser's site data would remove it, so save a project file for anything you want to keep.</p>
+</section>
+
+<section id="phone">
+  <h2>15. On a phone <a class="top-link" href="#top">top ↑</a></h2>
+  <p>Opened on a phone, the studio switches itself to a phone layout. The steps are the same.</p>
+  <ul>
+    <li>It uses the <b>front camera</b>, the one facing you.</li>
+    <li>The teleprompter words are <b>big, across the middle of the screen</b>, so you can read them at arm's length.</li>
+    <li><b>Hold the phone upright</b> for a tall video (for Shorts, Reels and TikTok). <b>Turn it sideways</b> for a wide one. Choose before you press record.</li>
+    <li>Pictures and videos shown at the top are made wide enough to read on a small screen.</li>
+  </ul>
+</section>
+
+<section id="ai">
+  <h2>16. With or without AI <a class="top-link" href="#top">top ↑</a></h2>
+  <p class="note"><b>The studio needs no AI.</b> The teleprompter, the cues, the captions, the transitions and the music are all ordinary software running on your device. Write a script, read it, and the video is finished, without one AI call.</p>
+  <p>AI is there if you want help. Every one of these is optional.</p>
+  <table>
+    <tr><th>Help with</th><th>How</th></tr>
+    <tr><td><b>Writing the script</b></td><td>Ask any AI chatbot to write your script and paste it in. Or use the studio's own writer, which runs on your computer through <a href="https://ollama.com" target="_blank" rel="noopener">Ollama</a>: in <a href="#full-studio">the full studio</a>, <b>✨ AI write</b> drafts a script from a description, and <b>✨ Hybrid</b> turns your rough notes into one. Nothing leaves your computer.</td></tr>
+    <tr><td><b>Adding the cues</b></td><td>Give a chatbot the <a href="#cues">cue reference</a> below and ask it to add cues to your script.</td></tr>
+    <tr><td><b>Someone else on screen</b></td><td>In the full studio an episode can be played by animated characters with computer voices instead of you on camera. You list the cast at the top of the script and start each line with a name. The details are in the studio's script reference (<code>docs/SCRIPT-FORMAT.md</code>, "Characters").</td></tr>
+  </table>
+  <p>Whichever way you make it, check the script before you record: read it through once, and make sure each cue sits right before its word.</p>
+</section>
+
+<section id="full-studio">
+  <h2>17. The full studio <a class="top-link" href="#top">top ↑</a></h2>
+  <p><span class="btn">More tools (the full studio) ▾</span> opens every panel. You never need it for a simple video. It adds:</p>
+  <table>
+    <tr><th>Panel</th><th>What is there</th></tr>
+    <tr><td><b>🎥 Camera &amp; Voice</b></td><td>Choose the camera and microphone. Calibrate your voice. Open a video you already shot and build on it.</td></tr>
+    <tr><td><b>📝 Script &amp; Prompter</b></td><td>Reading pace (60 to 300 words a minute). <b>🎤 Voice-advance</b>, which follows your voice word by word where the browser supports it. The AI writer.</td></tr>
+    <tr><td><b>💡 Look</b></td><td>Backdrops, standing in front of a backdrop (the background is removed on your device), props, spotlights, an animated intro and an end screen.</td></tr>
+    <tr><td><b>🎬 Director &amp; Scenes</b></td><td>A director that splits the script into scenes, waits until your delivery is in range, and records each take.</td></tr>
+    <tr><td><b>📁 Files</b></td><td>Open a whole project folder at once.</td></tr>
+  </table>
+  <p><span class="btn">← Simple mode</span> at the top brings you back, with your scenes as you left them.</p>
+</section>
+
+<section id="cues">
+  <h2>18. Cue reference <a class="top-link" href="#top">top ↑</a></h2>
+  <p>You can type any of these straight into the script. The parts are separated by <code>|</code>.</p>
+  <table>
+    <tr><th>Cue</th><th>What it does</th></tr>
+    <tr><td><code>{text ll | words}</code></td><td>A caption. <code>ll</code> is lower left. Also <code>lc</code>, <code>lr</code>, <code>ul</code>, <code>ur</code>.</td></tr>
+    <tr><td><code>{pop top | words}</code></td><td>A big fun caption. <code>top</code>, <code>mid</code> or <code>bot</code>.</td></tr>
+    <tr><td><code>{cleartext}</code></td><td>Removes every caption.</td></tr>
+    <tr><td><code>{news | file | label}</code></td><td>A picture or video in a box at the top, with you in view.</td></tr>
+    <tr><td><code>{full | file | label}</code></td><td>A picture or video filling the frame. <code>{full | file @6}</code> starts a video 6 seconds in.</td></tr>
+    <tr><td><code>{left | file}</code> <code>{right | file}</code></td><td>A picture flies in from that side.</td></tr>
+    <tr><td><code>{clear}</code></td><td>Removes the picture or video. Back to you.</td></tr>
+    <tr><td><code>{transition | fade}</code></td><td>A quick transition: <code>fade</code>, <code>wipe</code> or <code>flash</code>.</td></tr>
+    <tr><td><code>{section | Title}</code></td><td>A title card. Add <code>| wipe</code>, <code>| slide</code>, <code>| pop</code> or <code>| butterfly</code> for a style.</td></tr>
+    <tr><td><code>{music | mood}</code></td><td><code>warm</code>, <code>hopeful</code>, <code>reflective</code>, <code>tense</code>, <code>triumphant</code>, <code>game</code>, or <code>off</code>.</td></tr>
+    <tr><td><code>{music | custom | title}</code></td><td>An original song for that title. <code>custom 80s</code> for the 80s style.</td></tr>
+    <tr><td><code>{fx | name}</code></td><td>An effect: <code>applause</code>, <code>laugh</code>, <code>lightbulb</code>, <code>mindblown</code>, <code>boing</code>, <code>womp</code>, <code>shake</code>, <code>closeup</code>, <code>facepalm</code>, <code>wink</code>, <code>think</code> and more.</td></tr>
+    <tr><td><code>{emoji ur | 💡}</code></td><td>An emoji pops up for a few seconds.</td></tr>
+    <tr><td><code>[pause 2]</code></td><td>A note to yourself: the teleprompter waits 2 seconds.</td></tr>
+    <tr><td><code>[slower]</code> <code>[faster]</code></td><td>Changes the teleprompter's pace from there.</td></tr>
+    <tr><td><code>[to camera]</code></td><td>Reminds you to look at the lens.</td></tr>
+  </table>
+  <h3>A small example</h3>
+<pre>{music | custom | my first video} {pop top | Welcome!}
+Hi, and welcome to my first video. [pause 1]
+{transition | fade} {full | beach.jpg} This is where I spent the summer.
+{clear} {text ll | See you next week} Thanks for watching!</pre>
+  <p>The music starts and <b>Welcome!</b> pops up on "Hi". The beach picture fades in on "This". On "Thanks" the picture goes away and the caption appears.</p>
+</section>
+
+<section id="trouble">
+  <h2>19. If something goes wrong <a class="top-link" href="#top">top ↑</a></h2>
+  <table>
+    <tr><th>What you see</th><th>What to do</th></tr>
+    <tr><td>"The camera did not start."</td><td>Allow the camera and microphone when asked, then press Record again. If you chose Block before, allow it in your browser's site settings, or restart the studio.</td></tr>
+    <tr><td>"Write or import this scene's script first."</td><td>The scene has no script yet. Type one, or use <span class="btn">⤓ Import script only</span>.</td></tr>
+    <tr><td>A gray box saying INSERT with a file name</td><td>The script names a picture or video that has not been added. Add it with <span class="btn">+ Add pictures or videos</span>. The name must match exactly.</td></tr>
+    <tr><td>A caption or picture appears on the wrong word</td><td>Its cue is in the wrong place. Cut the cue and paste it right before the word it belongs to.</td></tr>
+    <tr><td>The teleprompter is too fast or too slow</td><td>Add <span class="btn">⏸ Pause</span> where you need time, or set the pace in <a href="#full-studio">the full studio</a> under Script &amp; Prompter.</td></tr>
+    <tr><td>No music in the video</td><td>Check there is a music cue at the start of the script, and that it is not followed by <code>{music | off}</code>.</td></tr>
+    <tr><td>An effect's sound is missing from the recording</td><td>Effect sounds are not captured in every kind of take. Watch your take before saving.</td></tr>
+    <tr><td>Instagram or TikTok will not take the video</td><td>They want MP4. See <a href="#save">saving</a>.</td></tr>
+  </table>
+</section>
+
+<section id="index">
+  <h2>20. Index, A to Z <a class="top-link" href="#top">top ↑</a></h2>
+  <div class="index">
+    <p class="letter">A</p>
+    <p><a href="#pictures">Add pictures or videos</a></p>
+    <p><a href="#scenes">Add a video (as a scene)</a></p>
+    <p><a href="#ai">AI, with or without</a></p>
+    <p class="letter">B</p>
+    <p><a href="#buttons">Back to me</a></p>
+    <p><a href="#buttons">Buttons, script</a></p>
+    <p class="letter">C</p>
+    <p><a href="#start">Camera, allowing</a></p>
+    <p><a href="#buttons">Caption</a></p>
+    <p><a href="#cues">Cue reference</a></p>
+    <p><a href="#how-it-works">Cues, what they are</a></p>
+    <p><a href="#music">Custom music</a></p>
+    <p class="letter">E</p>
+    <p><a href="#effects">Effects</a></p>
+    <p class="letter">F</p>
+    <p><a href="#save">File type (WebM, MP4)</a></p>
+    <p><a href="#buttons">Fun caption</a></p>
+    <p><a href="#full-studio">Full studio</a></p>
+    <p class="letter">I</p>
+    <p><a href="#script">Import a script</a></p>
+    <p class="letter">M</p>
+    <p><a href="#music">Music</a></p>
+    <p class="letter">N</p>
+    <p><a href="#project">New project</a></p>
+    <p><a href="#script">Notes to yourself</a></p>
+    <p class="letter">O</p>
+    <p><a href="#script">Open files</a></p>
+    <p class="letter">P</p>
+    <p><a href="#buttons">Pause</a></p>
+    <p><a href="#phone">Phone</a></p>
+    <p><a href="#pictures">Pictures</a></p>
+    <p><a href="#project">Project file</a></p>
+    <p class="letter">Q</p>
+    <p><a href="#quick-start">Quick start</a></p>
+    <p class="letter">R</p>
+    <p><a href="#record">Record</a></p>
+    <p class="letter">S</p>
+    <p><a href="#save">Save to video</a></p>
+    <p><a href="#scenes">Scenes</a></p>
+    <p><a href="#script">Script</a></p>
+    <p><a href="#screen">Simple mode</a></p>
+    <p><a href="#start">Starting the studio</a></p>
+    <p class="letter">T</p>
+    <p><a href="#takes">Takes</a></p>
+    <p><a href="#phone">Tall or wide video</a></p>
+    <p><a href="#record">Teleprompter</a></p>
+    <p><a href="#buttons">Title card</a></p>
+    <p><a href="#buttons">Transitions</a></p>
+    <p><a href="#pictures">Trim a video (@)</a></p>
+    <p><a href="#trouble">Troubleshooting</a></p>
+    <p class="letter">V</p>
+    <p><a href="#pictures">Videos you talk over</a></p>
+    <p><a href="#full-studio">Voice-advance</a></p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <p>ButterflyFx Podcast Creator by Kenneth W. Bingham. Free and open source: github.com/kenbin64/podcaster. To link to a step, use its name after a #, for example <code>help.html#record</code>.</p>
+</footer>
+
+</div>
+</body>
+</html>
