@@ -43,7 +43,30 @@ const CLIPS = {
     const n = await p.evaluate(() => pWords.length);
     for (let k = 0; k < n; k++) { await p.evaluate((k) => { pIndex = k; renderWord(); fireCuesUpTo(k); layoutMarquee(false); }, k); await sleep(400); }
   } },
+  // The studio really recording someone: Record is tapped, the camera comes on (a clip stands in for the webcam:
+  // WEBCAM_FILE, made by make-webcam-file.cjs), the teleprompter rolls over her and every cue fires on its word.
+  // Recording stops by itself at the last word; then the scene shows "recorded ✓" and Save to video is tapped.
+  record: { ms: 0, fakeCam: true, async before(p) {
+    await p.evaluate((s) => { const t = document.getElementById('spScript'); t.value = s; t.dispatchEvent(new Event('input', { bubbles: true })); }, RECORD_SCRIPT);
+    await sleep(900);
+    await p.evaluate(() => document.getElementById('spRec').scrollIntoView({ block: 'center' }));
+  }, async during(p) {
+    await sleep(900);
+    await p.evaluate(() => { const b = document.getElementById('spRec'); __tap(b); b.click(); });
+    await sleep(700);
+    await p.evaluate(() => window.scrollTo({ top: 0, behavior: 'smooth' }));
+    await p.waitForFunction(() => typeof recording !== 'undefined' && recording, { timeout: 30000, polling: 200 });
+    await p.waitForFunction(() => !recording, { timeout: 60000, polling: 200 });
+    await sleep(1200);
+    await p.evaluate(() => document.getElementById('spScenes').scrollIntoView({ behavior: 'smooth', block: 'center' }));
+    await sleep(1800);
+    await p.evaluate(() => document.getElementById('spSave').scrollIntoView({ behavior: 'smooth', block: 'center' }));
+    await sleep(1000);
+    await p.evaluate(() => { const b = document.getElementById('spSave'); __tap(b); b.click(); });
+    await sleep(2200);
+  } },
 };
+const RECORD_SCRIPT = '{music | custom | my first video} {pop top | Hey everyone!} Hey everyone, welcome to my channel. {text ll | New video every week} Today I am showing you how easy this is. {pop bot | So easy!} Seriously. It is this easy.';
 
 async function recordClip(b, name, clip) {
   const p = await b.newPage(); await p.setViewport({ width: VW, height: VH, deviceScaleFactor: DPR, isMobile: true, hasTouch: true });
@@ -80,8 +103,16 @@ async function recordClip(b, name, clip) {
 
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
-  const b = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: 'new',
-    args: ['--auto-accept-this-tab-capture', '--autoplay-policy=no-user-gesture-required', '--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=d3d11', `--window-size=${VW},${VH}`] });
-  for (const [name, clip] of Object.entries(CLIPS)) if (!ONLY.length || ONLY.includes(name)) await recordClip(b, name, clip);
-  await b.close(); server.close();
+  const ARGS = ['--auto-accept-this-tab-capture', '--autoplay-policy=no-user-gesture-required', '--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=d3d11', `--window-size=${VW},${VH}`];
+  // A clip that needs a camera gets its own browser, with a video file standing in for the webcam and the
+  // camera prompt answered "Allow".
+  const CAM = ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', '--use-file-for-fake-video-capture=' + (process.env.WEBCAM_FILE || '')];
+  for (const [name, clip] of Object.entries(CLIPS)) {
+    if (ONLY.length && !ONLY.includes(name)) continue;
+    if (clip.fakeCam && !process.env.WEBCAM_FILE) { console.log(`${name}: skipped (set WEBCAM_FILE to a .y4m made by make-webcam-file.cjs)`); continue; }
+    const b = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: 'new', args: clip.fakeCam ? ARGS.concat(CAM) : ARGS });
+    await recordClip(b, name, clip);
+    await b.close();
+  }
+  server.close();
 })();

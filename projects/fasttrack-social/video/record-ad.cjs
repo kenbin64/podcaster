@@ -40,7 +40,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   await sleep(4000);   // let every clip load
 
   const timeline = JSON.parse(fs.readFileSync(path.join(PROJ_DIR, 'video', 'timeline.json'), 'utf8'));
-  const result = await p.evaluate(async (timeline, base, gain, isMp4, voiceFx) => {
+  const result = await p.evaluate(async (timeline, base, gain, isMp4, voiceFx, videoBps) => {
     pIndex = 0; cueFired = 0; resetOverlays(); renderWord(); layoutMarquee(true);
     const ctx = new AudioContext(), out = ctx.createMediaStreamDestination();
     // Master bus: a gentle compressor and make-up gain so the ad is phone-loud without clipping.
@@ -57,7 +57,9 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     const stream = cv.captureStream(30); stream.addTrack(out.stream.getAudioTracks()[0]);
     // .mp4 out = H.264 High + AAC (what Facebook, Instagram and TikTok all take); .webm out = VP9 + Opus.
     const mime = isMp4 ? 'video/mp4;codecs=avc1.640028,mp4a.40.2' : 'video/webm;codecs=vp9,opus';
-    const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 8000000, audioBitsPerSecond: 160000, videoKeyFrameIntervalDuration: 2000 });
+    // videoBps: 8 Mbps by default; a lower VIDEO_BPS keeps a video of mostly still screens small enough to host
+    // (Cloudflare's static files stop at 25 MB each).
+    const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: videoBps, audioBitsPerSecond: 160000, videoKeyFrameIntervalDuration: 2000 });
     const chunks = []; rec.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
     const ev = timeline.events.filter((e) => e.k > 0);
     let next = 0;
@@ -89,7 +91,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     const bytes = new Uint8Array(await fixed.arrayBuffer());
     for (let i = 0; i < bytes.length; i += 0x100000) { let s = ''; const part = bytes.subarray(i, i + 0x100000); for (let j = 0; j < part.length; j += 0x8000) s += String.fromCharCode.apply(null, part.subarray(j, j + 0x8000)); await window.saveChunk(btoa(s)); }
     return { stage: cv.width + 'x' + cv.height, words: next + 1, cuesFired: cueFired, cues: scriptCues.length, musicOk, clipsLoaded: Object.keys(mediaAssets).length, durationMs };
-  }, timeline, PROJ + '/video/', MUSIC_GAIN, OUT.toLowerCase().endsWith('.mp4'), process.env.VOICE_FX || '');
+  }, timeline, PROJ + '/video/', MUSIC_GAIN, OUT.toLowerCase().endsWith('.mp4'), process.env.VOICE_FX || '', Number(process.env.VIDEO_BPS || 8000000));
   await b.close(); server.close();
   console.log(JSON.stringify(result), 'page errors:', errs.length ? errs.slice(0, 4) : 'none', 'size MB:', (fs.statSync(OUT).size / 1048576).toFixed(1));
 })();

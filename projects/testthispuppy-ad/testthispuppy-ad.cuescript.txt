@@ -22,5 +22,5 @@ And it needs no AI. Not a single token.
 Same code, same answer, every run.
 {cleartext} {pop top | Runs on your PC}
 It runs on your PC, right in your browser.
-{cleartext} {pop mid | TestThisPuppy} {pop bot | github.com/kenbin64/testthispuppy}
-TestThisPuppy. Free on GitHub.
+{cleartext} {pop mid | TestThisPuppy} {pop bot | playbutterflyfx.com/testthispuppy}
+TestThisPuppy. Get it free at play butterfly f x dot com.
