@@ -1,0 +1,7 @@
+{cast | Natasha | host | en-AU-NatashaNeural}
+{cast | William | cohost | en-AU-WilliamNeural}
+
+{music | custom 80s | probe} {pop top | Robots draft. The human checks the transform. The output is validated by a robot.}
+Natasha: A probe line for the top caption, three lines long, to see that nothing is cut off at the top edge of the frame.
+
+William: {pop bot | No human: the sheet still prints, nobody reads it, and the stamp falls on everything at once.} And a probe line for the bottom caption, three lines long, to see the bottom edge.

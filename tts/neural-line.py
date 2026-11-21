@@ -1,5 +1,6 @@
 # Speaks one line with a neural voice and reports when each word starts and ends, for the animated characters.
-#   input  (stdin, JSON): {"text": "...", "voice": "en-AU-WilliamMultilingualNeural", "out": "path/to/line.mp3"}
+#   input  (stdin, JSON): {"text": "...", "voice": "en-AU-WilliamMultilingualNeural", "out": "path/to/line.mp3",
+#                          "rate": "+8%", "pitch": "+0Hz"}   rate and pitch are optional (the delivery, from the line's note)
 #   output (stdout, JSON): {"words": [{"text", "start", "end"}, ...]}   times in milliseconds
 # Needs: pip install edge-tts truststore
 # Note: these voices are Microsoft's online Read Aloud voices, so the line's TEXT is sent to Microsoft to be
@@ -16,9 +17,9 @@ except ImportError:
     pass
 
 
-async def speak(text, voice, out):
+async def speak(text, voice, out, rate='+0%', pitch='+0Hz'):
     words = text.split()
-    c = edge_tts.Communicate(text, voice, boundary='WordBoundary')
+    c = edge_tts.Communicate(text, voice, rate=rate, pitch=pitch, boundary='WordBoundary')
     audio, marks = bytearray(), []
     async for ch in c.stream():
         if ch['type'] == 'audio': audio += ch['data']
@@ -31,4 +32,4 @@ async def speak(text, voice, out):
 
 
 job = json.load(sys.stdin)
-print(json.dumps({'words': asyncio.run(speak(job['text'], job['voice'], job['out']))}))
+print(json.dumps({'words': asyncio.run(speak(job['text'], job['voice'], job['out'], job.get('rate', '+0%'), job.get('pitch', '+0Hz')))}))

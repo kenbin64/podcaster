@@ -61,9 +61,28 @@ function run(cmd, args, input) {
   });
 }
 
+// Delivery (Ken, 2026-11-21: "like YouTube influencers, not robotic"): the neural voices read flat at their defaults.
+// A brisk baseline and a lift or drop per note keeps the delivery moving. The first note on a line sets its delivery;
+// a line with no note gets the baseline. Rate is a percentage, pitch is in hertz, both as edge-tts wants them.
+const BASELINE = { rate: 8, pitch: 0 };
+const DELIVERY = [
+  [/snark|deadpan|dry/, { rate: 10, pitch: 14 }],                 // a comic-relief character: quick and yappy
+  [/excited|intensity up|louder|build|faster|tempo up/, { rate: 14, pitch: 6 }],
+  [/curious|wonder/, { rate: 6, pitch: 5 }],
+  [/warm|smile|nod/, { rate: 4, pitch: -1 }],
+  [/firm|serious/, { rate: 0, pitch: -3 }],
+  [/slower|slow down|ease|calm|softer/, { rate: -4, pitch: -2 }],
+];
+function deliveryOf(notes) {
+  for (const n of notes || []) for (const [re, d] of DELIVERY) if (re.test(String(n.note).toLowerCase())) return d;
+  return BASELINE;
+}
+const signed = (n, unit) => (n >= 0 ? '+' : '') + n + unit;
+
 async function voiceLine(line, voice, outDir, tools) {
   const text = line.spoken.join(' ');
-  const hash = crypto.createHash('sha1').update(voice + '\n' + text).digest('hex').slice(0, 10);
+  const d = deliveryOf(line.notes), rate = signed(d.rate, '%'), pitch = signed(d.pitch, 'Hz');
+  const hash = crypto.createHash('sha1').update(voice + '\n' + text + '\n' + rate + pitch).digest('hex').slice(0, 10);
   const base = path.join(outDir, line.who.replace(/[^a-z0-9]+/gi, '-').toLowerCase() + '-' + hash);
   if (/\.onnx$/i.test(voice)) {
     const out = base + '.wav';
@@ -75,7 +94,7 @@ async function voiceLine(line, voice, outDir, tools) {
   }
   const out = base + '.mp3', timing = base + '.json';
   if (!fs.existsSync(out) || !fs.existsSync(timing)) {
-    const reply = await run(PYTHON, [path.join(tools.ttsDir, 'neural-line.py')], JSON.stringify({ text, voice, out }));
+    const reply = await run(PYTHON, [path.join(tools.ttsDir, 'neural-line.py')], JSON.stringify({ text, voice, out, rate, pitch }));
     fs.writeFileSync(timing, reply);
   }
   return { audio: out, words: JSON.parse(fs.readFileSync(timing, 'utf8')).words };
@@ -107,4 +126,4 @@ async function voiceCast(folder, script, tools) {
   return manifest;
 }
 
-module.exports = { parseCast, voiceCast };
+module.exports = { parseCast, voiceCast, deliveryOf };

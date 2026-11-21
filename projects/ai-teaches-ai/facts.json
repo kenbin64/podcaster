@@ -1,0 +1,121 @@
+{
+  "_about": "The structured fact ledger behind the AI Teaches AI videos. Every claim spoken in an episode is listed with a label, a source name and, where one exists, a clickable source. tools/make-learn-site.py turns this into butterflyfx.us/learn. Labels: Measured (Ken's own runs), Established (a public source), Practice (Ken's working method, tested in use, origin not claimed), Framing (an analogy said as one).",
+  "sources": {
+    "claude-code-docs": { "name": "Claude Code documentation (Anthropic)", "url": "https://code.claude.com/docs/en/overview" },
+    "claude-code-memory": { "name": "Claude Code documentation: memory and CLAUDE.md", "url": "https://code.claude.com/docs/en/memory" },
+    "claude-code-mcp": { "name": "Claude Code documentation: MCP", "url": "https://code.claude.com/docs/en/mcp" },
+    "mcp-site": { "name": "Model Context Protocol", "url": "https://modelcontextprotocol.io/" },
+    "vscode-marketplace": { "name": "Claude Code for VS Code on the Visual Studio Marketplace", "url": "https://marketplace.visualstudio.com/items?itemName=anthropic.claude-code" },
+    "openai-tokens": { "name": "OpenAI: what are tokens and how to count them", "url": "https://help.openai.com/en/articles/4936856-what-are-tokens-and-how-to-count-them" },
+    "openai-tokenizer": { "name": "OpenAI tokenizer (try any text)", "url": "https://platform.openai.com/tokenizer" },
+    "word2vec": { "name": "Mikolov et al., 2013, Efficient Estimation of Word Representations in Vector Space (arXiv 1301.3781)", "url": "https://arxiv.org/abs/1301.3781" },
+    "attention": { "name": "Vaswani et al., 2017, Attention Is All You Need (arXiv 1706.03762)", "url": "https://arxiv.org/abs/1706.03762" },
+    "cot": { "name": "Wei et al., 2022, Chain-of-Thought Prompting Elicits Reasoning (arXiv 2201.11903)", "url": "https://arxiv.org/abs/2201.11903" },
+    "kravitz-mind": { "name": "kravitz-mind on GitHub (code, tests and the benchmark)", "url": "https://github.com/kenbin64/kravitz-mind" },
+    "testthispuppy": { "name": "TestThisPuppy on GitHub", "url": "https://github.com/kenbin64/testthispuppy" },
+    "podcaster": { "name": "ButterflyFx Podcast Creator on GitHub (the studio and the geometry music)", "url": "https://github.com/kenbin64/podcaster" },
+    "fasttrack": { "name": "FastTrack 3D, live", "url": "https://playbutterflyfx.com/fasttrack/" },
+    "chomp": { "name": "Chomp 3D, live", "url": "https://playbutterflyfx.com/chomp/" },
+    "kenbin64": { "name": "Ken Bingham on GitHub", "url": "https://github.com/kenbin64" },
+    "ken-notes": { "name": "Ken Bingham's project notes (measurements recorded as they were made; not published)", "url": "" }
+  },
+  "episodes": [
+    {
+      "slug": "ai-is-not-software",
+      "number": 1,
+      "title": "AI Is Not Software",
+      "subtitle": "why treating it like a program is the first mistake",
+      "youtube": "",
+      "summary": "Software is a recipe; AI is a guesser. Two expensive patterns, the verification factory with the human in the loop, without one, and at the fork where a tie becomes a guess. Two shipped games, 529 recorded decisions, 1,129 checks. Draft with AI, check with software, decide yourself.",
+      "claims": [
+        { "label": "Established", "claim": "A language model writes the most likely next token and has no step that checks the answer against the world.", "source": "attention" },
+        { "label": "Measured", "claim": "Two 3D browser games, FastTrack and Chomp, built with AI over seven months (April to November 2026), live and free to play.", "source": "fasttrack", "also": ["chomp"] },
+        { "label": "Measured", "claim": "529 places in the two games' source code record a decision the human made, most with the date: 123 in FastTrack across 27 files, 406 in Chomp across 119 files, counted 2026-11-21. A lower bound.", "source": "ken-notes" },
+        { "label": "Measured", "claim": "1,129 automated checks gate every release of the games.", "source": "ken-notes" },
+        { "label": "Measured", "claim": "On another project, one working day produced 7 false test failures and 3 wrong judgments by the AI; none reached the record because each was run and checked first.", "source": "ken-notes" },
+        { "label": "Measured", "claim": "The human directing the series has 15 years of shipping software and has measured AI coding tools for a living since July 2026.", "source": "kenbin64" },
+        { "label": "Practice", "claim": "Draft with AI, check with software, decide yourself; a gate on the result rather than tolls on the road.", "source": "ken-notes" },
+        { "label": "Framing", "claim": "Software as a recipe, AI as a guesser; the brilliant new hire who verified nothing; the factory with robots at the inputs, the human on the transform and tests, validation at the output.", "source": "ken-notes" }
+      ]
+    },
+    {
+      "slug": "the-math-behind-ai",
+      "number": 2,
+      "title": "The Math Behind AI, in plain terms",
+      "subtitle": "tokens, direction, weights, the next token",
+      "youtube": "",
+      "summary": "Four steps every answer goes through: text cut into tokens, each token as a list of numbers with direction, billions of weights tuned by guess, measure, nudge, repeat, and a score for every next token. No solving step and no truth check, so verification lives outside the loop.",
+      "claims": [
+        { "label": "Established", "claim": "Text is cut into tokens, each with a number from a fixed list; for many models the list is roughly a hundred thousand entries.", "source": "openai-tokens", "also": ["openai-tokenizer"] },
+        { "label": "Established", "claim": "A token is about three quarters of a word in English on average (a rule of thumb).", "source": "openai-tokens" },
+        { "label": "Established", "claim": "Models can miscount letters in a word because they see tokens, not letters; several major chat models answered two for the Rs in strawberry in 2024.", "source": "openai-tokens" },
+        { "label": "Established", "claim": "Each token becomes a vector thousands of numbers long; similar meanings point in similar directions; king minus man plus woman is closest to queen.", "source": "word2vec" },
+        { "label": "Established", "claim": "A layer multiplies by weights, adds and squashes; attention is a weighted average over earlier tokens; dozens of layers.", "source": "attention" },
+        { "label": "Established", "claim": "Training: guess the hidden next token, measure the error, nudge every weight a little, repeat; no facts are typed in.", "source": "attention" },
+        { "label": "Established", "claim": "The output is a score for every token on the list turned into probabilities; one is picked; temperature sets how adventurous the pick is; the token is appended and the loop runs again.", "source": "attention" },
+        { "label": "Established", "claim": "There is no separate solving step; writing out intermediate steps makes later tokens more likely to be right.", "source": "cot" },
+        { "label": "Framing", "claim": "Bricks for tokens, a city map for direction, a radio with billions of knobs for weights, and 'the averages blur' for long conversations.", "source": "ken-notes" }
+      ]
+    },
+    {
+      "slug": "the-standing-orders",
+      "number": 3,
+      "title": "The Standing Orders",
+      "subtitle": "CLAUDE.md, seven lines that set behaviour",
+      "youtube": "",
+      "summary": "A file read at the start of every session: a home file for behaviour, a project file for facts. The seven orders. Before and after. Corrected twice becomes a line.",
+      "claims": [
+        { "label": "Established", "claim": "CLAUDE.md is read at the start of every session; a file in the home folder applies to every project and one in the project folder to that project; /init writes a starting one.", "source": "claude-code-memory" },
+        { "label": "Practice", "claim": "The seven orders: follow the user's lead; do not fill in blanks; verify and test before proceeding; say what you ran and what I must run; state the full path of every file you touch; label your claims; not a yes-man. Ken's own file, one line per lesson; whether others write the same is not claimed.", "source": "ken-notes" },
+        { "label": "Practice", "claim": "Keep the file short, point at documents rather than pasting them, and turn any double correction into a line.", "source": "ken-notes" },
+        { "label": "Framing", "claim": "The before-and-after answer about an empty list is an illustration of the behaviour, not a transcript.", "source": "ken-notes" }
+      ]
+    },
+    {
+      "slug": "memory-over-mcp",
+      "number": 4,
+      "title": "Memory over MCP",
+      "subtitle": "a gated notebook, with receipts",
+      "youtube": "",
+      "summary": "Memory is retrieval, not learning. What MCP is. kravitz-mind's five tools. The gate: no source, no memory. Measured both halves.",
+      "claims": [
+        { "label": "Established", "claim": "MCP, the Model Context Protocol, is a standard way to expose named tools a model can call; Claude Code registers a server with one command.", "source": "mcp-site", "also": ["claude-code-mcp"] },
+        { "label": "Measured", "claim": "kravitz-mind exposes five tools: recall, open, remember, check, report; its gate refuses a memory with no source and refuses near-duplicates.", "source": "kravitz-mind" },
+        { "label": "Measured", "claim": "On 116 real notes and 30 everyday questions it put the right subject first 87% of the time and in the top three every time.", "source": "kravitz-mind" },
+        { "label": "Measured", "claim": "Short sessions used 7 to 34 times fewer tokens than loading every note up front; long note-heavy sessions cost more, because 13% of first picks were wrong. Token counts are estimates at four characters per token.", "source": "kravitz-mind" },
+        { "label": "Established", "claim": "The model itself does not change when a memory tool is used; memory is retrieval.", "source": "attention" },
+        { "label": "Practice", "claim": "Store decisions with dates, not code; borrow a memory tool before building one.", "source": "ken-notes" }
+      ]
+    },
+    {
+      "slug": "directing-not-prompting",
+      "number": 5,
+      "title": "Directing, Not Prompting",
+      "subtitle": "specification, one step, verify, test, debug",
+      "youtube": "",
+      "summary": "Specification first. One step, then show me. Three follow-ups. Confidence is not evidence; a run is. Debugging in order. Four habits.",
+      "claims": [
+        { "label": "Practice", "claim": "Specification first; one step, then show me; read every change.", "source": "ken-notes" },
+        { "label": "Practice", "claim": "Three follow-ups: verify that; run the tests and paste the output; what could be wrong with this.", "source": "ken-notes" },
+        { "label": "Established", "claim": "A model's stated confidence does not reliably track whether it is right; the same arithmetic produces right and wrong answers.", "source": "attention" },
+        { "label": "Measured", "claim": "One working day with 7 false test failures and 3 wrong judgments by the AI, none of which reached the record.", "source": "ken-notes" },
+        { "label": "Practice", "claim": "Debugging in order: the whole error, cause first, a failing test, the fix, run again. Commit small; no secrets in prompts; new task, new session; tokens per correct answer as the unit.", "source": "ken-notes" }
+      ]
+    },
+    {
+      "slug": "claude-in-vscode",
+      "number": 6,
+      "title": "Claude in VS Code",
+      "subtitle": "a tool that runs, not just talks",
+      "youtube": "",
+      "summary": "Install the agent, not just the chat. First session: read the project. The first change: small, test first, read the diff. Three settings in the first hour.",
+      "claims": [
+        { "label": "Established", "claim": "Claude Code installs with npm install -g @anthropic-ai/claude-code, Node first, and runs from a terminal.", "source": "claude-code-docs" },
+        { "label": "Established", "claim": "The Claude Code extension for VS Code installs from the Marketplace, gives a panel beside the code, and can run in the terminal instead.", "source": "vscode-marketplace" },
+        { "label": "Established", "claim": "The agent reads files, edits them and runs commands, asking permission by default.", "source": "claude-code-docs" },
+        { "label": "Established", "claim": "/init writes a starting CLAUDE.md.", "source": "claude-code-memory" },
+        { "label": "Practice", "claim": "Ask it to read the project before asking for code; keep permission prompts on; commit before and after every passing step.", "source": "ken-notes" }
+      ]
+    }
+  ]
+}

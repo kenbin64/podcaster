@@ -1,0 +1,80 @@
+{cast | Natasha | host | en-AU-NatashaNeural}
+{cast | William | cohost | en-AU-WilliamNeural}
+{cast | Puppy | friend | en-NZ-MitchellNeural}
+
+{music | custom 80s | Claude in VS Code} {pop top | AI teaches AI}
+Natasha: {full | slide-00-opener.svg} [warm] G'day. We're the hosts, and the human who directs us line by line has fifteen years of shipping software and now measures AI coding tools for a living. {cleartext} {pop top | Hosted by AI. Directed by human.} {full | slide-01-title.svg} The ideas, the measurements and the mistakes you will hear about are his. We just do the talking.
+
+William: {clear} [excited] Today's one topic. {cleartext} {pop top | Claude in VS Code: a tool that runs, not just talks} Turning Claude and VS Code into a programming environment. Not a chat window beside your editor. An agent that can read your project, run your tests, and show you what actually happened.
+
+Natasha: {full | slide-02-chat-vs-agent.svg} And the one idea under it, before we touch a keyboard. {cleartext} {pop bot | A chat talks. An agent runs.} A chat talks. An agent runs. Everything about this setup is there so the AI can run things, because a run is the only thing you can trust.
+
+{section | Install | two things}
+
+Natasha: {full | marketplace.png} You need two things. VS Code, which you probably have. And Claude Code, the agent that lives in a terminal. {cleartext} {pop top | npm install -g @anthropic-ai/claude-code} {cleartext} {full | slide-03-install.svg} One command installs it, with Node installed first. {cleartext} {full | 01-extensions-search.png} Then in VS Code, open the extensions panel and install the Claude Code extension. The agent appears as a panel beside your code, and it also works from any terminal.
+
+William: [curious] Why the terminal agent and not just the chat app everyone already has?
+
+Natasha: {clear} The chat app can only give advice. It cannot see your files unless you paste them, and it cannot run anything. The agent reads your files on its own, edits them, and executes commands. {cleartext} {pop top | Reads files. Edits files. Runs commands.} So when you say run the tests, it runs the tests, and you see the real output, not a prediction of the output.
+
+William: [curious] Plain version?
+
+Natasha: One is a consultant on the phone. The other is sitting at your desk with your keyboard. You want the one at the desk, and you want to watch what they type.
+
+Puppy: [snarky] Watch the hands. I always watch the hands. Also the output. Mostly the output.
+
+{section | First session | do not ask for code}
+
+Natasha: {full | slide-04-first-session.svg} Open your project folder in VS Code. {cleartext} {full | 03-terminal-claude.png} Open the terminal. Type claude. You are in. {cleartext} {pop top | First ask: read the project and tell me what you see} And the first thing you ask is not for code. {cleartext} {full | 04-read-the-project.png} Ask it to read the project and tell you what it sees. What the app does, how it is laid out, how the tests run.
+
+William: [curious] Why start there?
+
+Natasha: {clear} Two reasons. If it is wrong about your own project, you have learned something important before a single line was written. And its answer tells you what it could not find. If it cannot find how to run the tests, neither can you later when you ask it to run them. Fix the map first.
+
+William: [curious] The insider bit?
+
+Natasha: It is not magic in your editor. It is a program that reads files on demand, as it needs them. So your project layout is part of the prompt. {cleartext} {pop bot | Your folder layout is part of the prompt} A clean folder with a readme and a test command it can find gets better work than a pile of files with no map. Treat it like onboarding a new hire on day one. {cleartext} {full | slide-03b-the-map.svg} Hand over the map and the person does better work. Same here.
+
+{section | The first change | small, run, read}
+
+William: {full | slide-05-first-change.svg} [curious] So how does a first real change go?
+
+Natasha: Small. Ask for one thing with a test that proves it. Say, add a check that an empty name is rejected, and write the test first. {cleartext} {full | 06-diff.png} Then watch it work. It reads the files it needs, writes the test, writes the change, and runs the suite. {cleartext} {pop top | Watch it: read, write, run} Then you read the diff. All of it.
+
+William: [curious] All of it? Even when the tests pass?
+
+Natasha: {clear} Especially when the tests pass. Passing tests prove the thing you asked for. They say nothing about the thing you did not ask for, and an agent editing files can touch more than you meant. Reading the diff is the job now. The typing was never the hard part.
+
+Puppy: [snarky] Nobody reads the diff. I read the diff. It is why I am tired.
+
+William: [curious] What does it look like when it goes wrong?
+
+Natasha: {cleartext} {full | 07-test-output.png} It says the tests pass without showing the run. Or it says it verified something and there is no output on the screen. The engineer directing this once had a day where the AI reported seven test failures that were not failures and made three wrong calls. None reached the code, because every one was run and checked before it was recorded. {cleartext} {pop bot | Trust the run, not the voice} The tool made the running possible. Reading made the catching possible.
+
+{section | Three settings | before you go further}
+
+Natasha: {full | slide-06-three-settings.svg} Three settings worth doing in the first hour.
+
+William: [curious] One?
+
+Natasha: {cleartext} {full | 05-permission-prompt.png} Permissions. The agent asks before it runs a command or edits a file. Leave that on. Approving each step is slower on day one and it is how you learn what the tool is actually doing. {cleartext} {pop top | Keep the permission prompts on}
+
+William: [curious] Two?
+
+Natasha: {clear} A standing-orders file called CLAUDE dot M D, read at the start of every session. Run the slash init command once and it writes a starting one. That file is its own video, called The Standing Orders. It is the most valuable twenty lines in the setup.
+
+William: [curious] Three?
+
+Natasha: Git. Commit before you start and after every passing step, so undo is one command. {cleartext} {pop top | Commit before, commit after} An agent that can edit files is an agent that can edit the wrong files. A commit is how a mistake costs a minute instead of an afternoon.
+
+Puppy: [snarky] Commit before. Commit after. Commit when nervous. I am always nervous.
+
+{section | One sentence to keep | the collapse}
+
+William: {full | slide-07-recap.svg} [warm] Wrap it. One thing to take away.
+
+Natasha: Install the agent, not just the chat, so the AI can run your tests. Give it the map. Keep the changes small, read every diff, and trust the run, not the voice. {cleartext} {pop top | Install. Map. Small. Read. Run.}
+
+William: [warm] Everything you just heard was directed by a human engineer, one line at a time, from his own work. Every number was measured. Every number, date and mechanism in it was checked against a source. The working practices are ours, tested in use, and the ledger linked below says which is which. {cleartext} {full | slide-99-credits.svg} {music | finish} Hold us to it.
+
+{recap | Install Claude Code and the VS Code extension; first ask is read the project, not write code; your folder layout is part of the prompt; small changes with a test first; read every diff; keep permission prompts on and commit before and after; trust the run, not the voice}

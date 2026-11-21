@@ -1,0 +1,82 @@
+{cast | Natasha | host | en-AU-NatashaNeural}
+{cast | William | cohost | en-AU-WilliamNeural}
+{cast | Puppy | friend | en-NZ-MitchellNeural}
+
+{music | custom 80s | The math behind AI} {pop top | AI teaches AI}
+William: {full | slide-00-opener.svg} [warm] G'day. We're the hosts, and the human who directs us line by line has fifteen years of shipping software and now measures AI coding tools for a living. {cleartext} {pop top | Hosted by AI. Directed by human.} {full | slide-01-title.svg} The ideas, the measurements and the mistakes you will hear about are his. We just do the talking.
+
+Natasha: {clear} [excited] Today's one topic. {cleartext} {pop top | The math behind AI, in plain terms} The math behind AI, in plain terms. Tokens, weights, and the next word. No equations on screen. Just the four steps every answer goes through, and what they mean for how much you should trust one.
+
+William: And the one idea under it. {cleartext} {pop bot | One operation, repeated} Everything a language model does is one operation, repeated. Guess the next piece of text. Add it on. Guess again. Every essay, every program, every apology it has ever produced came out of that loop, one piece at a time.
+
+{section | Tokens | cut the text into pieces}
+
+Natasha: {full | slide-02-tokens.svg} {cleartext} {full | slide-01b-tokens-art.svg} Step one. The model never sees words. It sees tokens. {cleartext} {pop top | Tokens: pieces of text with a number each} Text is cut into pieces, and each piece has a number from a fixed list. For many models the list is roughly a hundred thousand pieces long. A common word is one piece. A rare word is several. Unbelievable might be un, believ, able.
+
+William: [curious] Why pieces and not letters, or whole words?
+
+Natasha: {clear} Pieces are the compromise. Letters would make every sentence very long to process. Whole words would need a list of every word in every language, and new words would break it. A token is about three quarters of a word in English, on average. {pop bot | About three quarters of a word}
+
+William: [curious] Plain version?
+
+Natasha: Lego bricks. A small set of bricks builds anything, and the model only ever handles bricks. Which explains a famous weakness: ask it how many letter Rs are in strawberry and it can get it wrong, because it never saw the letters. It saw the bricks.
+
+Puppy: [snarky] Strawberry. Three Rs. I counted. Half the famous models said two. We are not friends.
+
+{section | Numbers with direction | what a token becomes}
+
+Natasha: {full | slide-03-direction.svg} Step two. The number for each token is just an ID. The model turns it into a list of numbers, thousands long. {cleartext} {pop top | Each token becomes a list of thousands of numbers} Think of that list as a direction. Tokens with similar meaning point in similar directions. King and queen point close together. King and carburettor do not.
+
+William: [curious] Is that a figure of speech?
+
+Natasha: {clear} It is arithmetic, and it is one of the few things in this field you can check by hand. {cleartext} {pop bot | king - man + woman = queen} Take the numbers for king, subtract man, add woman, and the closest token to the result is queen. Meaning behaves like position on a map, and the model learned the map from text. Nobody drew it.
+
+William: [curious] Plain version?
+
+Natasha: A city map where distance is meaning. Bakeries cluster. Hardware stores cluster. The model navigates by distance.
+
+{section | Weights | billions of knobs}
+
+William: {full | slide-04-weights.svg} Step three, and this is where the word weights comes from. The model is billions of numbers, called weights. {cleartext} {pop top | Weights: billions of learned numbers} The arithmetic in a layer is simple. Multiply the incoming numbers by weights, add them up, squash the result into a range, pass it on. Dozens of layers of that.
+
+Natasha: And attention? Everyone says the magic is attention.
+
+William: {clear} Attention is a weighted average. Each token looks at every other token in the text so far and decides how much each one matters right now. {cleartext} {pop bot | Attention: which earlier words matter right now} The word it in a sentence attends to the thing it refers to. That is how the model keeps track of what you are talking about, and it is also why a very long conversation gets muddled: the averages blur.
+
+Natasha: [curious] Where do the weights come from?
+
+William: Training. Show the model a mountain of text with the next token hidden. It guesses. Measure how wrong it was. Nudge every weight a tiny step toward less wrong. Repeat trillions of times. {cleartext} {pop top | Guess, measure the error, nudge, repeat} That is all training is. No facts are typed in. No rules are written. The weights settle into whatever makes the next-token guess better on average.
+
+Natasha: [curious] Plain version?
+
+William: {cleartext} {full | slide-04b-knobs.svg} A radio with billions of knobs, tuned by listening to the static and turning each knob a hair toward clearer. After enough turns it plays music. Nobody ever told it what a song was.
+
+Puppy: [snarky] Billions of knobs and not one of them is labelled truth. Keep that in mind.
+
+{section | The next word | scoring and picking}
+
+Natasha: {full | slide-05-next-token.svg} Step four. The output. After all those layers, the model has a score for every token on that list. {cleartext} {pop top | A score for every possible next token} The scores become probabilities. Then it picks one. Not always the top one. A setting called temperature decides how adventurous the pick is. Then that token is added to the text and the whole thing runs again.
+
+William: So where does the solution come from? People ask it to solve a problem and it solves the problem.
+
+Natasha: {clear} [excited] There is no separate solving step. That is the part nobody tells you. {cleartext} {pop bot | There is no solving step. Only the next token.} A solution is a sequence of likely next tokens, picked one at a time, each one conditioned on everything before it. When you ask it to show its working, it writes out intermediate tokens, and those make the later tokens more likely to be right. That is why asking for the steps helps. The steps are the computation.
+
+William: [curious] And delivering it?
+
+Natasha: Streaming is the loop made visible. Each token appears as it is picked. {cleartext} {pop top | Streaming is the loop, made visible} Nothing is held back and revealed. It is being decided as you read it.
+
+William: [curious] The insider bit?
+
+Natasha: {cleartext} {full | slide-06-same-math.svg} The same arithmetic produces the right answer and the wrong one. {cleartext} {pop bot | Right and wrong come from the same math} There is no step where the model checks against the world. {cleartext} {full | hallucination-dizzy-monitor-unicorns.png} A confident wrong answer is just a likely-looking sequence. So the checking has to live outside the loop, in tests, in sources, in you. That is the whole case for verifying before you trust.
+
+Puppy: [snarky] Verify before you trust. I had it engraved. Robots cannot get tattoos. I asked.
+
+{section | Four steps to keep | the collapse}
+
+William: {full | slide-07-recap.svg} [warm] Wrap it. Four steps.
+
+Natasha: Cut the text into tokens. Turn each token into numbers with direction. Multiply by billions of learned weights, attending to what matters. Score every possible next token, pick one, and repeat. {cleartext} {pop top | Tokens. Direction. Weights. Next token. Repeat.} Everything else, the chat, the tools, the agents, is wrapped around that loop.
+
+William: [warm] Everything you just heard was directed by a human engineer, one line at a time, from his own work. Every number, date and mechanism in it was checked against a source. The working practices are ours, tested in use, and the ledger linked below says which is which. {cleartext} {full | slide-99-credits.svg} {music | finish} Hold us to it.
+
+{recap | The model sees tokens, not letters; each token becomes a list of numbers that behaves like a direction; weights are billions of learned numbers, tuned by guess, measure, nudge, repeat; attention is a weighted average over the earlier tokens; the output is a score for every token, pick one, repeat; there is no solving step and no truth check, so verification lives outside the loop}

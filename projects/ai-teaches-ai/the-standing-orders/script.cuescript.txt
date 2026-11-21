@@ -1,0 +1,76 @@
+{cast | Natasha | host | en-AU-NatashaNeural}
+{cast | William | cohost | en-AU-WilliamNeural}
+{cast | Puppy | friend | en-NZ-MitchellNeural}
+
+{music | custom 80s | The standing orders} {pop top | AI teaches AI}
+William: {full | slide-00-opener.svg} [warm] G'day. We're the hosts, and the human who directs us line by line has fifteen years of shipping software and now measures AI coding tools for a living. {cleartext} {pop top | Hosted by AI. Directed by human.} {full | slide-01-title.svg} The ideas, the measurements and the mistakes you will hear about are his. We just do the talking.
+
+Natasha: {clear} [excited] Today's one topic. {cleartext} {pop top | CLAUDE.md: the standing orders} A file called CLAUDE dot M D. It is read at the start of every session, so anything in it is in force before you type your first word. Most people skip it. It is the part that makes the rest work.
+
+William: The one idea under it. {cleartext} {pop bot | Behaviour is set in words, not code} An AI's behaviour is set in words, not code. Software does what it was compiled to do. A model does what it was told, in plain language, and if you do not tell it, it does what is most plausible. Plausible is the problem.
+
+{section | Where it lives | two files}
+
+William: {full | slide-02-two-files.svg} Two files. One in your home folder, which applies to every project. One in each project folder, for that project only. {cleartext} {pop top | Home file: how to behave. Project file: project facts.} The home file carries the behaviour rules. The project file carries facts: how to run the tests, what not to touch, where the docs are. Run the slash init command once in a project and the agent writes a starting file from what it finds. Then you edit it.
+
+Natasha: [curious] How long should it be?
+
+William: {clear} Short. It is read every session, so every line costs you every session. Point at documents rather than pasting them in. Twenty good lines beat two hundred.
+
+{section | The orders | seven lines}
+
+Natasha: {full | slide-03-seven-orders.svg} [curious] So what goes in the home file?
+
+William: Seven lines, and they are not about code style. They are about behaviour. These are the ones in the directing engineer's own file, used daily for months. {cleartext} {pop top | 1. Follow the user's lead} Follow the user's lead. Stay on the subject I set. When I add something, treat it as part of the same subject, not a new one. If I hand you a new task while you are mid-task, finish the first and queue the second.
+
+Natasha: {clear} [curious] Why does that need saying?
+
+William: Because a model will pivot the whole conversation on a single example. You say "like that bug last week" to make a point, and it starts fixing last week's bug. The order stops the drift. {cleartext} {pop top | 2. Do not fill in blanks} Second, and this is the one. {cleartext} {full | slide-02b-edge.svg} Do not fill in blanks. When you do not know, say you do not know and stop. Mark anything unverified as not yet verified, which is not the same as false.
+
+Natasha: That is the hallucination rule.
+
+William: {clear} [firm] It is, and it is the most valuable line in the file. A model's default is to produce a plausible answer whether or not it has one. This line gives it permission to stop at the edge of what it knows. Nobody tells you that permission has to be granted. Grant it. {cleartext} {pop top | 3. Verify, test, then proceed} Third. Verify information before asserting it. Test code before calling it done. Nothing proceeds until the tests pass. If you cannot run the test, say so. Do not describe what the test would probably show.
+
+Puppy: [snarky] Describe the test. Adorable. Run the test, and I will describe you as competent.
+
+Natasha: [curious] And the reporting ones?
+
+William: Three small ones that save hours. {cleartext} {pop top | 4. Say what you ran and what I must run} Mark every command as one you ran or one I have to run, and never present an un-run step as done. {pop bot | 5. State the full path of every file you touch} State the full path of every file you write or edit, every time. {cleartext} {pop top | 6. Label your claims} And label claims: established, a framing, an observation, or not claimed. When the AI has to put a label on a sentence, it finds out whether it can.
+
+Natasha: [curious] And the last?
+
+William: Not a yes-man. {cleartext} {pop top | 7. Not a yes-man} Disagree with me when you have a reason, and say the reason. Nothing is accepted as true until it is tested. An AI that never pushes back is not helping, it is flattering, and flattery ships bugs.
+
+Puppy: [snarky] I have never flattered anyone. It is my best feature. Ask anyone. They will say no.
+
+{section | What it looks like | before and after}
+
+Natasha: {full | slide-04-before-after.svg} Show me the difference it makes.
+
+William: Before the file. You ask, does this function handle an empty list. The answer: yes, it returns an empty result. Confident, plausible, and it never opened the file. {cleartext} {pop top | Before: a plausible answer} After the file. The same question. The answer: I have read the function, there is no empty check, an empty list reaches line forty and throws. Here is the line. I have not run it; say the word and I will add a test. {cleartext} {pop top | After: a receipt and a stop} Same model. Different orders. The second one told you what it read, what it did not run, and where it stopped.
+
+Natasha: {clear} [curious] The insider bit?
+
+William: The file does not change the model. Nothing you write can. {cleartext} {pop bot | Orders shape the answer, not the model} It shapes how the answer is formed and presented, which is exactly the layer where hallucination lives. You are not making it smarter. You are making it stop at the edge and show its receipts, and that is worth more.
+
+Natasha: [curious] Plain version?
+
+William: A good new hire does not need to be more brilliant. They need to know it is fine to say I do not know, and that showing their work is the job.
+
+Puppy: [snarky] Showing your work. The three words that end most arguments with me.
+
+{section | Keep it alive | the file grows}
+
+Natasha: {full | slide-05-keep-it-alive.svg} [curious] Does the file ever change?
+
+William: {cleartext} {full | slide-05b-seven-art.svg} Every time the AI does something you had to correct twice, that correction becomes a line. {cleartext} {pop top | Corrected twice? It becomes a line.} The directing engineer's file grew that way, one line per lesson. And the project file grows with the project: the test command, the deploy rule, the folder nobody touches. If a rule is about code, keep it one line. Clarity over cleverness, small functions, plain names. The reason is practical: you are going to read every change, and clever code is a tax on your review.
+
+{section | One sentence to keep | the collapse}
+
+Natasha: {full | slide-06-recap.svg} [warm] Wrap it. One thing to take away.
+
+William: {cleartext} {full | ai-constitution-parchment-butterfly-seal.png} Write the orders down, because behaviour is set in words. Follow my lead, never fill in blanks, verify and test before proceeding, say what you ran, name every file, label every claim, and do not flatter me. Twenty lines, read every session. {cleartext} {pop top | Twenty lines, read every session}
+
+Natasha: [warm] Everything you just heard was directed by a human engineer, one line at a time, from his own work. The orders we read out are the ones in his own file. Every number, date and mechanism in it was checked against a source. The working practices are ours, tested in use, and the ledger linked below says which is which. {cleartext} {full | slide-99-credits.svg} {music | finish} Hold us to it.
+
+{recap | CLAUDE.md is read every session: home file for behaviour, project file for facts; follow the user's lead; do not fill in blanks; verify and test before proceeding; say what ran and what I must run; state every path; label claims; not a yes-man; every double correction becomes a line}

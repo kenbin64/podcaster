@@ -1,0 +1,80 @@
+{cast | Natasha | host | en-AU-NatashaNeural}
+{cast | William | cohost | en-AU-WilliamNeural}
+{cast | Puppy | friend | en-NZ-MitchellNeural}
+
+{music | custom 80s | Memory over MCP} {pop top | AI teaches AI}
+Natasha: {full | slide-00-opener.svg} [warm] G'day. We're the hosts, and the human who directs us line by line has fifteen years of shipping software and now measures AI coding tools for a living. {cleartext} {pop top | Hosted by AI. Directed by human.} {full | slide-01-title.svg} The ideas, the measurements and the mistakes you will hear about are his. We just do the talking.
+
+William: {clear} [excited] Today's one topic. {cleartext} {pop top | Giving the AI a memory} Memory. A model remembers nothing between sessions. Every morning it is a new hire again, with no idea what you decided yesterday. We will fix that with a small tool, and we will say exactly what the fix is and is not.
+
+Natasha: {full | slide-01b-notebook.svg} The one idea under it, first. {cleartext} {pop bot | Memory is retrieval, not learning} Memory is retrieval, not learning. The model does not change. It looks things up, the way you look up a note. When a product says its AI learned from you, it usually means a notebook. A good notebook is worth a lot. It helps to call it what it is.
+
+Puppy: [snarky] I remember everything. Where I buried the test sheet, mostly. That is the whole notebook.
+
+{section | What MCP is | a tool the model can call}
+
+Natasha: {full | slide-03-how-it-flows.svg} The mechanism is called MCP, the model context protocol. {cleartext} {pop top | MCP: a small program exposing named tools} It is a standard way to hand the model tools. You write a small program that exposes a few named functions, register it once, and from then on the agent sees those functions as things it can call, with your permission.
+
+William: So memory is just one of those tools.
+
+Natasha: Memory is one of those tools. A remember function and a recall function, backed by a folder of notes. The engineer directing this built his own and it is public. {cleartext} {pop top | github.com/kenbin64/kravitz-mind} It is called kravitz-mind. {cleartext} {full | slide-04-five-tools.svg} Five tools. Recall returns the three most likely subjects for a question. Open returns one subject's full note and what it links to. Remember stores a new one. Check returns the exact receipt for a claim, or says no evidence. Report shows the token bill.
+
+William: [curious] Registering it?
+
+Natasha: {clear} One line in the terminal. {cleartext} {pop top | claude mcp add kravitz-mind --scope user -- node path/to/server.js} Claude M C P add, a name, and the command that starts it. After that, in any session, you ask what do you remember about the deploy, and the agent calls recall, opens the one note that matters, and answers from it.
+
+William: [curious] Plain version?
+
+Natasha: You gave the new hire the team's notebook and a tab index. They do not know more. They can find more.
+
+{section | The gate | what is allowed in}
+
+William: {full | slide-05-the-gate.svg} [curious] What stops the notebook filling with rubbish?
+
+Natasha: [firm] {cleartext} {full | slide-04b-gate-art.svg} A gate on the way in, and it is the insider part. {cleartext} {pop top | No source, no memory} The remember tool refuses a note with no source, or stores it as unverified at best. It refuses a near-duplicate. An update has to name the version it replaces. One line per subject, under two hundred characters, so the index stays small enough to read.
+
+William: [curious] Why so strict?
+
+Natasha: {clear} Because a memory that lets guesses in is a machine for making tomorrow's hallucinations out of today's. {cleartext} {pop bot | Today's guess becomes tomorrow's fact} The AI guesses something on Monday, stores it, recalls it on Tuesday as a fact, and builds on it. The gate breaks that chain at the first link. Verified goes in. Guessed is labelled, or refused.
+
+William: [curious] And check?
+
+Natasha: Check is the one people forget to build. Ask, did we decide to drop the time limit, and it returns the exact note and its date, or it says no evidence. {cleartext} {pop top | A receipt, or "no evidence". Never a verdict.} It never says probably. A memory tool that says probably is a second model guessing.
+
+Puppy: [snarky] Probably is my least favourite word. Right after should.
+
+{section | The numbers | measured, both halves}
+
+William: {full | slide-06-measured.svg} [curious] Does it actually save anything?
+
+Natasha: [excited] Measured, on one hundred and sixteen real notes and thirty everyday questions. {cleartext} {pop top | Right subject first: 87%. Top three: 100%.} It put the right subject first eighty seven percent of the time, and in the top three every time. For a short session, one to three questions, it used seven to thirty four times fewer tokens than loading every note up front. {pop bot | 7 to 34 times fewer tokens on short sessions}
+
+William: {clear} [curious] And the other half?
+
+Natasha: On long sessions with ten or more note-heavy questions, it cost more. {cleartext} {pop top | Long sessions: it cost MORE} Because thirteen percent of the time the first pick was wrong, and the agent opened the wrong note before finding the right one. So the honest statement is: a big win for the normal case, a loss on the heavy case, and the next job is sharper recall. We say the second half too, because the number you do not publish is the one that bites you.
+
+Puppy: [snarky] I bite. For the record. Numbers do not. Read them anyway.
+
+William: [curious] Plain version?
+
+Natasha: A good index makes short lookups nearly free. A bad first guess in a long research session costs you a wrong chapter. Both are true, so both get said.
+
+{section | Build or borrow | your options}
+
+William: {full | slide-04-five-tools.svg} [curious] Do people need to build their own?
+
+Natasha: No. There are memory tools you can install, and the agent itself has a built-in notes feature that saves what you tell it to remember. {cleartext} {pop top | Borrow one, or build a small one} Use one of those first. Build your own only if you want the gate, because that is the part the off-the-shelf ones tend to leave out, and it is the part that matters.
+
+William: {clear} [curious] What goes in a note?
+
+Natasha: Decisions, with dates. Not code. The code is in git. {cleartext} {pop bot | Decisions with dates. The code is in git.} We decided no time limit on invited games, on this date, because of this. That is a note. The function that does it is not.
+
+{section | One sentence to keep | the collapse}
+
+William: {full | slide-07-recap.svg} [warm] Wrap it. One thing to take away.
+
+Natasha: Give the AI a notebook it can search, not a brain it does not have. Gate what goes in, keep receipts, and measure both halves. {cleartext} {pop top | A gated notebook, with receipts}
+
+William: [warm] Everything you just heard was directed by a human engineer, one line at a time, from his own work. The numbers were measured and the code is public. Every number, date and mechanism in it was checked against a source. The working practices are ours, tested in use, and the ledger linked below says which is which. {cleartext} {full | slide-99-credits.svg} {music | finish} Hold us to it.
+
+{recap | Memory is retrieval, not learning; MCP is a small program exposing tools the agent can call; one line registers it; gate what goes in: no source, no memory; check returns a receipt or no evidence, never a verdict; measured: right subject first 87%, 7 to 34 times fewer tokens on short sessions, more on heavy ones; store decisions with dates, not code}

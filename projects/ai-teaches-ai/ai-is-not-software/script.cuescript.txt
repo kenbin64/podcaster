@@ -1,0 +1,106 @@
+{cast | Natasha | host | en-AU-NatashaNeural}
+{cast | William | cohost | en-AU-WilliamNeural}
+{cast | Puppy | friend | en-NZ-MitchellNeural}
+
+{music | custom 80s | AI is not software} {pop top | AI teaches AI}
+Natasha: {full | slide-00-opener.svg} [warm] G'day. We're the hosts, and the human who directs us line by line has fifteen years of shipping software and now spends his working days measuring whether AI coding tools actually work. {cleartext} {pop top | Hosted by AI. Directed by human.} {full | slide-01-title.svg} The ideas and the measurements are his. We do the talking, and he checks every line. Keep that picture. It is the whole lesson.
+
+William: {clear} Today's one idea. {cleartext} {pop top | AI is not software} {cleartext} {full | simulation-software-cognition-three-robots.png} AI is not software. And treating it like software is the most common mistake we see, at every size of company, because it is such a natural one to make.
+
+Natasha: [curious] Hang on. It runs on a computer. It is made of code. How is it not software?
+
+William: {cleartext} {full | slide-02-recipe-vs-guesser.svg} Software is a recipe. Same ingredients, same steps, same cake, every time. That is the whole promise of a program: if it did the right thing on Tuesday it will do the right thing on Thursday. An AI model is not a recipe. It is a very good guesser. Ask it the same question twice and you can get two different answers, both plausible, one of them wrong.
+
+Natasha: So when a company wires an AI into a process the way they would wire in a database...
+
+William: {clear} They have put a guesser where they expected a recipe. And then they are surprised when it guesses.
+
+{section | Where the guessing comes from | the line}
+
+Natasha: {full | slide-02-recipe-vs-guesser.svg} Give me the under-the-hood version. Short.
+
+William: A model turns your words into numbers, finds the patterns it learned near those numbers, and writes the most likely next word. Then the next. There is no step where it checks the answer against the world. {pop bot | There is no step that checks the answer} That is not a flaw somebody forgot to fix. It is what the thing is.
+
+Puppy: {clear} [snarky] Which is why I exist. Did you run it, though? No? Then it is a rumour.
+
+Natasha: That is Puppy. Puppy carries the test sheet and has never once trusted a sentence.
+
+Natasha: [curious] Plain version?
+
+William: Picture a brilliant new hire who has read everything and verified nothing. Fast, articulate, confident, and now and then confidently wrong. You would not hand that person the keys to production on day one. You would not fire them either. You would check their work.
+
+Natasha: And software is the opposite. Slow to change, no imagination, and exactly right about the one thing it was built for.
+
+William: Which is why the setups that work use both. Software for the parts that must come out the same every time. AI for the parts that need reading, writing, judgment and adapting. And a check between them.
+
+{section | Two expensive patterns | the corner}
+
+Natasha: {full | slide-03-what-goes-wrong.svg} [curious] You said this is where the money goes. How?
+
+William: Two patterns, and they look like opposites. The first is trusting it like software. Plug it in, let it run, nobody reads the output. That one ends up in the news. {cleartext} {full | guardrail-prison-over-engineering-robot.png} The second is the overcorrection. Wrap the model in so many layers of orchestration, retries, judge models and approval chains that every answer passes through six paid hops before anyone verifies it. {pop top | Six paid hops before one check}
+
+Natasha: That second one sounds responsible, though.
+
+William: {clear} It is expensive and it is slow, and it is missing the same thing the first group is missing. A check on the result. Not a toll on the road. A gate at the end. {cleartext} {pop bot | A gate on the result, not a toll on the road} Run the tests. Compare the answer to the source. Do that once, deterministically, with plain software. It is cheap, and it actually tells you whether the answer is right.
+
+Natasha: So the fix is not less AI, and it is not more AI.
+
+William: It is putting the recipe where the recipe belongs. The checking is software. The drafting is AI. A lot of money right now goes to AI doing the software's job, which software does cheaper and the same way every time.
+
+Natasha: Give me a picture of it working.
+
+William: {cleartext} {full | slide-04-factory.svg} Picture a workshop. Robots at the inputs, drafting fast. A machine in the middle running the tests. A human reading the check sheet that comes out of it. A robot at the end stamping what passed. {pop top | Robots draft. The human checks. The output is validated.} Three jobs, none skipped. That is the loop working.
+
+Natasha: [curious] And when it is not working?
+
+William: {cleartext} {full | slide-04b-no-human.svg} Take the human out of the picture. The sheet still prints. Nobody reads it. The stamp falls on everything. {pop bot | No human: the stamp falls on everything} That is AI treated like software, and it is how the bad headlines happen.
+
+Puppy: [snarky] I have worked in that factory. They handed me a red cross and called it a tick. I still have trust issues.
+
+Natasha: {clear} [curious] And the third picture?
+
+William: {cleartext} {full | slide-04c-fork.svg} The machine hits a fork. The request had two readings, and both are plausible. Software would stop and throw an error. The AI does not stop. It picks the likelier reading and carries on, and it sounds exactly as sure as it did before. {cleartext} {pop top | A tie becomes a guess} A tie becomes a guess. The human in the middle is the only one who can turn that guess back into a question.
+
+Puppy: [snarky] Same face for right and for wrong. Honestly, I respect the commitment.
+
+{section | What it looks like done right | the surface}
+
+Natasha: {full | slide-05-two-games.svg} Show me. Not a slide. A real one.
+
+William: The human directing this script built two 3D browser games with AI over the last seven months. {cleartext} {full | site-fasttrack-board-your-turn.jpg} A family board game called FastTrack {cleartext} {full | chomp-3d-key-art-wide-poster.png} and a crocodile adventure called Chomp. Both are live and free to play. {pop top | playbutterflyfx.com}
+
+Natasha: AI built two games. That is the headline everyone wants.
+
+William: [excited] It is not the headline. {cleartext} {full | slide-05-two-games.svg} Here is the number that matters. {cleartext} {pop top | 529 recorded decisions} In the source code of those two games there are five hundred and twenty nine places where the code records a decision the human made, most of them with the date. Winner goes first, replacing a rotation the AI had already built. Wally never kills anything. A 3D character model thrown out because the arms and shoulders came out wrong. Each one is a point where the guesser was heading somewhere reasonable and the human said no, here.
+
+Natasha: [curious] So could the AI have built those games on its own?
+
+William: {clear} It could have built a 3D board game. It could not have built that one. The rules of FastTrack are a family's rules, not written down anywhere a model could read them. The feel, the phone controls, the thing that makes it finished, all came from the direction, not from the model. We say this carefully because it is checkable. The decisions are in the code, with dates on them. {pop bot | The proof is in the code, with dates}
+
+Natasha: [curious] And the checking?
+
+William: Every release is gated by tests the human asked for. On the games it is eleven hundred and twenty nine automated checks. {pop top | 1,129 automated checks gate every release} And here is the part that should make you trust this more, not less. In one working day on another of his projects, the AI produced seven false test failures and three wrong judgments. None of them reached the record, because every one was run and checked before it was written down. That is the whole method in one sentence. The AI drafts fast, the software checks, the human decides.
+
+Puppy: [snarky] Eleven hundred and twenty nine checks. I counted. Twice. I am not sorry.
+
+{section | Why this is the better deal | the depth}
+
+Natasha: {full | slide-04-factory.svg} [firm] Give me the insider bit. The thing engineers know and the brochures do not say.
+
+William: A model does not get more right because you spend more money around it. In practice it gets more right when the job it is handed is smaller, more specific, and checkable. The engineer directing this learned that by doing it. Specification first, one step at a time, every change read before the next one starts. It looks slower. It ships faster, because nothing has to be undone.
+
+Natasha: {clear} [curious] Plain version?
+
+William: You would not tell a new hire, build the whole thing, see you Friday. You would say, do this piece and show me. Same person, same brain, very different Friday.
+
+{section | One sentence to keep | the collapse}
+
+Natasha: {full | slide-06-recap.svg} [warm] Wrap it up. One thing to take away.
+
+William: AI is not software. It is a fast, fallible colleague. Give it the drafting, give the software the checking, and keep the deciding for yourself. {cleartext} {pop top | Draft with AI. Check with software. Decide yourself.}
+
+Natasha: And if you want to see what directing it step by step actually looks like, there is a whole video where we do it live on a real change to one of those games. It is called Directing, Not Prompting.
+
+William: [warm] Everything you just heard was directed by a human engineer, one line at a time, from his own work. Every number in it was measured, and the measurements are public. That is the standard. Every number, date and mechanism in it was checked against a source. The working practices are ours, tested in use, and the ledger linked below says which is which. {cleartext} {full | slide-99-credits.svg} {music | finish} Hold us to it.
+
+{recap | AI is a guesser, not a recipe; put the check on the result, not tolls on the road; 529 recorded human decisions in two shipped games; draft with AI, check with software, decide yourself}

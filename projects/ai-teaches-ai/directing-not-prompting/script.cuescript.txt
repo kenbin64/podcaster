@@ -1,0 +1,88 @@
+{cast | Natasha | host | en-AU-NatashaNeural}
+{cast | William | cohost | en-AU-WilliamNeural}
+{cast | Puppy | friend | en-NZ-MitchellNeural}
+
+{music | custom 80s | Directing, not prompting} {pop top | AI teaches AI}
+William: {full | slide-00-opener.svg} [warm] G'day. We're the hosts, and the human who directs us line by line has fifteen years of shipping software and now measures AI coding tools for a living. {cleartext} {pop top | Hosted by AI. Directed by human.} {full | slide-01-title.svg} The ideas, the measurements and the mistakes you will hear about are his. We just do the talking.
+
+Natasha: {clear} [excited] Today's one topic. {cleartext} {pop top | Directing, not prompting} {cleartext} {full | slide-01b-director.svg} How to talk to a coding AI once it is set up. Not prompt tricks. The daily loop that decides whether you ship or spend the afternoon undoing.
+
+William: The one idea under it. {cleartext} {pop bot | Nothing proceeds until it is verified} Nothing proceeds until it is verified. Not a fact it tells you, not a line of code it writes. Every habit in this video is that one sentence applied.
+
+{section | Specification first | say what done looks like}
+
+William: {full | slide-02-specification.svg} Start with the specification, not the code. {cleartext} {pop top | Say what done looks like} The input, the output, and the test that proves it. "Reject an empty name, return a four hundred, and here is the request that should fail." If you cannot write the test in one sentence, you are not ready to ask for the code, and the AI is about to guess what you meant.
+
+Natasha: [curious] And then?
+
+William: {clear} One step. {cleartext} {pop top | One step, then show me} Do this piece and show me. Not build the feature. In practice the model gets more right when the job is small, specific and checkable, and you get a change small enough to read. You read every change. That is not optional. The typing was never the hard part.
+
+Natasha: [curious] Plain version?
+
+William: You would not tell a new hire, build the whole thing, see you Friday. You would say, do this bit and show me. Same person, same brain, very different Friday.
+
+{section | The follow-up | where the work happens}
+
+Natasha: {full | slide-03-follow-ups.svg} People say the first answer is the worst answer.
+
+William: The follow-up is where the work happens. Three follow-ups, used every day by the engineer directing this. {cleartext} {pop top | 1. Verify that} First: verify that. Whatever it just told you, ask it to check against the code or the docs, and to show the receipt. Half the time it comes back with a correction to its own answer. That correction is free. Not asking is what costs.
+
+Natasha: {clear} [curious] Second?
+
+William: {cleartext} {pop top | 2. Run the tests and paste the output} Run the tests and paste the output. Not "do the tests pass". The output. A model can say "should pass" without running anything. Your standing orders forbid that, and you check anyway. The output on the screen is the only thing that counts.
+
+Puppy: [snarky] Paste the output. Not a summary of the output. I have read your summaries.
+
+Natasha: [curious] Third?
+
+William: {cleartext} {pop top | 3. What could be wrong with this?} What could be wrong with this. Ask it to argue against its own answer. It is good at finding its own mistakes once it is told to look, and bad at volunteering them. Looking has to be asked for.
+
+{section | The insider bit | confidence is not evidence}
+
+Natasha: {full | slide-04-confidence.svg} Give me the thing engineers know and the brochures do not say.
+
+William: [firm] Confidence tells you nothing. {cleartext} {pop bot | Confidence is not evidence. A run is.} The model sounds exactly as sure when it is wrong as when it is right. The only signal that tracks correctness is a run. So you never accept "should work", you never accept "I have verified" without output on the screen, and you never let it proceed while a test is red.
+
+Natasha: {clear} [curious] Does that actually catch things?
+
+William: The directing engineer had one working day, inside a carefully written framework, where the AI reported seven test failures that were not failures and made three wrong judgments. {cleartext} {pop top | 7 false failures, 3 wrong calls, 0 reached the code} None reached the code, because each one was run and checked before it was recorded. Ten mistakes, zero damage. That is not a lucky day. That is the loop working.
+
+Natasha: [curious] Plain version?
+
+William: Trust the run, not the voice.
+
+Puppy: [snarky] The voice is lovely. It is also wrong on Tuesdays. Run it.
+
+{section | Debugging | cause before fix}
+
+Natasha: {full | slide-05-debugging.svg} [curious] And when something breaks?
+
+William: Debugging is where the AI earns its keep, and the order matters. {cleartext} {pop top | Paste the whole error} Paste the whole error, not your summary of it. Then ask for the cause before the fix. {pop bot | Cause first. Then a failing test. Then the fix.} Make it write a test that reproduces the failure, watch it fail, then fix, then run again and paste that too. A fix without a reproduction is a guess that happened to compile.
+
+Puppy: {clear} [snarky] Compiled is not fixed. Compiled is dressed for the interview.
+
+Natasha: [curious] And when it is stuck?
+
+William: It will loop. Same fix, slightly rephrased, three times. {cleartext} {pop top | Stuck twice? Change the question.} When you see that, stop asking for the fix and ask it to explain what the code does, line by line, in the failing path. The explanation usually surfaces the wrong assumption, and the wrong assumption is the bug.
+
+{section | Four habits | the extras}
+
+Natasha: {full | slide-06-four-habits.svg} Four more, quickly, that we would not leave out.
+
+William: Commit small. {cleartext} {pop top | Commit small, so undo is one command} Every passing step gets a commit. Never let it push or deploy without asking; the standing orders can say so.
+
+Natasha: {clear} Secrets out of the prompt. {cleartext} {pop top | No secrets in prompts} Keys and passwords live in environment variables the code reads, never in text the model sees.
+
+William: New task, new session. {cleartext} {pop top | New task, new session} A conversation that has drifted for three hours is carrying every wrong turn with it. A memory tool makes starting fresh cost nothing.
+
+Natasha: And measure the cost in the right unit. {cleartext} {pop top | Tokens per correct answer} {cleartext} {full | tokens-are-fuel-robot-gas-pump.png} Tokens per correct answer, not tokens per task. A cheap wrong answer costs the whole task again.
+
+{section | One sentence to keep | the collapse}
+
+Natasha: {full | slide-07-recap.svg} [warm] Wrap it. One thing to take away.
+
+William: Direct, verify, test, proceed. {cleartext} {pop top | Direct. Verify. Test. Proceed.} You direct, with a specification and one step at a time. The AI verifies what it says. The software tests what it built, and you read the output. Only then does anything move. Trust the run, not the voice.
+
+Natasha: [warm] Everything you just heard was directed by a human engineer, one line at a time, from his own work. Every number was measured. Every number, date and mechanism in it was checked against a source. The working practices are ours, tested in use, and the ledger linked below says which is which. {cleartext} {full | slide-99-credits.svg} {music | finish} Hold us to it.
+
+{recap | Specification first, say what done looks like; one step, then show me; three follow-ups: verify that, run the tests and paste the output, what could be wrong with this; confidence is not evidence, a run is; debugging: whole error, cause first, failing test, then fix; commit small, no secrets in prompts, new task new session, tokens per correct answer}
