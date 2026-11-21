@@ -1,12 +1,10 @@
-// The living picture (Ken, 2026-11-21): one picture, cut once into layers (tools/cut-layers.py), moved by software
-// from a few numbers per spoken line. The AI only supplies the parameters (who is speaking, how much energy); every
-// frame is drawn here, deterministically, at no token cost.
+// The living picture (Ken, 2026-11-21): one background, the characters as pose sprites, one foreground, drawn by
+// software from one parameter per spoken line (who is speaking). The AI supplies nothing per frame.
 //
-// Layers come from stage.json beside the picture: a plate (the picture with the figures painted out), then each
-// figure as an RGBA cut-out with a depth (0 far, 1 near), a pivot (where it rocks from, fractions of the frame) and
-// an eye point (for the glow pulse). The camera drifts slowly, so the plate and the desk slide against each other
-// (parallax); every figure breathes and sways; the speaker leans in, bobs, gestures and glows; the listeners turn
-// toward the speaker. Nothing is random: the same time gives the same frame.
+// Layers come from stage.json: a plate (the background with nobody in it), each character with a pose sheet
+// (tools/cut-sprites.py) or a single cut-out, and props such as the desk. Nothing moves (Ken: "the characters
+// should not move, only the gestures change"); a character's picture is swapped for another pose when a point is
+// made, a few seconds apart, with a straight cut. Nothing is random: the same time gives the same frame.
 //
 //   const stage = await PictureStage.load(stageJson, (file) => urlForFile(file));
 //   stage.draw(ctx, W, H, tSeconds, { speaker: 'Natasha', energy: 0.8 });
@@ -46,9 +44,9 @@
   function draw(s, ctx, W, H, t, state) {
     const dt = Math.max(0, Math.min(0.1, t - s.lastT)); s.lastT = t;
     const speaker = state.speaker || null, energy = state.energy == null ? 0.7 : state.energy;
-    // The camera: a slow figure-of-eight drift, a fraction of the frame. Near layers move more than far ones.
-    const driftX = Math.sin(t * 0.21) * 0.012 * W, driftY = Math.sin(t * 0.17 + 1) * 0.007 * H;
-    const zoom = 1.035;                                              // a little larger than the frame so a shifted plate shows no edge
+    // Ken, 2026-11-21: "the characters should not move, only the gestures change." So there is no camera drift, no
+    // sway, no lean, no bob: every layer is planted, and the only change is which pose a character shows.
+    const driftX = 0, driftY = 0, zoom = 1;
     ctx.save();
     ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
     // The plate (depth 0): the smallest parallax.
@@ -62,28 +60,14 @@
       l.active = ease(l.active, isSpeaker ? 1 : 0, 1 - Math.exp(-dt * 4));   // ease in over about a quarter second
       const px = (l.pivot ? l.pivot[0] : 0.5) * W, py = (l.pivot ? l.pivot[1] : 1) * H;
       const par = 0.3 + l.depth * 0.9;                                    // parallax strength by depth
-      let rot = 0, sx = 1, sy = 1, dx = driftX * par, dy = driftY * par;
-      if (isChar) {
-        const ph = l.phase, a = l.active;
-        sy *= 1 + 0.006 * Math.sin(t * 1.3 + ph);                           // breathing
-        rot += 0.010 * Math.sin(t * 0.7 + ph);                              // idle sway (radians, about half a degree)
-        // the speaker: leans in, bobs with the words, gestures a little; Puppy bounces faster
-        const bobHz = l.name === 'Puppy' ? 3.4 : 2.4;
-        const lean = 1 + 0.04 * a * energy, bob = 0.012 * a * energy * H * Math.sin(t * bobHz * TAU);
-        sx *= lean; sy *= lean; dy -= bob; rot += (l.name === 'Puppy' ? 0.05 : 0.025) * a * energy * Math.sin(t * 1.9 * TAU / 2 + ph);
-        // the listeners: turn a little toward whoever is speaking
-        if (speakerLayer && !isSpeaker) {
-          const toward = Math.sign(speakerLayer.pivot[0] - l.pivot[0]);
-          dx += toward * 0.006 * W * (1 - a); rot += toward * 0.012 * (1 - a) * (speaker ? 1 : 0);
-        }
-      }
+      const rot = 0, sx = 1, sy = 1, dx = 0, dy = 0;                      // planted: no motion on any layer
       ctx.save(); ctx.translate(px + dx, py + dy); ctx.rotate(rot); ctx.scale(sx * zoom, sy * zoom); ctx.translate(-px, -py);
       if (l.sheet) drawPosed(ctx, l, t, dt, W, H, isSpeaker, !!speaker, state.laugh === l.name);
       else if (l.offsetY) ctx.drawImage(l.img, 0, l.offsetY * H, W, H);   // a prop drawn lower (a foreground desk lined up with the background's)
       else ctx.drawImage(l.img, 0, 0, W, H);
       ctx.restore();
-      // the eye glow pulse while speaking, drawn in the moved position
-      if (isChar && l.eyes && l.active > 0.02) {
+      // a gentle eye glow while speaking (steady, not pulsing), so the viewer knows who is talking
+      if (isChar && l.eyes && l.active > 0.02 && !l.sheet) {
         const ex = l.eyes[0] * W, ey = l.eyes[1] * H;
         ctx.save(); ctx.translate(px + dx, py + dy); ctx.rotate(rot); ctx.scale(sx * zoom, sy * zoom); ctx.translate(-px, -py);
         const r = H * 0.055, pulse = 0.5 + 0.5 * Math.sin(t * 7 * TAU / 2);
@@ -97,12 +81,19 @@
 
   // Which pose a figure wants now. Speaking: a beat pattern over neutral, talk1, talk2 (about 0.8 s a pose). Listening:
   // listen, with a nod for half a second every few seconds. Laugh when asked. All a function of t, so it repeats exactly.
+  // Gestures change when a point is made, not on a clock (Ken, 2026-11-21: "when they are making a point change to a
+  // gesture image, basically three different gestures each, no bouncing"). The speaker holds each gesture for a few
+  // seconds (3.2, 2.6, 3.8 ... a fixed pattern of the time), stepping neutral, talk1, neutral, talk2. Listeners sit
+  // neutral, with one head tilt or nod every eight seconds or so, held for two.
+  const HOLDS = [3.2, 2.6, 3.8, 2.9, 3.4];
   function wantedPose(l, t, isSpeaker, anyoneSpeaking, laugh) {
     if (laugh) return 'laugh';
-    if (isSpeaker) { const beat = Math.floor((t + l.phase) / 0.8); return ['talk1', 'neutral', 'talk2', 'talk1', 'neutral', 'talk2', 'neutral'][beat % 7]; }
-    // Listening: mostly neutral with the head-tilt and the nod as occasional reactions, and for Puppy the sheet-drop
-    // sit-up (its talk2) now and then, so the listeners are alive without fidgeting.
-    if (anyoneSpeaking) { const cyc = (t + l.phase * 2) % 7.1; return cyc < 0.6 ? 'nod' : cyc < 2.4 ? 'listen' : 'neutral'; }
+    if (isSpeaker) {
+      let u = (t + l.phase) % HOLDS.reduce((a, b) => a + b, 0), i = 0;
+      while (u >= HOLDS[i]) { u -= HOLDS[i]; i++; }
+      return ['talk1', 'neutral', 'talk2', 'neutral', 'talk1'][i];
+    }
+    if (anyoneSpeaking) { const cyc = (t + l.phase * 3) % 8.5; return cyc < 2.0 ? (Math.floor((t + l.phase) / 8.5) % 2 ? 'nod' : 'listen') : 'neutral'; }
     return 'neutral';
   }
   function drawPosed(ctx, l, t, dt, W, H, isSpeaker, anyoneSpeaking, laugh) {
@@ -116,7 +107,7 @@
     const scale = boxH / (sheet.size[1] * 0.95);
     const px = l.pivot[0] * W, py = l.pivot[1] * H;
     const dw = sheet.size[0] * scale, dh = sheet.size[1] * scale, x = px - sheet.anchor[0] * scale, y = py - sheet.anchor[1] * scale;
-    const k = Math.min(1, (t - l.poseT) / 0.07);           // a quick cut with a two-frame blend; longer fades showed as ghosts
+    const k = Math.min(1, (t - l.poseT) / 0.25);           // a quarter-second cross-fade (Ken: smooth transitions); poses share one body anchor, so nothing jumps
     if (l.prevPose && k < 1) { ctx.globalAlpha = 1 - k; ctx.drawImage(sheet.poses[l.prevPose], x, y, dw, dh); }
     ctx.globalAlpha = l.prevPose && k < 1 ? k : 1; ctx.drawImage(sheet.poses[l.pose], x, y, dw, dh); ctx.globalAlpha = 1;
   }
