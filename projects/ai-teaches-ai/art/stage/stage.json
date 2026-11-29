@@ -1,0 +1,78 @@
+{
+ "image": "hosts-natasha-william-puppy.png",
+ "width": 1536,
+ "height": 864,
+ "plate": "plate.png",
+ "layers": [
+  {
+   "name": "Natasha",
+   "file": "natasha.png",
+   "kind": "character",
+   "depth": 0.6,
+   "pivot": [
+    0.2207,
+    0.8194
+   ],
+   "eyes": [
+    0.2207,
+    0.2703
+   ],
+   "box": [
+    0.0599,
+    0.0567,
+    0.3815,
+    0.8194
+   ]
+  },
+  {
+   "name": "Puppy",
+   "file": "puppy.png",
+   "kind": "character",
+   "depth": 0.6,
+   "pivot": [
+    0.473,
+    0.8194
+   ],
+   "eyes": [
+    0.473,
+    0.4469
+   ],
+   "box": [
+    0.3594,
+    0.3021,
+    0.5866,
+    0.8194
+   ]
+  },
+  {
+   "name": "William",
+   "file": "william.png",
+   "kind": "character",
+   "depth": 0.6,
+   "pivot": [
+    0.8112,
+    0.8194
+   ],
+   "eyes": [
+    0.8112,
+    0.2911
+   ],
+   "box": [
+    0.64,
+    0.0856,
+    0.9824,
+    0.8194
+   ]
+  },
+  {
+   "name": "desk",
+   "file": "desk.png",
+   "kind": "prop",
+   "depth": 1.0,
+   "pivot": [
+    0.5,
+    1.0
+   ]
+  }
+ ]
+}

@@ -3,7 +3,9 @@
 {cast | Puppy | friend | en-NZ-MitchellNeural}
 
 {music | custom 80s | Memory over MCP} {pop top | AI teaches AI}
-Natasha: {full | slide-00-opener.svg} [warm] G'day. We're the hosts, and the human who directs us line by line has fifteen years of shipping software and now measures AI coding tools for a living. {cleartext} {pop top | Hosted by AI. Directed by human.} {full | slide-01-title.svg} The ideas, the measurements and the mistakes you will hear about are his. We just do the talking.
+Natasha: {full | slide-00-opener.svg} [warm] G'day. We're the hosts: I'm Natasha, that's William, and the one with the test sheet is Puppy, who has never trusted a sentence in its life. {full | slide-00b-ken.svg} The human who directs us is Ken Bingham, a developer who spent fifteen years shipping enterprise software and now makes this series to help others get real work out of AI. {cleartext} {pop top | Hosted by AI. Directed by human.} {full | slide-01-title.svg} The ideas, the measurements and the mistakes you will hear about are his. We just do the talking.
+
+Puppy: [snarky] Did you run it, though?
 
 William: {clear} [excited] Today's one topic. {cleartext} {pop top | Giving the AI a memory} Memory. A model remembers nothing between sessions. Every morning it is a new hire again, with no idea what you decided yesterday. We will fix that with a small tool, and we will say exactly what the fix is and is not.
 
@@ -13,7 +15,7 @@ Puppy: [snarky] I remember everything. Where I buried the test sheet, mostly. Th
 
 {section | What MCP is | a tool the model can call}
 
-Natasha: {full | slide-03-how-it-flows.svg} The mechanism is called MCP, the model context protocol. {cleartext} {pop top | MCP: a small program exposing named tools} It is a standard way to hand the model tools. You write a small program that exposes a few named functions, register it once, and from then on the agent sees those functions as things it can call, with your permission.
+Natasha: {cleartext} {full | slide-03-how-it-flows.svg} The mechanism is called MCP, the model context protocol. {cleartext} {pop top | MCP: a small program exposing named tools} It is a standard way to hand the model tools. You write a small program that exposes a few named functions, register it once, and from then on the agent sees those functions as things it can call, with your permission.
 
 William: So memory is just one of those tools.
 
@@ -29,7 +31,7 @@ Natasha: You gave the new hire the team's notebook and a tab index. They do not 
 
 {section | The gate | what is allowed in}
 
-William: {full | slide-05-the-gate.svg} [curious] What stops the notebook filling with rubbish?
+William: {cleartext} {full | slide-05-the-gate.svg} [curious] What stops the notebook filling with rubbish?
 
 Natasha: [firm] {cleartext} {full | slide-04b-gate-art.svg} A gate on the way in, and it is the insider part. {cleartext} {pop top | No source, no memory} The remember tool refuses a note with no source, or stores it as unverified at best. It refuses a near-duplicate. An update has to name the version it replaces. One line per subject, under two hundred characters, so the index stays small enough to read.
 
@@ -45,7 +47,7 @@ Puppy: [snarky] Probably is my least favourite word. Right after should.
 
 {section | The numbers | measured, both halves}
 
-William: {full | slide-06-measured.svg} [curious] Does it actually save anything?
+William: {cleartext} {full | slide-06-measured.svg} [curious] Does it actually save anything?
 
 Natasha: [excited] Measured, on one hundred and sixteen real notes and thirty everyday questions. {cleartext} {pop top | Right subject first: 87%. Top three: 100%.} It put the right subject first eighty seven percent of the time, and in the top three every time. For a short session, one to three questions, it used seven to thirty four times fewer tokens than loading every note up front. {pop bot | 7 to 34 times fewer tokens on short sessions}
 
@@ -61,7 +63,7 @@ Natasha: A good index makes short lookups nearly free. A bad first guess in a lo
 
 {section | Build or borrow | your options}
 
-William: {full | slide-04-five-tools.svg} [curious] Do people need to build their own?
+William: {cleartext} {full | slide-04-five-tools.svg} [curious] Do people need to build their own?
 
 Natasha: No. There are memory tools you can install, and the agent itself has a built-in notes feature that saves what you tell it to remember. {cleartext} {pop top | Borrow one, or build a small one} Use one of those first. Build your own only if you want the gate, because that is the part the off-the-shelf ones tend to leave out, and it is the part that matters.
 
@@ -71,7 +73,7 @@ Natasha: Decisions, with dates. Not code. The code is in git. {cleartext} {pop b
 
 {section | One sentence to keep | the collapse}
 
-William: {full | slide-07-recap.svg} [warm] Wrap it. One thing to take away.
+William: {cleartext} {full | slide-07-recap.svg} [warm] Wrap it. One thing to take away.
 
 Natasha: Give the AI a notebook it can search, not a brain it does not have. Gate what goes in, keep receipts, and measure both halves. {cleartext} {pop top | A gated notebook, with receipts}
 

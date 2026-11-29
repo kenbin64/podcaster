@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" font-family="Segoe UI, Arial, sans-serif">
+<defs><radialGradient id="bg" cx="30%" cy="40%" r="70%"><stop offset="0" stop-color="#1b2a5a"/><stop offset="1" stop-color="#0b1020"/></radialGradient>
+<pattern id="grid" width="64" height="64" patternUnits="userSpaceOnUse"><path d="M64 0H0V64" fill="none" stroke="#ffffff" stroke-opacity="0.05"/></pattern></defs>
+<rect width="1920" height="1080" fill="url(#bg)"/><rect width="1920" height="1080" fill="url(#grid)"/>
+<text x="120" y="310" font-size="72" font-weight="700" fill="#ffb74d">Confidence is not evidence</text>
+<line x1="120" y1="342" x2="1800" y2="342" stroke="#2b3a6b" stroke-width="3"/>
+<line x1="720" y1="380" x2="720" y2="880" stroke="#2b3a6b" stroke-width="3"/>
+<text x="120" y="430" font-size="60" font-weight="700" fill="#cfd8ff">The voice</text><text font-size="44" fill="#ffffff"><tspan x="120" y="510" >Sounds the same, right</tspan><tspan x="120" y="561.92" >or wrong</tspan></text><text font-size="44" fill="#ffffff"><tspan x="120" y="637.84" >"Should work"</tspan></text><text font-size="44" fill="#ffffff"><tspan x="120" y="713.76" >"I have verified"</tspan></text><text x="760" y="430" font-size="60" font-weight="700" fill="#ffb74d">The run</text><text font-size="44" fill="#ffffff"><tspan x="760" y="510" >The only signal that</tspan><tspan x="760" y="561.92" >tracks correctness</tspan></text><text font-size="44" fill="#ffffff"><tspan x="760" y="637.84" >Output on the screen</tspan></text><text font-size="44" fill="#ffffff"><tspan x="760" y="713.76" >7 false failures, 3</tspan><tspan x="760" y="765.68" >wrong calls, 0 reached</tspan><tspan x="760" y="817.6" >the code</tspan></text>
+<text x="1860" y="1040" text-anchor="end" font-size="30" fill="#cfd8ff" fill-opacity="0.8">AI teaches AI</text>
+</svg>

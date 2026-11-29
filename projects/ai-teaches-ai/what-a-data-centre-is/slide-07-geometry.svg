@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" font-family="Segoe UI, Arial, sans-serif">
+<defs><radialGradient id="bg" cx="30%" cy="40%" r="70%"><stop offset="0" stop-color="#1b2a5a"/><stop offset="1" stop-color="#0b1020"/></radialGradient>
+<pattern id="grid" width="64" height="64" patternUnits="userSpaceOnUse"><path d="M64 0H0V64" fill="none" stroke="#ffffff" stroke-opacity="0.05"/></pattern></defs>
+<rect width="1920" height="1080" fill="url(#bg)"/><rect width="1920" height="1080" fill="url(#grid)"/>
+<text x="120" y="310" font-size="72" font-weight="700" fill="#ffb74d">Where the heat goes: geometry</text>
+<line x1="120" y1="342" x2="1800" y2="342" stroke="#2b3a6b" stroke-width="3"/><circle cx="150" cy="406.14" r="20.16" fill="#ffb74d"/><text x="150" y="417.06" text-anchor="middle" font-size="28" font-weight="700" fill="#0b1020">1</text>
+<text font-size="42" fill="#ffffff"><tspan x="210" y="420" >Moving heat = surface between hot and</tspan><tspan x="210" y="468.3" >cold, in little space, without blocking</tspan><tspan x="210" y="516.6" >flow</tspan></text><circle cx="150" cy="561.04" r="20.16" fill="#ffb74d"/><text x="150" y="571.9599999999999" text-anchor="middle" font-size="28" font-weight="700" fill="#0b1020">2</text>
+<text font-size="42" fill="#ffffff"><tspan x="210" y="574.9" >Minimal surfaces (gyroid, Schwarz</tspan><tspan x="210" y="623.1999999999999" >diamond): most surface for the least</tspan><tspan x="210" y="671.5" >material, two connected halves</tspan></text><circle cx="150" cy="715.9399999999999" r="20.16" fill="#ffb74d"/><text x="150" y="726.8599999999999" text-anchor="middle" font-size="28" font-weight="700" fill="#0b1020">3</text>
+<text font-size="42" fill="#ffffff"><tspan x="210" y="729.8" >Already tested as 3D-printed heat</tspan><tspan x="210" y="778.0999999999999" >exchangers; diamond beat gyroid at low</tspan><tspan x="210" y="826.4" >flow (2025); alike at matched surface per</tspan><tspan x="210" y="874.6999999999999" >volume (2024); mostly simulations</tspan></text><circle cx="150" cy="919.14" r="20.16" fill="#ffb74d"/><text x="150" y="930.06" text-anchor="middle" font-size="28" font-weight="700" fill="#0b1020">4</text>
+<text font-size="42" fill="#ffffff"><tspan x="210" y="933" >Not claimed: that it changes a data</tspan><tspan x="210" y="981.3" >centre. A hunch, labelled as one.</tspan></text>
+<text x="1860" y="1040" text-anchor="end" font-size="30" fill="#cfd8ff" fill-opacity="0.8">AI teaches AI</text>
+</svg>

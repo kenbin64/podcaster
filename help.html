@@ -90,6 +90,7 @@
     <li><a href="#script">Write your script</a></li>
     <li><a href="#buttons">The script buttons</a></li>
     <li><a href="#pictures">Pictures and videos</a></li>
+    <li><a href="#asset-timeline">Asset tray and timeline</a></li>
     <li><a href="#music">Music</a></li>
     <li><a href="#effects">Effects</a></li>
     <li><a href="#record">Record</a></li>
@@ -377,6 +378,19 @@ Your hook. Say why they should keep watching. [pause 1]
     <li><b>Start a video partway in:</b> add <code>@</code> and the seconds after its name. <code>{full | clip.mp4 @6}</code> starts 6 seconds in. That is a trim with no editor.</li>
     <li>One picture replaces the last. Going from one video straight to another, the first holds its last frame until the next is ready, so there is no blank flash.</li>
   </ul>
+</section>
+
+<section id="asset-timeline">
+  <h2>Arrange assets on the timeline <a class="top-link" href="#top">top ↑</a></h2>
+  <p>You can write and time a whole episode yourself. No AI is needed. The Asset tray and Timeline sit side by side, so you can see where each picture, video, or sound will go.</p>
+  <ol>
+    <li>Choose <b>+ Add media</b>. Your files appear in the Asset tray. Pick a folder tab to organize a larger collection.</li>
+    <li>Drag an item from the Asset tray onto the lane where it belongs. Drop it at the time it should start. Drag the clip to move it; drag its right edge to change its duration.</li>
+    <li>Click the clip to open the preview. Drag the picture in the preview to position it, or drag a corner handle to resize it. Right-click a clip for Size, X, Y, opacity, and fade controls.</li>
+    <li>Write speech normally in the script. To cue a picture on a spoken word, put <code>{news | turkey.jpg | Grandpa carving}</code> right before that word. To place it by elapsed time with exact size and position, write a timeline cue like the one below.</li>
+  </ol>
+  <pre>{media | 3 | image | turkey.jpg | @12s | +5s | s0.75 | x0.18 | y-0.04}</pre>
+  <p>That example puts <code>turkey.jpg</code> on track 3 (Images in a new timeline), at 12 seconds, for 5 seconds. <code>s0.75</code> sets it to 75% scale; positive X moves it right, and negative Y moves it up. Track numbers follow the current top-to-bottom channel order. When you move or resize clips in the timeline, the studio writes the matching cues into the script for you.</p>
 </section>
 
 <section id="music">

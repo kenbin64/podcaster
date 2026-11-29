@@ -1,0 +1,19 @@
+{
+ "name": "Puppy",
+ "size": [
+  429,
+  501
+ ],
+ "anchor": [
+  214,
+  500
+ ],
+ "poses": {
+  "neutral": "puppy-neutral.png",
+  "talk1": "puppy-talk1.png",
+  "talk2": "puppy-talk2.png",
+  "listen": "puppy-listen.png",
+  "nod": "puppy-nod.png",
+  "laugh": "puppy-laugh.png"
+ }
+}

@@ -1,0 +1,80 @@
+{cast | Natasha | host | en-AU-NatashaNeural}
+{cast | William | cohost | en-AU-WilliamNeural}
+{cast | Puppy | friend | en-NZ-MitchellNeural}
+
+{music | custom 80s | Automation done right} {pop top | AI teaches AI}
+Natasha: {full | slide-00-opener.svg} [warm] G'day. We're the hosts: I'm Natasha, that's William, and the one with the test sheet is Puppy, who has never trusted a sentence in its life. {full | slide-00b-ken.svg} The human who directs us is Ken Bingham, a developer who spent fifteen years shipping enterprise software and now makes this series to help others get real work out of AI. {cleartext} {pop top | Hosted by AI. Directed by human.} {full | slide-01-title.svg} The ideas and the measurements are his. We do the talking, and he checks every line.
+
+Puppy: [snarky] Did you run it, though?
+
+William: {clear} [excited] Today's one topic. {cleartext} {pop top | Automation done right} Automation done right, and why taking the human out of the loop buys you less than it looks like it should. We are not here to say anyone got it wrong. The instinct is sound. We are here to correct one step of it.
+
+Natasha: The one idea under it. {cleartext} {pop bot | Remove the typing, not the deciding} When you automate with AI, you get to remove one human job: the typing. The deciding stays. Every time a team removes the deciding instead, the work does not get cheaper. The cost just moves somewhere harder to see.
+
+{section | The instinct | the seed}
+
+William: {cleartext} {full | slide-02-the-instinct.svg} Start with why the instinct is right. The human is the slowest step in the loop. A model writes a function in four seconds; a person reads it in four minutes. So the maths says: take the person out, and the loop runs sixty times faster.
+
+Natasha: And the maths is correct, as far as it goes.
+
+William: {clear} It is correct about speed. It is silent about what the four minutes were for. Those four minutes were not typing. They were deciding whether the thing that came out is the thing that was wanted. Speed up the loop and leave that question unanswered, and you have a faster way of producing things nobody has checked.
+
+Puppy: [snarky] Sixty times faster at being wrong is still wrong. Just sooner.
+
+{section | Where the cost goes | the line}
+
+Natasha: {cleartext} {full | slide-03-same-model.svg} [curious] So where does the cost go when the human comes out?
+
+William: [excited] {cleartext} {full | ai-automation-vs-ai-imagination-stamp-rocket.png} Into the error rate, multiplied by what an error costs. Here is the number the directing engineer measured. {cleartext} {pop top | An agent pipeline: 30.8 percent right} On his reliability benchmark, held-out tasks with the pass bars written before the run, a fully automated agent pipeline on a small local model got thirty point eight percent of answers right. The same model, with a design that gates every answer and lets it abstain, got ninety seven and a half percent right and zero percent wrong. {pop bot | With a gate: 97.5 percent right, 0 percent wrong}
+
+Natasha: Same model. Same questions.
+
+William: {clear} Same model, same questions, and the gated design spent a hundred and seven tokens per correct answer. The only difference was whether something stood between the model's guess and the output. Removing the human did not remove the checking. It removed the only checking there was.
+
+Natasha: And errors do not stay where they land.
+
+William: That is the part that compounds. {cleartext} {pop top | Today's guess becomes tomorrow's fact} When a system acts on its own output, a wrong answer becomes an input. On the memory tool the engineer built, thirteen percent of first picks were wrong. With a gate, a wrong pick costs one extra lookup. Without one, it would have been stored, recalled as a fact, and built on. The gate is cheap. The compounding is not.
+
+{section | Three pictures | the surface}
+
+Natasha: {cleartext} {full | slide-04-compounds.svg} Show it, not as an argument.
+
+William: {cleartext} {full | factory.png} Picture the workshop. {cleartext} {pop top | Robots draft. The human decides. The output is validated.} Robots at the inputs, drafting fast. A machine in the middle running the tests. A human reading the sheet that comes out. A robot at the end stamping what passed. Everything the robots do is automated. The one thing that is not is the decision.
+
+Natasha: Now take the human out.
+
+William: {clear} The sheet still prints. Nobody reads it. The stamp falls on everything, including the sheets with the red crosses. {cleartext} {pop bot | No human: the stamp falls on everything} Notice what was saved: one person's reading time. Notice what was lost: the only point where a red cross meant anything.
+
+Natasha: And the third picture.
+
+William: {cleartext} {full | slide-05-fork.svg} The machine hits a fork. The request had two readings, both plausible. Software would stop with an error. The AI does not stop. It picks the likelier reading and carries on, sounding exactly as sure as before. {cleartext} {pop top | A tie becomes a guess} Nothing in the loop can tell that a guess was made, because to the loop a guess and an answer look the same. Only the human in the middle can turn that guess back into a question.
+
+Puppy: [snarky] I have been the only one reading the sheet. It is a lot of sheets. I would like a human.
+
+{section | What to automate fully | the depth}
+
+Natasha: {cleartext} {full | slide-06-what-to-automate.svg} [curious] So what should be automated all the way, no human at all?
+
+William: The checking. {cleartext} {pop top | Automate the checking fully} This is the correction, and it is the opposite of what most teams do. Teams automate the drafting and keep humans reviewing by eye. Do it the other way round. The drafting is where AI is good. The checking is where deterministic software is good: tests that run the real thing, linters, the gate that refuses a memory with no source, the harness that proves a task is as hard as it claims. None of those need a person, and none of them guess.
+
+Natasha: {clear} [curious] And the human?
+
+William: The human moves up. {cleartext} {pop bot | The human writes the specification and makes the call} Two jobs, both short. Write the specification: what done looks like, and the test that proves it. And make the call when the gate says no, or when the machine hits a fork. On the two games the engineer built this way, the code records five hundred and twenty nine of those calls, with dates. The AI typed everything. It decided nothing.
+
+Natasha: [curious] The insider bit?
+
+William: The time you save by removing the human is the smallest number in the loop. {cleartext} {pop top | The review minute is the cheapest minute} A review minute is cheap. A wrong answer that shipped is expensive, and a wrong answer that was stored and built on is the most expensive thing in the system. Automation done right spends the cheap minute to avoid the expensive one. Removing the human saves the cheap minute and buys the expensive one.
+
+Puppy: [snarky] Cheapest minute in the building. Also the only one that reads. Funny how those go together.
+
+{section | One sentence to keep | the collapse}
+
+Natasha: {cleartext} {full | slide-07-recap.svg} [warm] Wrap it. One thing to take away.
+
+William: Automate the typing and automate the checking, all the way, with software that does not guess. Keep the human for the specification and the call. {cleartext} {pop top | Let the AI type. Let software check. Keep the human for the call.} That is not less automation. It is automation pointed at the right job.
+
+Natasha: And if you want to see the checking side built out, there is a whole video on the standing orders a model works under, and another on directing it one step at a time.
+
+William: [warm] Everything you just heard was directed by a human engineer, one line at a time, from his own work. Every number, date and mechanism in it was checked against a source. The working practices are ours, tested in use, and the ledger linked below says which is which. {cleartext} {full | slide-99-credits.svg} {music | finish} Hold us to it.
+
+{recap | The instinct is right: the human is the slow step; the correction: remove the typing, not the deciding; measured: an automated pipeline 30.8 percent right, the gated design 97.5 percent right and 0 percent wrong, same model; today's guess becomes tomorrow's fact without a gate; automate the checking fully with software that does not guess; the human writes the specification and makes the call}

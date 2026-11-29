@@ -19,3 +19,6 @@ projects/*/*.webm
 projects/*/video/audio/
 projects/*/video/timeline.json
 projects/*/capture/*.cast.json
+
+# Ken's private Handshake workflow tutorials: never in the repo
+projects/handshake-workflows/

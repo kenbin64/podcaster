@@ -3,7 +3,9 @@
 {cast | Puppy | friend | en-NZ-MitchellNeural}
 
 {music | custom 80s | AI is not software} {pop top | AI teaches AI}
-Natasha: {full | slide-00-opener.svg} [warm] G'day. We're the hosts, and the human who directs us line by line has fifteen years of shipping software and now spends his working days measuring whether AI coding tools actually work. {cleartext} {pop top | Hosted by AI. Directed by human.} {full | slide-01-title.svg} The ideas and the measurements are his. We do the talking, and he checks every line. Keep that picture. It is the whole lesson.
+Natasha: {full | slide-00-opener.svg} [warm] G'day. We're the hosts: I'm Natasha, that's William, and the one with the test sheet is Puppy, who has never trusted a sentence in its life. {full | slide-00b-ken.svg} The human who directs us is Ken Bingham, a developer who spent fifteen years shipping enterprise software and now makes this series to help others get real work out of AI. {cleartext} {pop top | Hosted by AI. Directed by human.} {full | slide-01-title.svg} The ideas and the measurements are his. We do the talking, and he checks every line. Keep that picture. It is the whole lesson.
+
+Puppy: [snarky] Did you run it, though?
 
 William: {clear} Today's one idea. {cleartext} {pop top | AI is not software} {cleartext} {full | simulation-software-cognition-three-robots.png} AI is not software. And treating it like software is the most common mistake we see, at every size of company, because it is such a natural one to make.
 
@@ -17,7 +19,7 @@ William: {clear} They have put a guesser where they expected a recipe. And then 
 
 {section | Where the guessing comes from | the line}
 
-Natasha: {full | slide-02-recipe-vs-guesser.svg} Give me the under-the-hood version. Short.
+Natasha: {cleartext} {full | slide-02-recipe-vs-guesser.svg} Give me the under-the-hood version. Short.
 
 William: A model turns your words into numbers, finds the patterns it learned near those numbers, and writes the most likely next word. Then the next. There is no step where it checks the answer against the world. {pop bot | There is no step that checks the answer} That is not a flaw somebody forgot to fix. It is what the thing is.
 
@@ -35,7 +37,7 @@ William: Which is why the setups that work use both. Software for the parts that
 
 {section | Two expensive patterns | the corner}
 
-Natasha: {full | slide-03-what-goes-wrong.svg} [curious] You said this is where the money goes. How?
+Natasha: {cleartext} {full | slide-03-what-goes-wrong.svg} [curious] You said this is where the money goes. How?
 
 William: Two patterns, and they look like opposites. The first is trusting it like software. Plug it in, let it run, nobody reads the output. That one ends up in the news. {cleartext} {full | guardrail-prison-over-engineering-robot.png} The second is the overcorrection. Wrap the model in so many layers of orchestration, retries, judge models and approval chains that every answer passes through six paid hops before anyone verifies it. {pop top | Six paid hops before one check}
 
@@ -65,7 +67,7 @@ Puppy: [snarky] Same face for right and for wrong. Honestly, I respect the commi
 
 {section | What it looks like done right | the surface}
 
-Natasha: {full | slide-05-two-games.svg} Show me. Not a slide. A real one.
+Natasha: {cleartext} {full | slide-05-two-games.svg} Show me. Not a slide. A real one.
 
 William: The human directing this script built two 3D browser games with AI over the last seven months. {cleartext} {full | site-fasttrack-board-your-turn.jpg} A family board game called FastTrack {cleartext} {full | chomp-3d-key-art-wide-poster.png} and a crocodile adventure called Chomp. Both are live and free to play. {pop top | playbutterflyfx.com}
 
@@ -85,7 +87,7 @@ Puppy: [snarky] Eleven hundred and twenty nine checks. I counted. Twice. I am no
 
 {section | Why this is the better deal | the depth}
 
-Natasha: {full | slide-04-factory.svg} [firm] Give me the insider bit. The thing engineers know and the brochures do not say.
+Natasha: {cleartext} {full | slide-04-factory.svg} [firm] Give me the insider bit. The thing engineers know and the brochures do not say.
 
 William: A model does not get more right because you spend more money around it. In practice it gets more right when the job it is handed is smaller, more specific, and checkable. The engineer directing this learned that by doing it. Specification first, one step at a time, every change read before the next one starts. It looks slower. It ships faster, because nothing has to be undone.
 
@@ -95,7 +97,7 @@ William: You would not tell a new hire, build the whole thing, see you Friday. Y
 
 {section | One sentence to keep | the collapse}
 
-Natasha: {full | slide-06-recap.svg} [warm] Wrap it up. One thing to take away.
+Natasha: {cleartext} {full | slide-06-recap.svg} [warm] Wrap it up. One thing to take away.
 
 William: AI is not software. It is a fast, fallible colleague. Give it the drafting, give the software the checking, and keep the deciding for yourself. {cleartext} {pop top | Draft with AI. Check with software. Decide yourself.}
 

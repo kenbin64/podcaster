@@ -3,7 +3,9 @@
 {cast | Puppy | friend | en-NZ-MitchellNeural}
 
 {music | custom 80s | Claude in VS Code} {pop top | AI teaches AI}
-Natasha: {full | slide-00-opener.svg} [warm] G'day. We're the hosts, and the human who directs us line by line has fifteen years of shipping software and now measures AI coding tools for a living. {cleartext} {pop top | Hosted by AI. Directed by human.} {full | slide-01-title.svg} The ideas, the measurements and the mistakes you will hear about are his. We just do the talking.
+Natasha: {full | slide-00-opener.svg} [warm] G'day. We're the hosts: I'm Natasha, that's William, and the one with the test sheet is Puppy, who has never trusted a sentence in its life. {full | slide-00b-ken.svg} The human who directs us is Ken Bingham, a developer who spent fifteen years shipping enterprise software and now makes this series to help others get real work out of AI. {cleartext} {pop top | Hosted by AI. Directed by human.} {full | slide-01-title.svg} The ideas, the measurements and the mistakes you will hear about are his. We just do the talking.
+
+Puppy: [snarky] Did you run it, though?
 
 William: {clear} [excited] Today's one topic. {cleartext} {pop top | Claude in VS Code: a tool that runs, not just talks} Turning Claude and VS Code into a programming environment. Not a chat window beside your editor. An agent that can read your project, run your tests, and show you what actually happened.
 
@@ -11,7 +13,7 @@ Natasha: {full | slide-02-chat-vs-agent.svg} And the one idea under it, before w
 
 {section | Install | two things}
 
-Natasha: {full | marketplace.png} You need two things. VS Code, which you probably have. And Claude Code, the agent that lives in a terminal. {cleartext} {pop top | npm install -g @anthropic-ai/claude-code} {cleartext} {full | slide-03-install.svg} One command installs it, with Node installed first. {cleartext} {full | 01-extensions-search.png} Then in VS Code, open the extensions panel and install the Claude Code extension. The agent appears as a panel beside your code, and it also works from any terminal.
+Natasha: {cleartext} {full | marketplace.png} You need two things. VS Code, which you probably have. And Claude Code, the agent that lives in a terminal. {cleartext} {pop top | npm install -g @anthropic-ai/claude-code} {cleartext} {full | slide-03-install.svg} One command installs it, with Node installed first. {cleartext} {full | 01-extensions-search.png} Then in VS Code, open the extensions panel and install the Claude Code extension. The agent appears as a panel beside your code, and it also works from any terminal.
 
 William: [curious] Why the terminal agent and not just the chat app everyone already has?
 
@@ -25,7 +27,7 @@ Puppy: [snarky] Watch the hands. I always watch the hands. Also the output. Most
 
 {section | First session | do not ask for code}
 
-Natasha: {full | slide-04-first-session.svg} Open your project folder in VS Code. {cleartext} {full | 03-terminal-claude.png} Open the terminal. Type claude. You are in. {cleartext} {pop top | First ask: read the project and tell me what you see} And the first thing you ask is not for code. {cleartext} {full | 04-read-the-project.png} Ask it to read the project and tell you what it sees. What the app does, how it is laid out, how the tests run.
+Natasha: {cleartext} {full | slide-04-first-session.svg} Open your project folder in VS Code. {cleartext} {full | 03-terminal-claude.png} Open the terminal. Type claude. You are in. {cleartext} {pop top | First ask: read the project and tell me what you see} And the first thing you ask is not for code. {cleartext} {full | 04-read-the-project.png} Ask it to read the project and tell you what it sees. What the app does, how it is laid out, how the tests run.
 
 William: [curious] Why start there?
 
@@ -37,7 +39,7 @@ Natasha: It is not magic in your editor. It is a program that reads files on dem
 
 {section | The first change | small, run, read}
 
-William: {full | slide-05-first-change.svg} [curious] So how does a first real change go?
+William: {cleartext} {full | slide-05-first-change.svg} [curious] So how does a first real change go?
 
 Natasha: Small. Ask for one thing with a test that proves it. Say, add a check that an empty name is rejected, and write the test first. {cleartext} {full | 06-diff.png} Then watch it work. It reads the files it needs, writes the test, writes the change, and runs the suite. {cleartext} {pop top | Watch it: read, write, run} Then you read the diff. All of it.
 
@@ -53,7 +55,7 @@ Natasha: {cleartext} {full | 07-test-output.png} It says the tests pass without 
 
 {section | Three settings | before you go further}
 
-Natasha: {full | slide-06-three-settings.svg} Three settings worth doing in the first hour.
+Natasha: {cleartext} {full | slide-06-three-settings.svg} Three settings worth doing in the first hour.
 
 William: [curious] One?
 
@@ -71,7 +73,7 @@ Puppy: [snarky] Commit before. Commit after. Commit when nervous. I am always ne
 
 {section | One sentence to keep | the collapse}
 
-William: {full | slide-07-recap.svg} [warm] Wrap it. One thing to take away.
+William: {cleartext} {full | slide-07-recap.svg} [warm] Wrap it. One thing to take away.
 
 Natasha: Install the agent, not just the chat, so the AI can run your tests. Give it the map. Keep the changes small, read every diff, and trust the run, not the voice. {cleartext} {pop top | Install. Map. Small. Read. Run.}
 

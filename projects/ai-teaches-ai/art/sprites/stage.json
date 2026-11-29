@@ -1,0 +1,13 @@
+{
+  "image": "background.png",
+  "width": 1536,
+  "height": 864,
+  "plate": "background.png",
+  "_about": "Ken's three-layer stage (2026-11-21): a background with nobody in it, the three characters from pose sheets in the middle, and a foreground desk with the microphones. The foreground image's desk top is at 0.532 of its height and the background's at 0.757, so the foreground is drawn 0.225 lower. Pivots sit on the background's desk line; heights are each figure's share of the frame.",
+  "layers": [
+    { "name": "Natasha", "file": "natasha-neutral.png", "sprites": "natasha-sprites.json", "kind": "character", "depth": 0.6, "pivot": [0.20, 0.80], "height": 0.70, "eyes": [0.20, 0.30] },
+    { "name": "Puppy", "file": "puppy-neutral.png", "sprites": "puppy-sprites.json", "kind": "character", "depth": 0.65, "pivot": [0.50, 0.81], "height": 0.46, "eyes": [0.50, 0.50] },
+    { "name": "William", "file": "william-neutral.png", "sprites": "william-sprites.json", "kind": "character", "depth": 0.6, "pivot": [0.80, 0.80], "height": 0.70, "eyes": [0.80, 0.30] },
+    { "name": "desk", "file": "foreground.png", "kind": "prop", "depth": 1.0, "pivot": [0.5, 1.0], "offsetY": 0.225 }
+  ]
+}

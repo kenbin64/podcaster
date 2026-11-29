@@ -1,0 +1,56 @@
+{cast | Natasha | host | en-AU-NatashaNeural}
+{cast | William | cohost | en-AU-WilliamNeural}
+{cast | Puppy | friend | en-NZ-MitchellNeural}
+
+{music | custom 80s | Dimensions} {pop top | AI teaches AI}
+Natasha: {full | slide-00-opener.svg} [warm] G'day. We're the hosts: I'm Natasha, that's William, and the one with the test sheet is Puppy, who has never trusted a sentence in its life. {full | slide-00b-ken.svg} The human who directs us is Ken Bingham, a developer who spent fifteen years shipping enterprise software and now makes this series to help others get real work out of AI. {cleartext} {pop top | Hosted by AI. Directed by human.} {full | slide-01-title.svg} The ideas and the measurements are his. We do the talking, and he checks every line.
+
+Puppy: [snarky] Did you run it, though?
+
+William: {clear} [excited] Today's one topic. {cleartext} {pop top | Dimensions: linear, spatial, and the view that adds one} Dimensions. Most explanations stop at three, length, width and height, and then wave at a fourth as if it were a mystery. It is not a mystery. It is one rule, applied again and again, and today we draw every step of it.
+
+{section | The rule | the seed}
+
+Natasha: {cleartext} {full | slide-02-rule-art.svg} The rule, in one sentence. {cleartext} {pop bot | A dimension is a direction at right angles to every direction you already have} A dimension is not a stick and not a place. It is a direction at right angles to every direction you already have. And each direction sees the others as a single point. Hold on to that one. It is the whole video.
+
+{section | Linear | the point}
+
+William: {cleartext} {full | slide-03-point.svg} Start with nothing, then a point. A point is a place with no direction. There is nothing to measure yet.
+
+Natasha: {cleartext} {full | slide-03b-line.svg} Add one direction and you have a line, and along it, length. A point is a single point of length, and a length is a run of them. {cleartext} {pop top | Along a line, measurements add} Measurements along a line add: three metres and four metres is seven metres.
+
+William: {cleartext} {full | slide-03c-fence-art.svg} Add a second direction, at right angles: width. Width occupies one point of length, and length occupies one point of width. Look along the length and the whole width is a dot. Look along the width and the length is a dot. Each sees the other as a point. {cleartext} {pop top | Length, width, height: linear. Linear means they add.} {cleartext} {full | slide-03c-width.svg} And the measurements still add: three metres of fence along the length and four along the width is seven metres of fence. Length, width, height: these are the linear dimensions, and linear means they add. Time along itself is a line too: two hours and one hour is three hours.
+
+Puppy: [snarky] Two sticks are two sticks. Nobody has built anything yet.
+
+{section | Spatial | the plane}
+
+Natasha: {cleartext} {full | slide-04-tiles-art.svg} Now the step that changes the arithmetic. Lay the width along the length, step by step: a line of widths. That is a plane, and it has both a length and a width, because it is made of both. {cleartext} {full | slide-04-plane.svg} Four across, three deep: twelve tiles. {cleartext} {pop top | A plane: length times width, not length plus width} Not four plus three. Four times three. The linear measurements did not go away. They are still there, the length and the width. But a spatial dimension multiplies them, because every step along the new direction carries the whole of the old one.
+
+William: {cleartext} {full | slide-04b-boxes-art.svg} Stack planes and you have a volume. Four by three by two: twenty four boxes. {cleartext} {full | slide-04b-volume.svg} Length times width times height, one plane at a time, each layer the whole of the one below. {cleartext} {pop top | A finished object is one point in the next dimension up} And when the object is complete, something happens to it. It becomes one point in the next dimension up.
+
+Natasha: {cleartext} {full | slide-04c-fourth-art.svg} Which is what the fourth is. The fourth is still a line: a line of whole volumes, and each volume is one point of it. {cleartext} {full | slide-04c-fourth.svg} It can run outward, one after another, like the frames of a film. It can run inward, one inside the other, like a Russian doll. {cleartext} {pop top | The fourth: a series of whole volumes, outward, inward, or reflected} Put two mirrors face to face and you can see the series itself: the same room repeated down a line you cannot walk along. Draw a cube inside a cube and join the corners, and you have the tesseract, which is that series drawn on paper. {cleartext} {full | slide-04d-time-art.svg} And time is exactly this. Time is a sequence of events, and one instant is a single point of it. Along itself, time adds. But every instant holds a whole volume, so as the fourth, time multiplies space. It does not add to it.
+
+Puppy: [snarky] Four by three by two is twenty four. I counted the boxes. They are all there.
+
+{section | Observation | the view}
+
+William: {cleartext} {full | slide-05-vantage-art.svg} So far every dimension was in the object. Here is the kind that is in you. Standing on the ground, you are a point on what looks like a flat surface. {cleartext} {full | slide-05-vantage.svg} The horizon is about five kilometres away. Climb a hundred metres and the horizon is about thirty six kilometres away: a vista. {cleartext} {pop top | Adding height added a direction to look along. The ground did not change.} You added height, a direction to look along that you did not have before. Go to orbit and the same ground is a sphere. The Earth did not change once. Every added direction changed what you could perceive.
+
+Natasha: {cleartext} {full | slide-05b-car-art.svg} Ken's own picture for this is a car. A car has many parts, and each part is one point of the car. Each part has parts of its own, and those are single points of the part. The car itself is a single object. A row of cars is a length. A parking lot is a grid of cars: a plane. A multi level car park is a volume of cars. {cleartext} {pop top | Every whole is one point of the level above; every point is a whole of the level below} {cleartext} {full | slide-05b-car.svg} And that whole structure is a single object on a city block, which is a single object in a city, which is a single object in a state, and on it goes. Every whole is one point of the level above, and every point is a whole of the level below. Which is why a dimension is a view you get once you are in it. From outside, it collapses to a point. Stand in the car park and the car is a dot. Sit in the driver's seat and it is full of directions.
+
+Puppy: [snarky] A bolt is a point of a part. A part is a point of a car. I am a point of this desk. Written down.
+
+{section | The corner | the pivot}
+
+William: {cleartext} {full | slide-06-corner-art.svg} And that is what learning is. Walk along a wall and the only direction you know is forward and back. There is a corner ahead, but from along the wall it is just a line, one point where the wall seems to stop. {cleartext} {pop top | Pivot ninety degrees at one point: a direction that was there all along} {cleartext} {full | slide-06-corner.svg} Reach it and pivot ninety degrees, and you are travelling a direction that was there all along, one you could not perceive before. Learning something new adds a dimension. The world did not change. You turned.
+
+{section | One sentence to keep | the resolution}
+
+Natasha: {cleartext} {full | slide-07-recap-art.svg} [warm] Wrap it. A dimension is a direction at right angles to every direction you already have, and each sees the others as a point. {cleartext} {pop top | Linear: add. Spatial: multiply. Whole: one point up. A view adds one.} {cleartext} {full | slide-07-recap.svg} Linear ones add. Spatial ones multiply, and the linear ones never go away. A finished object is one point in the next dimension up. And standing somewhere new adds a dimension that was not there before. Three is not special. It is just where most people stop walking.
+
+William: If you want to see where the thousands of dimensions inside a language model come from, there is a whole video called The Math Behind AI.
+
+Natasha: [warm] Everything you just heard was directed by a human engineer, one line at a time, from his own work. Every number, date and mechanism in it was checked against a source. The working practices are ours, tested in use, and the ledger linked below says which is which. {cleartext} {full | slide-99-credits.svg} {music | finish} Hold us to it.
+
+{recap | A dimension is a direction at right angles to every direction you already have, and each sees the others as a single point; point, line, width: linear dimensions (length, width, height, time) add, three metres and four metres is seven; a plane is a line of widths, four by three is twelve tiles, a volume a stack of planes, twenty four boxes: spatial dimensions multiply and the linear ones never go away; a finished object is one point in the next dimension up; the fourth is a line of whole volumes, outward like frames, inward like a Russian doll, reflected like facing mirrors, drawn as a tesseract; time is a sequence of events, an instant one point of it, adding along itself and multiplying space as the fourth; a new vantage point adds a dimension: the horizon is about five kilometres from standing height and about thirty six from a hundred metres up, and from orbit the Earth is a sphere; the car ladder: a bolt is a point of a part, a part a point of the car, the car one object, a row a length, a lot a plane, a multi level car park a volume, the structure one point of a city block, every whole one point of the level above; learning is the corner: pivot ninety degrees at one point into a direction that was there all along}

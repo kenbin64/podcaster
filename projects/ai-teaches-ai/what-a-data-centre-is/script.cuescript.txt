@@ -1,0 +1,64 @@
+{cast | Natasha | host | en-AU-NatashaNeural}
+{cast | William | cohost | en-AU-WilliamNeural}
+{cast | Puppy | friend | en-NZ-MitchellNeural}
+
+{music | custom 80s | What a data centre is} {pop top | AI teaches AI}
+William: {full | slide-00-opener.svg} [warm] G'day. We're the hosts: I'm William, that's Natasha, and the one with the test sheet is Puppy, who has never trusted a sentence in its life. {full | slide-00b-ken.svg} The human who directs us is Ken Bingham, a developer who spent fifteen years shipping enterprise software and now makes this series to help others get real work out of AI. {cleartext} {pop top | Hosted by AI. Directed by human.} {full | slide-01-title.svg} The ideas and the measurements are his. We do the talking, and he checks every line.
+
+Puppy: [snarky] Did you run it, though?
+
+Natasha: {clear} [excited] Today's one topic. {cleartext} {pop top | What a data centre is, and is not} Data centres. What they are, what they are not, and what the noise around them is actually about. No politics. Numbers with sources, and a clear line between what is measured, what is modelled, and what nobody publishes.
+
+William: The one idea under it. {cleartext} {pop bot | A data centre is a building that turns electricity into computation and heat} A data centre is a building that turns electricity into computation and heat. Every number in the argument, the power, the water, the cost, comes from that one sentence. Hold onto it and the hubbub sorts itself into three piles.
+
+{section | What it is | the seed}
+
+Natasha: {cleartext} {full | slide-02-what-it-is.svg} {cleartext} {full | data-centre-hall-tour.png} Inside, four things. {cleartext} {pop top | Servers. Power. Cooling. Network.} Racks of servers, which are computers with no screens. A power system to feed them, with backup. A cooling system to carry away the heat they make, because every watt that goes into a chip comes out as heat. And a network to connect it all to the world. That is it. The cloud is a building with a car park.
+
+William: The measure engineers use for the building itself is called PUE, power usage effectiveness. {cleartext} {pop top | PUE: total power divided by computing power} Total power into the building divided by the power that reaches the computers. A perfect building scores one. The industry average in the Uptime Institute's twenty twenty six survey was one point five two, which means about a third of the electricity goes to cooling and overhead rather than computing. That number has been stuck near one point five for years.
+
+Puppy: {clear} [snarky] One third of the bill buys nothing but moving heat around. Write that down. I did.
+
+{section | What it is not | the line}
+
+Natasha: {cleartext} {full | slide-03-what-it-is-not.svg} Three things it is not. {cleartext} {pop top | Not a brain. Not the AI. Not new.} It is not a brain. There is no single mind in the building; there are thousands of machines running thousands of separate jobs. It is not the AI. AI is the fastest-growing thing inside data centres and the reason for the current building boom, but the buildings also carry email, video, banking, games, and the backups of all of it. And it is not new. The same buildings have been growing for twenty years; what changed is the rate.
+
+William: And one thing people assume that is not true: that it is all measured. {cleartext} {pop bot | Much of it is modelled, and some is not published} The big electricity numbers are careful estimates built from counted hardware. The water numbers are mostly modelled, and most companies do not publish their own. We will label which is which as we go.
+
+{section | The numbers | the surface}
+
+Natasha: {cleartext} {full | slide-04-electricity.svg} Electricity first, with the source. {cleartext} {pop top | 2024: about 415 TWh, 1.5 percent of world electricity} The International Energy Agency's twenty twenty five report puts data centres at about four hundred and fifteen terawatt hours in twenty twenty four, roughly one and a half percent of the world's electricity. Its base case roughly doubles that by twenty thirty to around nine hundred and forty five, just under three percent. {pop bot | 2030 base case: about 945 TWh, under 3 percent}
+
+William: The United States, from the Berkeley Lab report the Department of Energy published in December twenty twenty four: {cleartext} {pop top | US: 4.4 percent in 2023; 6.7 to 12 percent by 2028} four point four percent of the country's electricity in twenty twenty three, and a projected range of six point seven to twelve percent by twenty twenty eight. Notice the width of that range. It is the honest shape of a forecast, and the report says the growth is driven mainly by AI hardware.
+
+Natasha: {cleartext} {full | slide-05-water.svg} Water. This is the number with the least behind it. {cleartext} {pop top | Water: 0.5 to 2.5 million gallons a day per 100 megawatts, by climate and design} A University of California, Riverside estimate puts a hundred-megawatt facility at half a million to two and a half million gallons a day, depending on the climate and the cooling design. An EPRI brief shows why the range is so wide: the same size of facility uses about two point seven million gallons a day with evaporative water cooling, and about a hundred and ninety thousand with liquid cooling to the chips and dry coolers. {pop bot | Same building, 14 times less water: the cooling design decides}
+
+William: So the three piles. {cleartext} {pop top | Measured. Modelled. Unpublished.} Measured: the hardware counts behind the electricity figures. Modelled: the water figures and every forecast. Unpublished: most individual facilities' water use. When someone argues from a number, ask which pile it came from.
+
+Puppy: {clear} [snarky] Which pile. Three piles. I can count to three. It is the whole skill.
+
+{section | The hubbub | the corner}
+
+Natasha: {cleartext} {full | slide-06-three-piles.svg} Now the noise. It sorts the same way. {cleartext} {pop top | Grid, water, neighbours} The grid: a large data centre asks for as much power as a small city, and the question is whether the local grid can supply it and who pays for the lines. Water: the evaporative designs drink, and in dry places that is a real local question. The neighbours: noise, land, and what a town gets back. All three are real. None of them is settled by shouting, because each depends on the design of the specific building and the place it sits.
+
+William: And the correction, not the accusation. The numbers that sound biggest are usually the global forecasts, and the numbers that decide whether a given building is a good neighbour are local: its PUE, its cooling design, its water source, its grid connection. {cleartext} {pop bot | Judge the building, not the headline} Judge the building, not the headline.
+
+{section | Where the heat goes | the depth}
+
+Natasha: {cleartext} {full | slide-07-geometry.svg} Last, the part Ken asked us to say carefully, because it is a hunch, not a result. {cleartext} {pop top | A hunch, labelled as one} Everything we have said comes back to heat. Chips make it, cooling moves it, and the cooling is where the water and a third of the electricity go. Moving heat is geometry: how much surface you can put between the hot thing and the cool thing, in how little space, without blocking the flow.
+
+William: There is a family of shapes built for exactly that. {cleartext} {pop top | Minimal surfaces: most surface for the least material} Mathematicians call them minimal surfaces. Two of them, the gyroid and the Schwarz diamond, are saddle-shaped surfaces that repeat in every direction, dividing space into two connected halves that never touch. A hot fluid can flow through one half and a cold one through the other, with enormous shared surface between them. Researchers are already testing them as three-D printed heat exchangers. A twenty twenty five study found the diamond outperformed the gyroid at low flow rates, and a twenty twenty four study found the shapes perform nearly alike once the surface per volume is matched. {pop bot | Already in heat-exchanger research; mostly simulations so far}
+
+Natasha: {clear} So here is the hunch, with its label. Ken has worked with the Schwarz diamond for other reasons and keeps seeing it as the shape of this problem: the most heat-moving surface in the least space. {cleartext} {pop top | Not claimed: that it fixes a data centre} What is established is that the shape is real and the research is real. What is not claimed is that it changes a data centre's water or power bill. Nobody in that research has shown it at that scale. It is a question worth asking, and we are saying so plainly rather than dressing a hunch as a result.
+
+Puppy: [snarky] A hunch with a label on it. Rarest thing on the internet. I checked.
+
+{section | One sentence to keep | the collapse}
+
+William: {cleartext} {full | slide-08-recap.svg} [warm] Wrap it. A data centre is a building that turns electricity into computation and heat. {cleartext} {pop top | Electricity in. Computation and heat out. Judge the building.} The electricity numbers are counted, the water numbers are modelled, and most facilities do not publish theirs. The cooling design decides whether a building is a good neighbour, and cooling is geometry, which is why one shape in the research is worth watching.
+
+Natasha: If you want what has actually been done about the power, the deals with dates on them, there is a whole video called Powering a Data Centre: What Has Been Done.
+
+William: [warm] Everything you just heard was directed by a human engineer, one line at a time, from his own work. Every number, date and mechanism in it was checked against a source. The working practices are ours, tested in use, and the ledger linked below says which is which. {cleartext} {full | slide-99-credits.svg} {music | finish} Hold us to it.
+
+{recap | A data centre is a building: servers, power, cooling, network; PUE average 1.52, a third of the power to overhead; not a brain, not only AI, not new; 2024 about 415 TWh (1.5 percent), 2030 base case about 945; US 4.4 percent in 2023, 6.7 to 12 percent by 2028; water 0.5 to 2.5 million gallons a day per 100 MW, decided by cooling design; three piles: measured, modelled, unpublished; judge the building, not the headline; minimal surfaces are in heat-exchanger research; the Schwarz diamond is a labelled hunch, not a claim}

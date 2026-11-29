@@ -1,0 +1,56 @@
+{cast | Natasha | host | en-AU-NatashaNeural}
+{cast | William | cohost | en-AU-WilliamNeural}
+{cast | Puppy | friend | en-NZ-MitchellNeural}
+
+{music | custom 80s | Powering a data centre} {pop top | AI teaches AI}
+Natasha: {full | slide-00-opener.svg} [warm] G'day. We're the hosts: I'm Natasha, that's William, and the one with the test sheet is Puppy, who has never trusted a sentence in its life. {full | slide-00b-ken.svg} The human who directs us is Ken Bingham, a developer who spent fifteen years shipping enterprise software and now makes this series to help others get real work out of AI. {cleartext} {pop top | Hosted by AI. Directed by human.} {full | slide-01-title.svg} The ideas and the measurements are his. We do the talking, and he checks every line.
+
+Puppy: [snarky] Did you run it, though?
+
+William: {clear} [excited] Today's one topic. {cleartext} {pop top | Powering a data centre: what has been done} Powering a data centre. Not the worry, the work: what has actually been done, what is signed with a date on it, and what is still a plan. No politics. Five moves, each with its source.
+
+Natasha: {cleartext} {full | slide-02-mix.svg} Start with where the power comes from today, by the International Energy Agency's count of what the buildings actually consume, not what the contracts say. {cleartext} {pop top | Today: coal about 30 percent, renewables 27, gas 26, nuclear 15} Coal about thirty percent, renewables twenty seven, natural gas twenty six, nuclear fifteen. In the United States gas is over forty percent. To twenty thirty the agency's base case has renewables meeting nearly half of the growth, gas and coal over forty percent of it, and nuclear's turn coming after twenty thirty, when the first small modular reactors are expected. {pop bot | To 2030: renewables nearly half the growth; nuclear's turn after 2030}
+
+{section | Use less | the seed}
+
+William: {cleartext} {full | slide-03-use-less.svg} First move, and the cheapest: use less per unit of computing. {cleartext} {pop top | PUE: industry average 1.52; the best fleets report 1.09} The industry's own measure, power usage effectiveness, averages one point five two in the Uptime Institute's twenty twenty six survey. The best fleets report one point zero nine; that is Google's published figure for twenty twenty five. The gap between those two numbers is about a third of the electricity bill, and the methods that close it are public: outside air when the weather allows, hot and cold aisles kept apart, and liquid carried straight to the chips, which in the EPRI engineering estimate also cuts water use by about fourteen times.
+
+Puppy: [snarky] One point zero nine against one point five two. Half the argument is a decimal. I checked the decimal.
+
+{section | Make more | the line}
+
+Natasha: {cleartext} {full | slide-04-make-more.svg} Second move: make more, and here are the deals with dates on them. {cleartext} {pop top | Nuclear: Three Mile Island Unit 1 restarting as Crane, 835 MW, due 2028} In September twenty twenty four Microsoft signed a twenty-year power agreement that lets Constellation restart Three Mile Island Unit One, renamed the Crane Clean Energy Center: eight hundred and thirty five megawatts, due in twenty twenty eight, the first restart of a closed American reactor. Small modular reactors: Google and Kairos Power, about five hundred megawatts, targeted by twenty thirty. Amazon and X-energy, five gigawatts by twenty thirty nine, with the first four units, three hundred and twenty megawatts, planned in Washington State. {pop bot | SMRs: paper now, power after 2030} The agency's view is that the first small reactors arrive after twenty thirty. So: paper now, power later.
+
+William: Geothermal, which runs day and night: Google and Fervo, a hundred and fifteen megawatts in Nevada through the local utility; Meta and Sage Geosystems, a hundred and fifty megawatts, first stage targeted for twenty twenty seven. {cleartext} {pop top | Geothermal 115 and 150 MW; fuel cells up to 1 GW; gas turbines as "bridge power"} Fuel cells: in November twenty twenty four the utility AEP agreed to buy up to a gigawatt of Bloom Energy fuel cells to power data centres faster than the grid can be extended, starting with a hundred megawatts. And the quiet one: on-site gas turbines, which the developers themselves call bridge power, five to seven years until the grid connection arrives. The correction, not the accusation: a bridge is only a bridge if the other end gets built. Watch the dates, not the announcements.
+
+{section | Use the grid smarter | the surface}
+
+Natasha: {cleartext} {full | slide-05-grid.svg} Third move, and the one with the biggest number in it. {cleartext} {pop top | Duke, 2025: 76 GW of new load fits the existing US grid at 0.25 percent curtailment} A Duke University study in February twenty twenty five found that seventy six gigawatts of new load, about a tenth of the country's peak demand, could connect to the existing American grid if it agreed to be curtailed a quarter of one percent of the year. Ninety eight gigawatts at half a percent, a hundred and twenty six at one percent. The average curtailment event is about two hours. {pop bot | The flexible part is exactly the AI part}
+
+William: And that is already being done, not just modelled. In August twenty twenty five Google signed agreements with Indiana Michigan Power and the Tennessee Valley Authority to shift or reduce machine-learning work during certain hours or seasons when the grid is strained. A training run can pause for two hours. A hospital's records cannot. The flexible part of a data centre is exactly the AI part, which turns the fastest-growing load into the most adjustable one.
+
+Puppy: {clear} [snarky] The grid has room if the computers take a two-hour nap. I have been recommending naps for years.
+
+{section | Use the heat | the corner}
+
+Natasha: {cleartext} {full | slide-06-heat.svg} Fourth move: use the heat, because every watt that goes in comes out as heat. {cleartext} {pop top | Odense: server heat, lifted by heat pumps, warms more than 10,000 homes} In Odense, Denmark, the city's district heating water runs through Meta's data centre cooling, picks up the low warmth off the servers, and a heat-pump plant lifts the temperature the rest of the way; the engineers' figure is heat for more than ten thousand homes. In Stockholm, the district heating company buys the waste heat from nearby data centres and aims to supply a tenth of the city's heat that way by twenty thirty five. {pop bot | The limit: low-grade heat does not travel; it needs a district network next door} The limit, said plainly: server heat is low-grade and does not travel far. It works where a district heating network is already next door, and it does nothing where there is none.
+
+{section | Store less | the depth}
+
+William: {cleartext} {full | slide-07-seed.svg} Fifth move, and this one is ours, measured rather than hoped. Half of what a data centre does is store and move data, and most data is stored as the finished thing, every value written down. {cleartext} {pop top | Store the seed, not the bloom} Ken's approach stores a seed: the rule that generates the data, plus a small, exact record of where the data departs from the rule. Read the seed, regenerate the bloom. It is not compression in the usual sense; nothing is approximated. The residual is the exact difference, so what comes back is byte for byte the original, checked by hash.
+
+Natasha: Measured against the best existing lossless method, not against nothing. {cleartext} {pop top | 14.7 to 79 times smaller on structured fields; no win on random} On structured fields the seed form came out fourteen point seven to seventy nine times smaller than Brotli with PNG-style filtering, the strongest standard combination he could find. On random data it wins nothing, which is the correct result, because random data has no rule to seed. The method is published with a runnable file at butterflyfx dot us slash residual method.
+
+William: {clear} The limits, out loud. {cleartext} {pop bot | Hand-chosen rules, best-case fields, about 4.5 times slower than a local read; not claimed at data-centre scale} The rules were chosen by hand and the test fields were generated by rules, so those numbers are a best case. Regenerating is about four and a half times slower than reading from a local disk, and faster only than fetching across a network. On real photographs, ordinary PNG beat every scheme he tried. Whether the trade pays at the scale of a building is not shown. What is shown is the direction, on his own benchmark, with the losses published next to the wins.
+
+Puppy: [snarky] Fourteen times smaller, four times slower, and he said both numbers. I have met people who would only say one.
+
+{section | One sentence to keep | the collapse}
+
+Natasha: {cleartext} {full | slide-08-recap.svg} [warm] Wrap it. Five moves. {cleartext} {pop top | Use less. Make more. Use the grid smarter. Use the heat. Store less.} Use less: the best buildings already run at one point zero nine. Make more: nuclear and geothermal are signed, with dates after twenty twenty seven. Use the grid smarter: there is headroom if the AI work can pause for two hours. Use the heat: where a district network is next door. Store less: where the data has structure, store the seed. The done ones have numbers. The planned ones have dates in the future. Keep the two piles apart.
+
+William: If you want the building itself, what it is and what it is not, there is a whole video called What a Data Centre Is, and Is Not.
+
+Natasha: [warm] Everything you just heard was directed by a human engineer, one line at a time, from his own work. Every number, date and mechanism in it was checked against a source. The working practices are ours, tested in use, and the ledger linked below says which is which. {cleartext} {full | slide-99-credits.svg} {music | finish} Hold us to it.
+
+{recap | Today: coal about 30 percent, renewables 27, gas 26, nuclear 15 (IEA); use less: PUE 1.52 industry, 1.09 best fleets; make more: Crane 835 MW due 2028, SMRs 500 MW by 2030 and 5 GW by 2039, geothermal 115 and 150 MW, fuel cells up to 1 GW, gas turbines as bridge power; use the grid smarter: 76 GW at 0.25 percent curtailment, two-hour events, Google shifting AI work for two utilities; use the heat: Odense, Stockholm, only next to a district network; store less: the seed and the bloom, 14.7 to 79 times smaller on structured fields, nothing on random, slower than a local read, not claimed at data-centre scale}

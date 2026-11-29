@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" font-family="Segoe UI, Arial, sans-serif">
+<defs><radialGradient id="bg" cx="30%" cy="40%" r="70%"><stop offset="0" stop-color="#1b2a5a"/><stop offset="1" stop-color="#0b1020"/></radialGradient>
+<pattern id="grid" width="64" height="64" patternUnits="userSpaceOnUse"><path d="M64 0H0V64" fill="none" stroke="#ffffff" stroke-opacity="0.05"/></pattern></defs>
+<rect width="1920" height="1080" fill="url(#bg)"/><rect width="1920" height="1080" fill="url(#grid)"/>
+<text x="120" y="310" font-size="72" font-weight="700" fill="#ffb74d">Step 1: tokens</text>
+<line x1="120" y1="342" x2="1800" y2="342" stroke="#2b3a6b" stroke-width="3"/><circle cx="150" cy="402.84" r="24.96" fill="#ffb74d"/><text x="150" y="416.36" text-anchor="middle" font-size="34" font-weight="700" fill="#0b1020">1</text>
+<text font-size="52" fill="#ffffff"><tspan x="210" y="420" >Text is cut into pieces; each piece has a</tspan><tspan x="210" y="479.8" >number</tspan></text><circle cx="150" cy="556.1733333333334" r="24.96" fill="#ffb74d"/><text x="150" y="569.6933333333334" text-anchor="middle" font-size="34" font-weight="700" fill="#0b1020">2</text>
+<text font-size="52" fill="#ffffff"><tspan x="210" y="573.3333333333334" >About a hundred thousand pieces on the</tspan><tspan x="210" y="633.1333333333333" >list</tspan></text><circle cx="150" cy="709.5066666666668" r="24.96" fill="#ffb74d"/><text x="150" y="723.0266666666668" text-anchor="middle" font-size="34" font-weight="700" fill="#0b1020">3</text>
+<text font-size="52" fill="#ffffff"><tspan x="210" y="726.6666666666667" >About three quarters of a word each</tspan></text><circle cx="150" cy="803.0400000000001" r="24.96" fill="#ffb74d"/><text x="150" y="816.5600000000001" text-anchor="middle" font-size="34" font-weight="700" fill="#0b1020">4</text>
+<text font-size="52" fill="#ffffff"><tspan x="210" y="820.2" >It never sees letters, only the bricks</tspan></text>
+<text x="1860" y="1040" text-anchor="end" font-size="30" fill="#cfd8ff" fill-opacity="0.8">AI teaches AI</text>
+</svg>

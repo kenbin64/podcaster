@@ -1,0 +1,20 @@
+{cast | Guy | pro | en-US-GuyNeural}
+{cast | Aria | pro | en-US-AriaNeural}
+
+Guy: {full | slide-01-title.svg} Three pillars. A deterministic way to verify software that was built with AI.
+
+Aria: {full | slide-02-problem.svg} You cannot trust AI code on sight. It is written fast, and looking at it does not tell you whether it is right.
+
+Guy: {full | slide-03-twowrong.svg} There are two ways people try to fix that, and both fall short. The first is to point another AI at it. But a confident wrong review reads exactly like a correct one, because the thing doing the checking is the same kind of thing that made the mistake. The second is to read it yourself. Manual review does not scale, it gets tired, and it slides past the one edge case that ships the bug.
+
+Aria: {full | slide-04-thirdway.svg} There is a third way, and it is the one that holds. Top down, deterministic software. Not judgment, not opinion. It checks the code against the specification, exactly, and returns the same verdict every time.
+
+Guy: {full | slide-05-pillars.svg} It takes three pillars. The human is the architect: directs the work, sets the rules, and gives the final word. The AI is the builder: it writes the code and the tests. And software is the proof: it runs every check, deterministically, for zero tokens. Each one does the thing it alone is good at, and together they give you speed and proof, with a person in command.
+
+Aria: {full | slide-06-checks.svg} The gate runs the tests, then tests the tests, so weak tests that catch nothing are blocked. It checks the code for security, for your own direction, for style, for modularity and bloat, and it reports third party library risk. Nothing ships until every check is green and the human signs.
+
+Guy: {full | slide-07-report.svg} Every check and every finding carries a severity, shown as a color coded dot. Show stopper and critical in red, major in orange, minor in yellow, reported only in blue, and a green pass when the human gives the final word.
+
+Aria: {full | slide-08-results.svg} It was measured on real code. The software gate verified a module for zero tokens, where a single AI review pass spent about fifteen hundred and still could not prove the tests caught the bugs. On a real Java project it caught forty one of forty one planted bugs, deterministically, in seconds.
+
+Guy: {full | slide-09-outro.svg} The code is public, with no login, no server, and no AI needed to run it. Find it on GitHub, at kenbin sixty four, three pillars gate.

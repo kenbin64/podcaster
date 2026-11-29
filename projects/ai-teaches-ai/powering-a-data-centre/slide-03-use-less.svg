@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" font-family="Segoe UI, Arial, sans-serif">
+<defs><radialGradient id="bg" cx="30%" cy="40%" r="70%"><stop offset="0" stop-color="#1b2a5a"/><stop offset="1" stop-color="#0b1020"/></radialGradient>
+<pattern id="grid" width="64" height="64" patternUnits="userSpaceOnUse"><path d="M64 0H0V64" fill="none" stroke="#ffffff" stroke-opacity="0.05"/></pattern></defs>
+<rect width="1920" height="1080" fill="url(#bg)"/><rect width="1920" height="1080" fill="url(#grid)"/>
+<text x="120" y="310" font-size="72" font-weight="700" fill="#ffb74d">1. Use less per unit of computing</text>
+<line x1="120" y1="342" x2="1800" y2="342" stroke="#2b3a6b" stroke-width="3"/>
+<line x1="720" y1="380" x2="720" y2="880" stroke="#2b3a6b" stroke-width="3"/>
+<text x="120" y="430" font-size="29" font-weight="700" fill="#cfd8ff">PUE, total power / computing power</text><text font-size="44" fill="#ffffff"><tspan x="120" y="510" >Industry average 1.52</tspan><tspan x="120" y="561.92" >(Uptime Institute,</tspan><tspan x="120" y="613.84" >2026)</tspan></text><text font-size="44" fill="#ffffff"><tspan x="120" y="689.76" >Best fleets 1.09</tspan><tspan x="120" y="741.68" >(Google, 2025)</tspan></text><text font-size="44" fill="#ffffff"><tspan x="120" y="817.6" >The gap is about a</tspan><tspan x="120" y="869.52" >third of the bill</tspan></text><text x="760" y="430" font-size="60" font-weight="700" fill="#ffb74d">Public methods</text><text font-size="44" fill="#ffffff"><tspan x="760" y="510" >Outside air when the</tspan><tspan x="760" y="561.92" >weather allows</tspan></text><text font-size="44" fill="#ffffff"><tspan x="760" y="637.84" >Hot and cold aisles</tspan><tspan x="760" y="689.76" >kept apart</tspan></text><text font-size="44" fill="#ffffff"><tspan x="760" y="765.6800000000001" >Liquid to the chip:</tspan><tspan x="760" y="817.6" >about 14x less water</tspan><tspan x="760" y="869.5200000000001" >(EPRI)</tspan></text>
+<text x="1860" y="1040" text-anchor="end" font-size="30" fill="#cfd8ff" fill-opacity="0.8">AI teaches AI</text>
+</svg>

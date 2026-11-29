@@ -1,0 +1,19 @@
+{
+ "name": "William",
+ "size": [
+  614,
+  503
+ ],
+ "anchor": [
+  307,
+  502
+ ],
+ "poses": {
+  "neutral": "william-neutral.png",
+  "talk1": "william-talk1.png",
+  "talk2": "william-talk2.png",
+  "listen": "william-listen.png",
+  "nod": "william-nod.png",
+  "laugh": "william-laugh.png"
+ }
+}

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" font-family="Segoe UI, Arial, sans-serif">
+<defs><radialGradient id="bg" cx="28%" cy="35%" r="80%"><stop offset="0" stop-color="#17213f"/><stop offset="1" stop-color="#0b1020"/></radialGradient></defs>
+<rect width="1920" height="1080" fill="url(#bg)"/><text x="160" y="220" font-size="64" font-weight="800" fill="#ffb74d">Reported with severity, color-coded</text><line x1="160" y1="250" x2="1760" y2="250" stroke="#2b3a6b" stroke-width="3"/><circle cx="200" cy="330" r="15" fill="#c0392b"/><text x="240" y="340" font-size="34" font-weight="700" fill="#ffffff">Show-stopper</text>
+<text x="240" y="380" font-size="26" fill="#cfd8ff">the ship stops here</text><circle cx="200" cy="426" r="15" fill="#e74c3c"/><text x="240" y="436" font-size="34" font-weight="700" fill="#ffffff">Critical</text>
+<text x="240" y="476" font-size="26" fill="#cfd8ff">must be fixed</text><circle cx="200" cy="522" r="15" fill="#e67e22"/><text x="240" y="532" font-size="34" font-weight="700" fill="#ffffff">Major</text>
+<text x="240" y="572" font-size="26" fill="#cfd8ff">breaks your direction</text><circle cx="200" cy="618" r="15" fill="#f4d03f"/><text x="240" y="628" font-size="34" font-weight="700" fill="#ffffff">Minor</text>
+<text x="240" y="668" font-size="26" fill="#cfd8ff">style and cleanliness</text><circle cx="200" cy="714" r="15" fill="#5dade2"/><text x="240" y="724" font-size="34" font-weight="700" fill="#ffffff">Info</text>
+<text x="240" y="764" font-size="26" fill="#cfd8ff">reported, not blocking</text><circle cx="200" cy="810" r="15" fill="#58d68d"/><text x="240" y="820" font-size="34" font-weight="700" fill="#ffffff">Pass</text>
+<text x="240" y="860" font-size="26" fill="#cfd8ff">green, and the human signs</text></svg>

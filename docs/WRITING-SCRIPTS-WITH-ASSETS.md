@@ -68,6 +68,18 @@ Put every picture in the episode folder (an `assets` subfolder is fine), and nam
 
 Make pictures in the shape they will be shown: wide (16 by 9) for `news` and `full`, square for `left` and `right`. The studio's Asset Studio can make title cards, bullet lists, big numbers and quotes for you.
 
+## Place and size media on the timeline
+
+You can write the script by hand and place assets before recording; AI is optional. Add your files with **+ Add media**. The Asset tray and timeline sit side by side: drag a file onto a channel, drag its clip to move it, or pull the right edge to change its duration. Click a visual clip to open the preview, then drag it to position it or use a corner handle to resize it. Right-click for precise size and X/Y controls.
+
+The editor writes these placements into the script. You can also type a timeline cue directly:
+
+```
+{media | 3 | image | turkey.jpg | @12s | +5s | s0.75 | x0.18 | y-0.04}
+```
+
+This starts an image at 12 seconds, holds it for 5 seconds, scales it to 75%, and shifts it right and slightly up. Channel numbers start at 1 and follow the visible top-to-bottom track order. Timeline cues use elapsed time. The simpler `{news | turkey.jpg | Grandpa carving}` cue stays tied to the spoken word immediately after it.
+
 ## Before you record
 
 Check three things:

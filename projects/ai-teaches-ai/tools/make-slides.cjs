@@ -73,27 +73,36 @@ function points(s) {
   return frame(heading(s.title) + rows.join(''));
 }
 function split(s) {
-  const colW = LIVING ? 560 : W / 2 - 200, chars = LIVING ? 24 : 30, x2 = 120 + colW + 80, mid = 120 + colW + 40;
+  const colW = LIVING ? 560 : W / 2 - 200, chars = LIVING ? 22 : 30, x2 = 120 + colW + 80, mid = 120 + colW + 40;
   const col = (x, label, lines, color) => {
+    const total = lines.reduce((a, l) => a + wrap(l, chars).length, 0), fs = total > 9 ? 36 : total > 7 ? 40 : 44, lh = fs * 1.18;   // many lines: smaller, so the column fits
+    const lfs = Math.min(60, Math.floor(colW / (label.length * 0.56)));                                                              // a long label shrinks to its column
     let y = TOP + 200; const rows = [];
-    for (const l of lines) { const wl = wrap(l, chars); rows.push(`<text font-size="44" fill="${INK}">${tspans(wl, x, y, 52)}</text>`); y += wl.length * 52 + 26; }
-    return `<text x="${x}" y="${TOP + 120}" font-size="60" font-weight="700" fill="${color}">${esc(label)}</text>${rows.join('')}`;
+    for (const l of lines) { const wl = wrap(l, chars); rows.push(`<text font-size="${fs}" fill="${INK}">${tspans(wl, x, y, lh)}</text>`); y += wl.length * lh + 24; }
+    return `<text x="${x}" y="${TOP + 120}" font-size="${lfs}" font-weight="700" fill="${color}">${esc(label)}</text>${rows.join('')}`;
   };
   return frame(`${heading(s.title)}
 <line x1="${mid}" y1="${TOP + 70}" x2="${mid}" y2="${BOTTOM}" stroke="${LINE}" stroke-width="3"/>
 ${col(120, s.left.label, s.left.lines, DIM)}${col(x2, s.right.label, s.right.lines, ACCENT)}`);
 }
 function flow(s) {
-  const n = s.steps.length, gap = LIVING ? 40 : 70, bw = Math.min(380, (TEXT_RIGHT - 120 - gap * (n - 1)) / n), y = TOP + 160, bh = 200;
+  // Up to five boxes on a row; more steps wrap onto a second row (seen in the Roadhouse loop: seven boxes on one
+  // row squeezed the text to nothing). One font size for every box, never below 30.
+  const n = s.steps.length, perRow = n > 5 ? Math.ceil(n / 2) : n, rows = Math.ceil(n / perRow);
+  const gap = LIVING ? 40 : 70, bw = Math.min(380, (TEXT_RIGHT - 120 - gap * (perRow - 1)) / perRow), bh = rows > 1 ? 150 : 200, y0 = TOP + (rows > 1 ? 110 : 160), rowGap = 70;
   const wrapped = s.steps.map((st) => wrap(st, 12));
-  const longest = Math.max(...wrapped.flat().map((l) => l.length)), fs = Math.min(54, Math.floor((bw - 40) / (longest * 0.56)));   // one size fits every box
+  const longest = Math.max(...wrapped.flat().map((l) => l.length)), fs = Math.max(30, Math.min(54, Math.floor((bw - 40) / (longest * 0.56))));
   const boxes = s.steps.map((st, i) => {
-    const x = 120 + i * (bw + gap), lines = wrapped[i];
-    const arrow = i < n - 1 ? `<path d="M${x + bw + 10} ${y + bh / 2} h${gap - 30} m-18 -18 l18 18 l-18 18" fill="none" stroke="${ACCENT}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>` : '';
+    const r = Math.floor(i / perRow), c = i % perRow, x = 120 + c * (bw + gap), y = y0 + r * (bh + rowGap), lines = wrapped[i];
+    const last = i === n - 1, endOfRow = c === perRow - 1;
+    const arrow = last ? '' : endOfRow
+      ? `<path d="M${x + bw / 2} ${y + bh + 8} v${rowGap - 24} m-18 -18 l18 18 l18 -18" fill="none" stroke="${ACCENT}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>`
+      : `<path d="M${x + bw + 10} ${y + bh / 2} h${gap - 30} m-18 -18 l18 18 l-18 18" fill="none" stroke="${ACCENT}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>`;
     return `<rect x="${x}" y="${y}" width="${bw}" height="${bh}" rx="28" fill="#162452" stroke="${ACCENT}" stroke-width="4"/>
 <text text-anchor="middle" font-size="${fs}" font-weight="700" fill="${INK}">${tspans(lines, x + bw / 2, y + bh / 2 + fs / 3 - (lines.length - 1) * fs * 0.55, fs * 1.1)}</text>${arrow}`;
   });
-  const foot = s.foot ? `<text x="${(120 + TEXT_RIGHT) / 2}" y="${y + bh + 120}" text-anchor="middle" font-size="${LIVING ? 40 : 46}" fill="${DIM}">${esc(s.foot)}</text>` : '';
+  const footY = y0 + rows * bh + (rows - 1) * rowGap + 110;
+  const foot = s.foot ? `<text x="${(120 + TEXT_RIGHT) / 2}" y="${footY}" text-anchor="middle" font-size="${LIVING ? 40 : 46}" fill="${DIM}">${esc(s.foot)}</text>` : '';
   return frame(heading(s.title) + boxes.join('') + foot);
 }
 function recap(s) {
@@ -139,7 +148,25 @@ function opener() {
   const href = fs.existsSync(file) ? `data:image/png;base64,${fs.readFileSync(file).toString('base64')}` : '';
   return frame(href ? `<image href="${href}" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="xMidYMid slice"/>` : `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" font-size="84" font-weight="700" fill="${ACCENT}">AI Teaches AI</text>`, ' ');
 }
-const KINDS = { title, points, split, flow, recap, picture };
+// Ken's card (Ken, 2026-11-21: "show my image for just a few seconds"): his photo with his name and the one line the
+// hosts say about him, shown while they introduce him, before the title card. Laid out below the caption band.
+function kenCard() {
+  const file = path.join(__dirname, '..', 'art', 'ken-bingham.jpg');
+  const href = fs.existsSync(file) ? `data:image/jpeg;base64,${fs.readFileSync(file).toString('base64')}` : '';
+  const size = 620, x = 160, y = 300;
+  const photo = href ? `<clipPath id="kc"><rect x="${x}" y="${y}" width="${size}" height="${size}" rx="36"/></clipPath><image href="${href}" x="${x}" y="${y}" width="${size}" height="${size}" preserveAspectRatio="xMidYMid slice" clip-path="url(#kc)"/><rect x="${x}" y="${y}" width="${size}" height="${size}" rx="36" fill="none" stroke="${ACCENT}" stroke-width="5"/>` : '';
+  const tx = x + size + 90;
+  return frame(`${photo}
+<text x="${tx}" y="${y + 150}" font-size="84" font-weight="700" fill="${INK}">Ken Bingham</text>
+<text x="${tx}" y="${y + 240}" font-size="44" fill="${DIM}">Developer. Fifteen years shipping</text>
+<text x="${tx}" y="${y + 296}" font-size="44" fill="${DIM}">enterprise software.</text>
+<text x="${tx}" y="${y + 400}" font-size="44" fill="${ACCENT}">Directs every line of this series,</text>
+<text x="${tx}" y="${y + 456}" font-size="44" fill="${ACCENT}">to help others get real work out of AI.</text>`, ' ');
+}
+// A drawn figure: the geometry itself as SVG, from tools/dimension-figures.cjs (the dimensions episode, 2026-11-22).
+const figures = { ...require('./dimension-figures.cjs'), ...require('./shape-figures.cjs') };
+function figure(s) { return frame(heading(s.title) + figures[s.figure]()); }
+const KINDS = { title, points, split, flow, recap, picture, figure };
 
 // ── The decks ─────────────────────────────────────────────────────────────────────────────────
 const DECKS = {
@@ -196,6 +223,113 @@ const DECKS = {
     { file: '06-same-math', kind: 'split', title: 'Right and wrong, same math', left: { label: 'Inside the loop', lines: ['Likely next tokens', 'No check against the world', 'Confidence is just likelihood'] }, right: { label: 'Outside the loop', lines: ['Tests', 'Sources', 'You'] } },
     { file: '07-recap', kind: 'flow', title: 'Remember', steps: ['Tokens', 'Direction', 'Weights', 'Next token'], foot: 'Repeat. Everything else is wrapped around that loop.' },
   ],
+  'automation-done-right': [
+    { file: '01-title', kind: 'title', title: 'Automation Done Right', subtitle: 'why removing the human buys less than it looks' },
+    { file: '02-the-instinct', kind: 'split', title: 'The instinct is sound', left: { label: 'What the maths says', lines: ['The human is the slowest step', 'A model writes in seconds', 'Remove the person, run 60x faster'] }, right: { label: 'What it leaves out', lines: ['Those minutes were not typing', 'They were deciding', 'Faster at producing the unchecked'] } },
+    { file: '03-same-model', kind: 'split', title: 'Same model, same questions', left: { label: 'Fully automated pipeline', lines: ['30.8% right', 'No point where a guess is caught'] }, right: { label: 'With a gate, may abstain', lines: ['97.5% right', '0% wrong', '107 tokens per correct answer'] } },
+    { file: '04-compounds', kind: 'picture', image: 'no-human.png', caption: 'No human: the sheet prints, nobody reads it, and the stamp falls on everything, red crosses included.' },
+    { file: '05-fork', kind: 'picture', image: 'fork-guess.png', caption: 'A fork: two plausible readings, no error. The likelier one wins. Only the human can turn the guess back into a question.' },
+    { file: '06-what-to-automate', kind: 'split', title: 'Point the automation at the right job', left: { label: 'Automate fully', lines: ['The drafting (AI)', 'The checking: tests, linters, gates, harnesses (software that does not guess)'] }, right: { label: 'Keep the human', lines: ['The specification: what done looks like', 'The call when the gate says no', '529 recorded calls on two games'] } },
+    { file: '07-recap', kind: 'flow', title: 'Remember', steps: ['AI types', 'Software checks', 'Human decides'], foot: 'The review minute is the cheapest minute. Spend it.' },
+  ],
+  'what-a-data-centre-is': [
+    { file: '01-title', kind: 'title', title: 'What a Data Centre Is, and Is Not', subtitle: 'the numbers behind the noise, with their sources' },
+    { file: '02-what-it-is', kind: 'flow', title: 'A building that turns electricity into computation and heat', steps: ['Servers', 'Power', 'Cooling', 'Network'], foot: 'PUE = total power / computing power. Industry average 1.52 (Uptime Institute, 2026).' },
+    { file: '03-what-it-is-not', kind: 'points', title: 'What it is not', points: ['Not a brain: thousands of machines, thousands of separate jobs', 'Not the AI: AI is the fastest-growing load, but the buildings carry everything else too', 'Not new: twenty years of growth; what changed is the rate', 'Not all measured: electricity counted, water modelled, most facilities unpublished'] },
+    { file: '04-electricity', kind: 'split', title: 'Electricity, with sources', left: { label: 'World (IEA, 2025)', lines: ['2024: about 415 TWh, 1.5 percent', '2030 base case: about 945 TWh, under 3 percent'] }, right: { label: 'United States (Berkeley Lab, 2024)', lines: ['2023: 4.4 percent, 176 TWh', '2028: 6.7 to 12 percent', 'Driven mainly by AI hardware'] } },
+    { file: '05-water', kind: 'split', title: 'Water: the cooling design decides', left: { label: 'Per 100 MW (UC Riverside, modelled)', lines: ['0.5 to 2.5 million gallons a day', 'by climate and cooling design'] }, right: { label: '150 MW, two designs (EPRI)', lines: ['Evaporative chillers: about 2.7 million gallons a day', 'Chip liquid cooling, dry coolers: about 190,000', 'Most facilities do not publish theirs'] } },
+    { file: '06-three-piles', kind: 'flow', title: 'Ask which pile a number came from', steps: ['Measured', 'Modelled', 'Unpublished'], foot: 'Judge the building, not the headline: its PUE, cooling design, water source, grid connection.' },
+    { file: '07-geometry', kind: 'points', title: 'Where the heat goes: geometry', points: ['Moving heat = surface between hot and cold, in little space, without blocking flow', 'Minimal surfaces (gyroid, Schwarz diamond): most surface for the least material, two connected halves', 'Already tested as 3D-printed heat exchangers; diamond beat gyroid at low flow (2025); alike at matched surface per volume (2024); mostly simulations', 'Not claimed: that it changes a data centre. A hunch, labelled as one.'] },
+    { file: '08-recap', kind: 'flow', title: 'Remember', steps: ['Electricity in', 'Computation + heat out', 'Judge the building'], foot: 'Counted, modelled, unpublished: say which. A hunch is said as a hunch.' },
+  ],
+  'powering-a-data-centre': [
+    { file: '01-title', kind: 'title', title: 'Powering a Data Centre: What Has Been Done', subtitle: 'signed with a date, or still a plan; sources on every number' },
+    { file: '02-mix', kind: 'split', title: 'Where the power comes from (IEA, 2025)', left: { label: 'Today, what the buildings consume', lines: ['Coal about 30 percent', 'Renewables 27', 'Natural gas 26', 'Nuclear 15', 'United States: gas over 40'] }, right: { label: 'To 2030, base case', lines: ['Renewables: nearly half the growth', 'Gas and coal: over 40 percent of it', 'Nuclear: after 2030, when the first SMRs are expected'] } },
+    { file: '03-use-less', kind: 'split', title: '1. Use less per unit of computing', left: { label: 'PUE, total power / computing power', lines: ['Industry average 1.52 (Uptime Institute, 2026)', 'Best fleets 1.09 (Google, 2025)', 'The gap is about a third of the bill'] }, right: { label: 'Public methods', lines: ['Outside air when the weather allows', 'Hot and cold aisles kept apart', 'Liquid to the chip: about 14x less water (EPRI)'] } },
+    { file: '04-make-more', kind: 'points', title: '2. Make more: signed, with dates', points: ['Nuclear restart: Three Mile Island Unit 1 as Crane, 835 MW, Microsoft 20-year deal (Sept 2024), due 2028', 'Small modular reactors: Google + Kairos about 500 MW by 2030; Amazon + X-energy 5 GW by 2039, first 320 MW in Washington State; IEA: first SMRs after 2030', 'Geothermal: Google + Fervo 115 MW (Nevada); Meta + Sage 150 MW, first stage 2027', 'Fuel cells: AEP up to 1 GW of Bloom cells (Nov 2024), first 100 MW', 'On-site gas turbines: "bridge power", 5 to 7 years to a grid connection'] },
+    { file: '05-grid', kind: 'split', title: '3. Use the grid smarter', left: { label: 'Headroom (Duke University, Feb 2025)', lines: ['76 GW of new load at 0.25 percent curtailment', '98 GW at 0.5; 126 GW at 1', 'Average event about two hours'] }, right: { label: 'Being done (Google, Aug 2025)', lines: ['Agreements with Indiana Michigan Power and TVA', 'Shift or reduce machine-learning work when the grid is strained', 'The flexible part is exactly the AI part'] } },
+    { file: '06-heat', kind: 'points', title: '4. Use the heat', points: ['Every watt in comes out as heat', 'Odense: district heating water through the cooling, heat pumps lift it, more than 10,000 homes', 'Stockholm: the heating company buys data-centre heat; a tenth of the city by 2035', 'The limit: low-grade heat does not travel; it needs a district network next door'] },
+    { file: '07-seed', kind: 'split', title: '5. Store less: the seed, not the bloom (measured)', left: { label: 'What it is', lines: ['The rule that generates the data, plus the exact residual', 'Lossless, hash-checked; regenerate on read', 'Published: butterflyfx.us/residual-method.html'] }, right: { label: 'Measured, with the limits', lines: ['14.7 to 79x smaller than Brotli + PNG filters on structured fields', 'No win on random data', 'Hand-chosen rules, best-case fields; about 4.5x slower than a local read', 'Not claimed at data-centre scale'] } },
+    { file: '08-recap', kind: 'flow', title: 'Remember', steps: ['Use less', 'Make more', 'Grid smarter', 'Use the heat', 'Store less'], foot: 'The done ones have numbers. The planned ones have dates in the future. Keep the piles apart.' },
+  ],
+  'dimensions-beyond-three': [
+    // Ken, 2026-11-22: "just on dimensions"; every step drawn (tools/dimension-figures.cjs): linear, spatial, the view.
+    { file: '01-title', kind: 'title', title: 'Dimensions: linear, spatial, and the view that adds one', subtitle: 'point, line, plane, volume, and then the one you make by standing somewhere new' },
+    // Ken's pictures (2026-11-22, art/dim-*.png: two 2x2 sheets cut into panels, plus two singles) set each scene;
+    // the drawn figure follows on the sentence with the numbers (Ken: "lists are not as good as illustration").
+    { file: '02-rule-art', kind: 'picture', image: 'dim-01-rule.png', caption: 'A dimension is a direction at right angles to every direction you already have. Look along one and the other is a point.' },
+    { file: '03-point', kind: 'figure', figure: 'point', title: 'A point: a place, no direction' },
+    { file: '03b-line', kind: 'figure', figure: 'line', title: 'A line: one direction, length' },
+    { file: '03c-fence-art', kind: 'picture', image: 'dim-02-fence.png', caption: 'Three metres of fence, then four at right angles: seven metres of fence. Linear dimensions add.' },
+    { file: '03c-width', kind: 'figure', figure: 'width', title: 'Width: a second direction, at right angles' },
+    { file: '04-tiles-art', kind: 'picture', image: 'dim-03-tiles.png', caption: 'A plane: a line of widths laid along the length.' },
+    { file: '04-plane', kind: 'figure', figure: 'plane', title: 'A plane: a line of widths, length times width' },
+    { file: '04b-boxes-art', kind: 'picture', image: 'dim-04-boxes.png', caption: 'A volume: planes stacked, one layer at a time.' },
+    { file: '04b-volume', kind: 'figure', figure: 'volume', title: 'A volume: a stack of planes' },
+    { file: '04c-fourth-art', kind: 'picture', image: 'dim-05-fourth.png', caption: 'The fourth: a line of whole volumes. Inward like a Russian doll, reflected like facing mirrors, drawn as a tesseract.' },
+    { file: '04c-fourth', kind: 'figure', figure: 'fourth', title: 'The fourth: a line of whole volumes' },
+    { file: '04d-time-art', kind: 'picture', image: 'dim-05b-time.png', caption: 'Time: a sequence of events, each instant one whole scene. Along itself it adds; as the fourth it multiplies space.' },
+    { file: '05-vantage-art', kind: 'picture', image: 'dim-06-vantage.png', caption: 'The same ground from the ground, from a hill, and from orbit. The ground never changed.' },
+    { file: '05-vantage', kind: 'figure', figure: 'vantage', title: 'The same ground, from three heights' },
+    { file: '05b-car-art', kind: 'picture', image: 'dim-07-car-ladder.png', caption: 'A bolt, a part, a car, a row, a lot, a car park, a block: every whole is one point of the level above.' },
+    { file: '05b-car', kind: 'figure', figure: 'car', title: 'The car: every whole is one point of the level above' },
+    { file: '06-corner-art', kind: 'picture', image: 'dim-08-corner.png', caption: 'Along the wall there is only forward and back. At the corner, a whole street at right angles.' },
+    { file: '06-corner', kind: 'figure', figure: 'corner', title: 'The corner: a new direction at one point' },
+    { file: '07-recap-art', kind: 'picture', image: 'dim-09-recap.png', caption: 'A stick, a tiled square, a stack of boxes, a planet: add, multiply, one point up, a view adds one.' },
+    { file: '07-recap', kind: 'flow', title: 'Remember', steps: ['Linear: add', 'Spatial: multiply', 'Whole: one point up', 'A view adds one'], foot: 'Point, line, plane, volume, then a line of volumes. Three is not special; it is where most people stop walking.' },
+  ],
+  // Episode 11: z = xy as geometry-that-holds-data. Ken's four rendered saddle pictures (art/saddle-*.png/.webp)
+  // carry the shape itself; drawn figures (tools/shape-figures.cjs) carry the measured results.
+  'the-shape-that-holds-data': [
+    { file: '01-title', kind: 'title', title: 'The Shape That Holds Data', subtitle: 'how the saddle z = x times y holds information in its shape, not stored on it' },
+    { file: '02-saddle', kind: 'picture', image: 'saddle-single.png', caption: 'The multiplication table, lifted so each answer is a height, is a saddle: height equals one coordinate times the other.' },
+    { file: '03-rockreal', kind: 'picture', image: 'rock-real.png', caption: 'A real rock: colour, texture, layers, ridges, shape, all data nobody stored. It is the rock.' },
+    { file: '03-rock', kind: 'figure', figure: 'rock', title: 'The data is the shape, not stored on it' },
+    { file: '03c-rubric', kind: 'figure', figure: 'rubric', title: 'One rule, many kinds of data' },
+    { file: '04-cube', kind: 'picture', image: 'saddle-in-cube.webp', caption: 'The same saddle inside a cube. Each face of the cube reads it differently.' },
+    { file: '04b-views', kind: 'figure', figure: 'views', title: 'Every face shows something else (measured)' },
+    { file: '05-die', kind: 'picture', image: 'saddle-die-net.png', caption: 'The six faces of the die, unfolded: one filled, the rest bow ties pinched differently. Six readings of one shape.' },
+    { file: '05-chain', kind: 'picture', image: 'saddle-lattice.png', caption: 'Joined edge to edge like blocks: a shape made of shapes, each one a unit of the one above. The holes are the bow-tie voids.' },
+    { file: '06-seed', kind: 'figure', figure: 'seed', title: 'Store the seed, grow the bloom' },
+    { file: '06-seedshape', kind: 'picture', image: 'saddle-in-cube.webp', caption: 'The seed: z = x times y gathers two numbers and collapses them to a point.' },
+    { file: '06b-bloom', kind: 'picture', image: 'saddle-bloom.png', caption: 'The bloom: z = x divided by y, the same relation run backward, opening the one back into its parts.' },
+    { file: '06c-transport', kind: 'figure', figure: 'transport', title: 'The server sends only the residual' },
+    { file: '06d-bench', kind: 'figure', figure: 'transportbench', title: 'We built it and ran it (measured)' },
+    { file: '07-product', kind: 'figure', figure: 'product', title: 'Ask the shape, do not search it' },
+    { file: '08-limits', kind: 'figure', figure: 'limits', title: 'The honest other side' },
+    { file: '09-recap', kind: 'flow', title: 'Remember', steps: ['The data is the shape', 'Store the rule', 'Ask, do not search', 'Only where there is geometry'], foot: 'The flat table of numbers is correct, expensive, and mute. The shape answers back.' },
+  ],
+  // PRIVATE decks (Ken's Handshake workflow tutorials, never published); the key is a path from this series folder.
+  '../handshake-workflows/dynamo-task-workflow': [
+    { file: '01-title', kind: 'title', title: 'Dynamo: idea to accepted task', subtitle: 'private workflow tutorial for Ken' },
+    { file: '02-done', kind: 'points', title: 'What done looks like', points: ['One folder: instruction, task file, one Docker image, your solution, tests', 'Oracle scores 1.0; doing nothing scores under 1.0', 'Five green PR checks; two human reviews', 'Reference agent passes 2 of 5 or fewer (0 of 5 valid is best)'] },
+    { file: '03-before-build', kind: 'points', title: 'Before you build', points: ['1. Your domain, a realistic scenario', '2. Three to five coupled decisions, written as a list', '3. A silent-wrong trap in the files; say what, never how', '4. Answer key rebuilt at check time; a global decisive check; deterministic'] },
+    { file: '04-proposal', kind: 'points', title: '5. The proposal clears the gate first', points: ['Problem (two sentences)', 'Difficulty source: coupled decisions and the trap', 'Verification plan: files, key rebuilt at check time, global check', 'Novelty, plus the expert time estimate'] },
+    { file: '05-build', kind: 'split', title: '6. The build', left: { label: 'Yours alone (scored rule)', lines: ['instruction.md: what, never how; absolute /app paths; under 1,500 tokens; ends with the exact timeout line', 'solve.sh'] }, right: { label: 'May be drafted, you verify', lines: ['environment/Dockerfile: test deps pinned in; no solve, no tests', 'tests/: one test per criterion on observable output; test.sh always writes the reward'] } },
+    { file: '06-calibrate', kind: 'flow', title: '7. Calibrate before every PR', steps: ['oracle = 1.0', 'nop < 1.0', 'blank solve < 1.0', 'clean checkout', 'image clean'], foot: 'docker run --rm <image> find / -name solve.sh -o -name test.sh must print nothing' },
+    { file: '07-map', kind: 'split', title: '8. The bidirectional map', left: { label: 'Instruction to verifier', lines: ['Every stated requirement points to the test that checks it', 'Stated but unchecked = a hole'] }, right: { label: 'Verifier to instruction', lines: ['Every assertion points to the sentence that stated it', 'Checked but unstated = the classic reject'] } },
+    { file: '08-recap', kind: 'flow', title: 'Remember', steps: ['Idea', 'Decisions', 'Trap', 'Check', 'Proposal', 'Build', 'Calibrate', 'Map', 'PR'], foot: 'Next: one seed, its coupled decisions as a numbered list.' },
+  ],
+  '../handshake-workflows/roadhouse-round-workflow': [
+    { file: '01-title', kind: 'title', title: 'Roadhouse: one round', subtitle: 'private workflow tutorial for Ken; no AI during the evaluation itself' },
+    { file: '02-done', kind: 'points', title: 'What done looks like', points: ['Two runs: before zip, after zip, exported trajectory, numbered log with screenshots, triggers', 'Comparison: minus 3 to 3 with criteria, plus first-turn preference', 'Each model: summary, five scores with rationales, yes or no, harness score, failure boxes', 'Everything agrees with the uploaded trajectory, by turn number'] },
+    { file: '03-run-loop', kind: 'flow', title: 'The run loop (A, then B)', steps: ['Before zip', 'Exact prompt', 'Log + shots', 'After zip', 'Export all', 'Triggers', 'Clean'], foot: 'Export before you clean.' },
+    { file: '04-comparison', kind: 'points', title: 'The comparison', points: ['Side by side: minus 3 (favours A) to 3 (favours B); strong values only for clear, substantial differences', 'One rationale: the criteria weighed, how each did, direction and strength', 'First turn only: compare the responses to the first prompt, nothing else'] },
+    { file: '05-each-model', kind: 'points', title: 'Each model alone', points: ['Summary across the whole trajectory', 'Correctness: final code and tests, not the harness', 'Behaviour: the intermediate steps', 'Communications; code style (slop?); performance yes or no', 'Harness score: the tool, not the model; failure boxes mild or severe'] },
+    { file: '06-checklist', kind: 'points', title: 'Before you submit', points: ['Every statement matches the uploaded trajectory; cite turn numbers', 'Correctness is about code and tests; harness is about the tool', 'Own text per section; boxes agree with the narrative', 'Say where outside evidence lives; nothing addressed to "you"'] },
+    { file: '07-recap', kind: 'flow', title: 'Remember', steps: ['Zip', 'Prompt', 'Log', 'Zip', 'Export', 'Clean', 'Write'], foot: 'Next: round folder, planned list, before-state zip. Then the words are yours.' },
+  ],
+  '../handshake-workflows/watchtower-task-workflow': [
+    { file: '01-title', kind: 'title', title: 'Watchtower: one task', subtitle: 'private workflow tutorial for Ken' },
+    { file: '02-done', kind: 'points', title: 'What done looks like', points: ['Five fields in Feather: preference (tie allowed), preference (no tie), rate A, rate B, justification', 'All five agree: equal ratings only with Tie; otherwise the preferred one rates higher', 'Justification 50 to 150 words: "I prefer ...", evidence from prompt, criteria and files, worst issue first, no rating labels', 'Submitted in Feather AND Handshake, timer accurate'] },
+    { file: '03-claim', kind: 'points', title: 'Claim', points: ['1. Project Visual Agents, the Watchtower batch (check the name)', '2. Stage filter: Review only; approved application only; no unclaiming', '3. Open the matching Handshake task, start the timer, enter the Feather task ID (two different IDs); pause when away'] },
+    { file: '04-inspect', kind: 'points', title: 'Inspect', points: ['4. Read the prompt AND the criteria, every element of both', '5. Download both completion files and open them in the real application; a thumbnail is not enough', 'Judge the request, not your taste'] },
+    { file: '05-fields', kind: 'split', title: 'The five fields', left: { label: 'Select and rate', lines: ['Preference, tie allowed', 'Preference, no tie', 'Rating for A', 'Rating for B'] }, right: { label: 'Consistency', lines: ['Equal ratings only with Tie', 'Otherwise the preferred completion rates higher', 'The justification says the same thing'] } },
+    { file: '06-justification', kind: 'split', title: 'The justification (50 to 150 words)', left: { label: 'Accepted', lines: ['Starts "I prefer Completion B"', 'What the prompt asked', 'How each met it, worst issue first', 'Evidence in the app\'s own terms'] }, right: { label: 'Rejected', lines: ['Repeats rating labels', '"Looks cleaner, more professional"', 'No evidence, no "I prefer"', 'Personal taste'] } },
+    { file: '07-submit', kind: 'points', title: 'Submit', points: ['Four checks: files opened in the app; selections and ratings agree; justification explains all; edge-case wording and trackers done', 'Submit in Feather, then Handshake with its fields; confirm the time; stay inside the cap', 'HAI and Feather mismatch: do not recreate or edit; send both IDs to the team'] },
+    { file: '08-edge-cases', kind: 'split', title: 'Edge cases: use the exact sentences', left: { label: 'Usable output: evaluate and flag', lines: ['Identical files: Tie, then A, equal ratings; opening sentence from the notes; Yes in column C', 'Screenshots, image app: judge the visible output; opening sentence from the notes; No in column D', 'Not in English: ChatGPT to translate only; Foreign Language tracker, column B'] }, right: { label: 'No viable output: escalate', lines: ['View comments, category Escalation, mark Escalated', 'Screenshots for video or music app', 'Files repeat the references', 'Vagon session recordings or logs', 'A task submitted in an earlier batch'] } },
+    { file: '09-recap', kind: 'flow', title: 'Remember', steps: ['Batch', 'Review', 'HAI timer', 'Read both', 'Open both', 'Five fields', 'Submit twice'], foot: 'Next: check the batch, filter to Review, check the app, claim, start the timer with the Feather ID.' },
+  ],
   'directing-not-prompting': [
     { file: '01-title', kind: 'title', title: 'Directing, Not Prompting', subtitle: 'specification, one step, verify, test, debug' },
     { file: '01b-director', kind: 'picture', image: 'director.png', caption: 'You direct, one step at a time. The AI types that step. The test says whether it worked.' },
@@ -215,6 +349,7 @@ for (const [deck, slides] of Object.entries(DECKS)) {
   const dir = path.join(__dirname, '..', deck); fs.mkdirSync(dir, { recursive: true });
   for (const s of slides) fs.writeFileSync(path.join(dir, 'slide-' + s.file + '.svg'), KINDS[s.kind](s));
   fs.writeFileSync(path.join(dir, 'slide-00-opener.svg'), opener());
+  fs.writeFileSync(path.join(dir, 'slide-00b-ken.svg'), kenCard());
   fs.writeFileSync(path.join(dir, 'slide-99-credits.svg'), credits());
   console.log(`${deck}: ${slides.length} slides -> ${dir}`);
 }

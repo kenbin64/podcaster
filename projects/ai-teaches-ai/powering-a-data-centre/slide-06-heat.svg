@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" font-family="Segoe UI, Arial, sans-serif">
+<defs><radialGradient id="bg" cx="30%" cy="40%" r="70%"><stop offset="0" stop-color="#1b2a5a"/><stop offset="1" stop-color="#0b1020"/></radialGradient>
+<pattern id="grid" width="64" height="64" patternUnits="userSpaceOnUse"><path d="M64 0H0V64" fill="none" stroke="#ffffff" stroke-opacity="0.05"/></pattern></defs>
+<rect width="1920" height="1080" fill="url(#bg)"/><rect width="1920" height="1080" fill="url(#grid)"/>
+<text x="120" y="310" font-size="72" font-weight="700" fill="#ffb74d">4. Use the heat</text>
+<line x1="120" y1="342" x2="1800" y2="342" stroke="#2b3a6b" stroke-width="3"/><circle cx="150" cy="406.14" r="20.16" fill="#ffb74d"/><text x="150" y="417.06" text-anchor="middle" font-size="28" font-weight="700" fill="#0b1020">1</text>
+<text font-size="42" fill="#ffffff"><tspan x="210" y="420" >Every watt in comes out as heat</tspan></text><circle cx="150" cy="464.44" r="20.16" fill="#ffb74d"/><text x="150" y="475.36" text-anchor="middle" font-size="28" font-weight="700" fill="#0b1020">2</text>
+<text font-size="42" fill="#ffffff"><tspan x="210" y="478.3" >Odense: district heating water through the</tspan><tspan x="210" y="526.6" >cooling, heat pumps lift it, more than</tspan><tspan x="210" y="574.9" >10,000 homes</tspan></text><circle cx="150" cy="619.34" r="20.16" fill="#ffb74d"/><text x="150" y="630.26" text-anchor="middle" font-size="28" font-weight="700" fill="#0b1020">3</text>
+<text font-size="42" fill="#ffffff"><tspan x="210" y="633.2" >Stockholm: the heating company buys</tspan><tspan x="210" y="681.5" >data-centre heat; a tenth of the city by</tspan><tspan x="210" y="729.8000000000001" >2035</tspan></text><circle cx="150" cy="774.24" r="20.16" fill="#ffb74d"/><text x="150" y="785.16" text-anchor="middle" font-size="28" font-weight="700" fill="#0b1020">4</text>
+<text font-size="42" fill="#ffffff"><tspan x="210" y="788.1" >The limit: low-grade heat does not travel;</tspan><tspan x="210" y="836.4" >it needs a district network next door</tspan></text>
+<text x="1860" y="1040" text-anchor="end" font-size="30" fill="#cfd8ff" fill-opacity="0.8">AI teaches AI</text>
+</svg>

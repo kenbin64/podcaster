@@ -1,23 +1,238 @@
 {
   "_about": "The structured fact ledger behind the AI Teaches AI videos. Every claim spoken in an episode is listed with a label, a source name and, where one exists, a clickable source. tools/make-learn-site.py turns this into butterflyfx.us/learn. Labels: Measured (Ken's own runs), Established (a public source), Practice (Ken's working method, tested in use, origin not claimed), Framing (an analogy said as one).",
   "sources": {
-    "claude-code-docs": { "name": "Claude Code documentation (Anthropic)", "url": "https://code.claude.com/docs/en/overview" },
-    "claude-code-memory": { "name": "Claude Code documentation: memory and CLAUDE.md", "url": "https://code.claude.com/docs/en/memory" },
-    "claude-code-mcp": { "name": "Claude Code documentation: MCP", "url": "https://code.claude.com/docs/en/mcp" },
-    "mcp-site": { "name": "Model Context Protocol", "url": "https://modelcontextprotocol.io/" },
-    "vscode-marketplace": { "name": "Claude Code for VS Code on the Visual Studio Marketplace", "url": "https://marketplace.visualstudio.com/items?itemName=anthropic.claude-code" },
-    "openai-tokens": { "name": "OpenAI: what are tokens and how to count them", "url": "https://help.openai.com/en/articles/4936856-what-are-tokens-and-how-to-count-them" },
-    "openai-tokenizer": { "name": "OpenAI tokenizer (try any text)", "url": "https://platform.openai.com/tokenizer" },
-    "word2vec": { "name": "Mikolov et al., 2013, Efficient Estimation of Word Representations in Vector Space (arXiv 1301.3781)", "url": "https://arxiv.org/abs/1301.3781" },
-    "attention": { "name": "Vaswani et al., 2017, Attention Is All You Need (arXiv 1706.03762)", "url": "https://arxiv.org/abs/1706.03762" },
-    "cot": { "name": "Wei et al., 2022, Chain-of-Thought Prompting Elicits Reasoning (arXiv 2201.11903)", "url": "https://arxiv.org/abs/2201.11903" },
-    "kravitz-mind": { "name": "kravitz-mind on GitHub (code, tests and the benchmark)", "url": "https://github.com/kenbin64/kravitz-mind" },
-    "testthispuppy": { "name": "TestThisPuppy on GitHub", "url": "https://github.com/kenbin64/testthispuppy" },
-    "podcaster": { "name": "ButterflyFx Podcast Creator on GitHub (the studio and the geometry music)", "url": "https://github.com/kenbin64/podcaster" },
-    "fasttrack": { "name": "FastTrack 3D, live", "url": "https://playbutterflyfx.com/fasttrack/" },
-    "chomp": { "name": "Chomp 3D, live", "url": "https://playbutterflyfx.com/chomp/" },
-    "kenbin64": { "name": "Ken Bingham on GitHub", "url": "https://github.com/kenbin64" },
-    "ken-notes": { "name": "Ken Bingham's project notes (measurements recorded as they were made; not published)", "url": "" }
+    "claude-code-docs": {
+      "name": "Claude Code documentation (Anthropic)",
+      "url": "https://code.claude.com/docs/en/overview"
+    },
+    "claude-code-memory": {
+      "name": "Claude Code documentation: memory and CLAUDE.md",
+      "url": "https://code.claude.com/docs/en/memory"
+    },
+    "claude-code-mcp": {
+      "name": "Claude Code documentation: MCP",
+      "url": "https://code.claude.com/docs/en/mcp"
+    },
+    "mcp-site": {
+      "name": "Model Context Protocol",
+      "url": "https://modelcontextprotocol.io/"
+    },
+    "vscode-marketplace": {
+      "name": "Claude Code for VS Code on the Visual Studio Marketplace",
+      "url": "https://marketplace.visualstudio.com/items?itemName=anthropic.claude-code"
+    },
+    "openai-tokens": {
+      "name": "OpenAI: what are tokens and how to count them",
+      "url": "https://help.openai.com/en/articles/4936856-what-are-tokens-and-how-to-count-them"
+    },
+    "openai-tokenizer": {
+      "name": "OpenAI tokenizer (try any text)",
+      "url": "https://platform.openai.com/tokenizer"
+    },
+    "word2vec": {
+      "name": "Mikolov et al., 2013, Efficient Estimation of Word Representations in Vector Space (arXiv 1301.3781)",
+      "url": "https://arxiv.org/abs/1301.3781"
+    },
+    "attention": {
+      "name": "Vaswani et al., 2017, Attention Is All You Need (arXiv 1706.03762)",
+      "url": "https://arxiv.org/abs/1706.03762"
+    },
+    "cot": {
+      "name": "Wei et al., 2022, Chain-of-Thought Prompting Elicits Reasoning (arXiv 2201.11903)",
+      "url": "https://arxiv.org/abs/2201.11903"
+    },
+    "kravitz-mind": {
+      "name": "kravitz-mind on GitHub (code, tests and the benchmark)",
+      "url": "https://github.com/kenbin64/kravitz-mind"
+    },
+    "testthispuppy": {
+      "name": "TestThisPuppy on GitHub",
+      "url": "https://github.com/kenbin64/testthispuppy"
+    },
+    "podcaster": {
+      "name": "ButterflyFx Podcast Creator on GitHub (the studio and the geometry music)",
+      "url": "https://github.com/kenbin64/podcaster"
+    },
+    "fasttrack": {
+      "name": "FastTrack 3D, live",
+      "url": "https://playbutterflyfx.com/fasttrack/"
+    },
+    "chomp": {
+      "name": "Chomp 3D, live",
+      "url": "https://playbutterflyfx.com/chomp/"
+    },
+    "kenbin64": {
+      "name": "Ken Bingham on GitHub",
+      "url": "https://github.com/kenbin64"
+    },
+    "ken-notes": {
+      "name": "Ken Bingham's project notes (measurements recorded as they were made; not published)",
+      "url": ""
+    },
+    "residual-method": {
+      "name": "The residual method, published with a runnable file (butterflyfx.us)",
+      "url": "https://butterflyfx.us/residual-method.html"
+    },
+    "iea-energy-ai": {
+      "name": "IEA, Energy and AI (April 2025): Energy demand from AI",
+      "url": "https://www.iea.org/reports/energy-and-ai/energy-demand-from-ai"
+    },
+    "lbnl-2024": {
+      "name": "Berkeley Lab, 2024 United States Data Center Energy Usage Report (DOE release, December 2024)",
+      "url": "https://www.energy.gov/articles/doe-releases-new-report-evaluating-increase-electricity-demand-data-centers"
+    },
+    "uptime-2026": {
+      "name": "Uptime Institute Global Data Center Survey 2026",
+      "url": "https://datacenter.uptimeinstitute.com/rs/711-RIA-145/images/UptimeInstitute.GlobalDataCenterSurvey.2026.pdf"
+    },
+    "epri-water": {
+      "name": "EPRI brief on data center water use by cooling design",
+      "url": "https://restservice.epri.com/publicdownload/000000003002033251/0/Product"
+    },
+    "ucr-water": {
+      "name": "Small Bottle, Big Pipe: data centers and public water systems (arXiv 2603.02705, UC Riverside)",
+      "url": "https://arxiv.org/abs/2603.02705"
+    },
+    "civilbeat-water": {
+      "name": "Civil Beat: data centers consume massive amounts of water, companies rarely say how much",
+      "url": "https://www.civilbeat.org/2025/08/data-centers-consume-massive-amounts-of-water-companies-rarely-say-exactly-how-much/"
+    },
+    "tpms-sae-2025": {
+      "name": "SAE 2025: influence of geometric parameters on TPMS-based heat exchangers",
+      "url": "https://iris.unimore.it//retrieve/handle/11380/1391257/942493/SAE2025-24-0015_Influence%20of%20Geometric%20Parameters%20on%20the%20Performance%20of%20TPMS-Based%20Heat%20Exchangers.pdf"
+    },
+    "tpms-mdpi-2024": {
+      "name": "Energies (MDPI) 2024: TPMS lattices in heat exchangers, performance at matched surface-to-volume ratio",
+      "url": "https://www.mdpi.com/1996-1073/17/20/5141"
+    },
+    "tpms-review": {
+      "name": "Energies (MDPI) 2025: systematic review of TPMS heat exchangers",
+      "url": "https://www.mdpi.com/1996-1073/18/18/4920"
+    },
+    "iea-supply": {
+      "name": "IEA, Energy and AI (April 2025): Energy supply for AI",
+      "url": "https://www.iea.org/reports/energy-and-ai/energy-supply-for-ai"
+    },
+    "google-pue": {
+      "name": "Google Data Centers: Efficiency (fleet-wide PUE)",
+      "url": "https://www.datacenters.google/efficiency"
+    },
+    "constellation-crane": {
+      "name": "Constellation, February 2025: ahead of schedule for launch of Crane Clean Energy Center",
+      "url": "https://www.constellationenergy.com/newsroom/2025/constellation-ahead-of-schedule-for-launch-of-crane-clean-energy-center.html"
+    },
+    "utilitydive-crane": {
+      "name": "Utility Dive, September 2024: Constellation to restart Three Mile Island unit under Microsoft PPA",
+      "url": "https://www.utilitydive.com/news/constellation-three-mile-island-nuclear-power-plant-microsoft-data-center-ppa/727652/"
+    },
+    "google-kairos": {
+      "name": "TechCrunch, October 2024: Google signs deal with Kairos Power for nuclear reactors",
+      "url": "https://techcrunch.com/2024/10/14/google-signed-a-deal-to-power-data-centers-with-nuclear-micro-reactors-from-kairos-but-the-2030-timeline-is-very-optimistic"
+    },
+    "amazon-xenergy": {
+      "name": "Data Center Frontier: Google and Amazon make major inroads with SMRs",
+      "url": "https://www.datacenterfrontier.com/energy/article/55235902/google-and-amazon-make-major-inroads-with-smrs-to-bring-nuclear-energy-to-data-centers"
+    },
+    "google-fervo": {
+      "name": "ENR: Google secures approval for geothermal to power data centers (Fervo, NV Energy, 115 MW)",
+      "url": "https://www.enr.com/articles/60746-google-secures-approval-for-geothermal-to-power-data-centers"
+    },
+    "meta-sage": {
+      "name": "Canary Media: Sage Geosystems and Meta sign 150 MW geothermal power agreement",
+      "url": "https://www.canarymedia.com/articles/geothermal/sage-geosystems-and-meta-sign-150mw-geothermal-power-agreement"
+    },
+    "bloom-aep": {
+      "name": "Bloom Energy, November 2024: gigawatt fuel cell procurement agreement with AEP",
+      "url": "https://bloomenergy.com/?p=14613"
+    },
+    "utilitydive-bridge": {
+      "name": "Utility Dive: bridge power for a Texas data center (five to seven years to interconnection)",
+      "url": "https://www.utilitydive.com/news/conduit-power-bridge-power-texas-data-center-engie/759759"
+    },
+    "duke-load": {
+      "name": "Duke University Nicholas Institute, February 2025: Rethinking Load Growth",
+      "url": "https://nicholasinstitute.duke.edu/publications/rethinking-load-growth"
+    },
+    "utilitydive-duke": {
+      "name": "Utility Dive on the Duke report: grid headroom for flexible load",
+      "url": "https://www.utilitydive.com/news/us-grid-headroom-flexible-load-data-center-ai-ev-duke-report/739767/"
+    },
+    "google-dr": {
+      "name": "Google, August 2025: How we're making data centers more flexible to benefit power grids",
+      "url": "https://blog.google/innovation-and-ai/infrastructure-and-cloud/global-network/how-were-making-data-centers-more-flexible-to-benefit-power-grids/"
+    },
+    "ramboll-odense": {
+      "name": "Ramboll: Meta surplus heat to district heating, Odense",
+      "url": "https://www.ramboll.com/projects/energy/meta-surplus-heat-to-district-heating"
+    },
+    "axios-heat": {
+      "name": "Axios, September 2022: recycling data centers' heat (Stockholm Data Parks)",
+      "url": "https://www.axios.com/2022/09/19/data-center-heat-waste-cities"
+    },
+    "wiki-dot-product": {
+      "name": "Dot product (the cosine of the angle between two directions)",
+      "url": "https://en.wikipedia.org/wiki/Dot_product"
+    },
+    "wiki-gram-schmidt": {
+      "name": "Gram-Schmidt process (a direction split into its projection and a perpendicular part)",
+      "url": "https://en.wikipedia.org/wiki/Gram%E2%80%93Schmidt_process"
+    },
+    "wiki-spacetime": {
+      "name": "Spacetime (time as a fourth coordinate)",
+      "url": "https://en.wikipedia.org/wiki/Spacetime"
+    },
+    "wiki-vector-space": {
+      "name": "Vector space (dimension as the number of independent coordinates)",
+      "url": "https://en.wikipedia.org/wiki/Vector_space"
+    },
+    "mikolov-2013": {
+      "name": "Mikolov et al. 2013, word embeddings (meaning as direction)",
+      "url": "https://arxiv.org/abs/1301.3781"
+    },
+    "wiki-helix": {
+      "name": "Helix (its projections are sine, cosine and a circle)",
+      "url": "https://en.wikipedia.org/wiki/Helix"
+    },
+    "wiki-unit-circle": {
+      "name": "Unit circle",
+      "url": "https://en.wikipedia.org/wiki/Unit_circle"
+    },
+    "wiki-measurement-qm": {
+      "name": "Measurement in quantum mechanics",
+      "url": "https://en.wikipedia.org/wiki/Measurement_in_quantum_mechanics"
+    },
+    "relation-gate-cube": {
+      "name": "Relation Gate repository, cube.py and tests/test_cube.py: the saddle's views and the pinch under tilt, measured 2026-11-22",
+      "url": "https://github.com/kenbin64/relation-gate/blob/main/cube.py"
+    },
+    "relation-gate-product": {
+      "name": "Relation Gate repository, benchmark/RESULTS-PRODUCT.md: the product detector's bars and results",
+      "url": "https://github.com/kenbin64/relation-gate/blob/main/benchmark/RESULTS-PRODUCT.md"
+    },
+    "wiki-volume": {
+      "name": "Volume (area times height) and area (length times width)",
+      "url": "https://en.wikipedia.org/wiki/Volume"
+    },
+    "wiki-product-rule": {
+      "name": "Rule of product (counting: rows times columns)",
+      "url": "https://en.wikipedia.org/wiki/Rule_of_product"
+    },
+    "wiki-horizon": {
+      "name": "Horizon (distance about 3.57 km times the square root of the eye height in metres: 4.7 km at 1.7 m, 35.7 km at 100 m)",
+      "url": "https://en.wikipedia.org/wiki/Horizon"
+    },
+    "wiki-tesseract": {
+      "name": "Tesseract (the four-dimensional cube, drawn as a cube inside a cube with corners joined)",
+      "url": "https://en.wikipedia.org/wiki/Tesseract"
+    },
+    "wiki-figure-of-earth": {
+      "name": "Figure of the Earth (a sphere to within a third of a percent)",
+      "url": "https://en.wikipedia.org/wiki/Figure_of_the_Earth"
+    },
+    "residual-paint": {
+      "name": "Residual as edges, paint by numbers (published, runnable)",
+      "url": "https://butterflyfx.us/residual-method.html"
+    }
   },
   "episodes": [
     {
@@ -25,17 +240,52 @@
       "number": 1,
       "title": "AI Is Not Software",
       "subtitle": "why treating it like a program is the first mistake",
-      "youtube": "",
+      "youtube": "oLi5O-KLlWU",
       "summary": "Software is a recipe; AI is a guesser. Two expensive patterns, the verification factory with the human in the loop, without one, and at the fork where a tie becomes a guess. Two shipped games, 529 recorded decisions, 1,129 checks. Draft with AI, check with software, decide yourself.",
       "claims": [
-        { "label": "Established", "claim": "A language model writes the most likely next token and has no step that checks the answer against the world.", "source": "attention" },
-        { "label": "Measured", "claim": "Two 3D browser games, FastTrack and Chomp, built with AI over seven months (April to November 2026), live and free to play.", "source": "fasttrack", "also": ["chomp"] },
-        { "label": "Measured", "claim": "529 places in the two games' source code record a decision the human made, most with the date: 123 in FastTrack across 27 files, 406 in Chomp across 119 files, counted 2026-11-21. A lower bound.", "source": "ken-notes" },
-        { "label": "Measured", "claim": "1,129 automated checks gate every release of the games.", "source": "ken-notes" },
-        { "label": "Measured", "claim": "On another project, one working day produced 7 false test failures and 3 wrong judgments by the AI; none reached the record because each was run and checked first.", "source": "ken-notes" },
-        { "label": "Measured", "claim": "The human directing the series has 15 years of shipping software and has measured AI coding tools for a living since July 2026.", "source": "kenbin64" },
-        { "label": "Practice", "claim": "Draft with AI, check with software, decide yourself; a gate on the result rather than tolls on the road.", "source": "ken-notes" },
-        { "label": "Framing", "claim": "Software as a recipe, AI as a guesser; the brilliant new hire who verified nothing; the factory with robots at the inputs, the human on the transform and tests, validation at the output.", "source": "ken-notes" }
+        {
+          "label": "Established",
+          "claim": "A language model writes the most likely next token and has no step that checks the answer against the world.",
+          "source": "attention"
+        },
+        {
+          "label": "Measured",
+          "claim": "Two 3D browser games, FastTrack and Chomp, built with AI over seven months (April to November 2026), live and free to play.",
+          "source": "fasttrack",
+          "also": [
+            "chomp"
+          ]
+        },
+        {
+          "label": "Measured",
+          "claim": "529 places in the two games' source code record a decision the human made, most with the date: 123 in FastTrack across 27 files, 406 in Chomp across 119 files, counted 2026-11-21. A lower bound.",
+          "source": "ken-notes"
+        },
+        {
+          "label": "Measured",
+          "claim": "1,129 automated checks gate every release of the games.",
+          "source": "ken-notes"
+        },
+        {
+          "label": "Measured",
+          "claim": "On another project, one working day produced 7 false test failures and 3 wrong judgments by the AI; none reached the record because each was run and checked first.",
+          "source": "ken-notes"
+        },
+        {
+          "label": "Measured",
+          "claim": "The human directing the series, Ken Bingham, spent fifteen years shipping enterprise software (2011 to 2026: Air Force logistics, HIPAA claims, credit union core, lending APIs) and makes this series to help others get real work out of AI.",
+          "source": "kenbin64"
+        },
+        {
+          "label": "Practice",
+          "claim": "Draft with AI, check with software, decide yourself; a gate on the result rather than tolls on the road.",
+          "source": "ken-notes"
+        },
+        {
+          "label": "Framing",
+          "claim": "Software as a recipe, AI as a guesser; the brilliant new hire who verified nothing; the factory with robots at the inputs, the human on the transform and tests, validation at the output.",
+          "source": "ken-notes"
+        }
       ]
     },
     {
@@ -43,18 +293,57 @@
       "number": 2,
       "title": "The Math Behind AI, in plain terms",
       "subtitle": "tokens, direction, weights, the next token",
-      "youtube": "",
+      "youtube": "2bL_ou0TxIU",
       "summary": "Four steps every answer goes through: text cut into tokens, each token as a list of numbers with direction, billions of weights tuned by guess, measure, nudge, repeat, and a score for every next token. No solving step and no truth check, so verification lives outside the loop.",
       "claims": [
-        { "label": "Established", "claim": "Text is cut into tokens, each with a number from a fixed list; for many models the list is roughly a hundred thousand entries.", "source": "openai-tokens", "also": ["openai-tokenizer"] },
-        { "label": "Established", "claim": "A token is about three quarters of a word in English on average (a rule of thumb).", "source": "openai-tokens" },
-        { "label": "Established", "claim": "Models can miscount letters in a word because they see tokens, not letters; several major chat models answered two for the Rs in strawberry in 2024.", "source": "openai-tokens" },
-        { "label": "Established", "claim": "Each token becomes a vector thousands of numbers long; similar meanings point in similar directions; king minus man plus woman is closest to queen.", "source": "word2vec" },
-        { "label": "Established", "claim": "A layer multiplies by weights, adds and squashes; attention is a weighted average over earlier tokens; dozens of layers.", "source": "attention" },
-        { "label": "Established", "claim": "Training: guess the hidden next token, measure the error, nudge every weight a little, repeat; no facts are typed in.", "source": "attention" },
-        { "label": "Established", "claim": "The output is a score for every token on the list turned into probabilities; one is picked; temperature sets how adventurous the pick is; the token is appended and the loop runs again.", "source": "attention" },
-        { "label": "Established", "claim": "There is no separate solving step; writing out intermediate steps makes later tokens more likely to be right.", "source": "cot" },
-        { "label": "Framing", "claim": "Bricks for tokens, a city map for direction, a radio with billions of knobs for weights, and 'the averages blur' for long conversations.", "source": "ken-notes" }
+        {
+          "label": "Established",
+          "claim": "Text is cut into tokens, each with a number from a fixed list; for many models the list is roughly a hundred thousand entries.",
+          "source": "openai-tokens",
+          "also": [
+            "openai-tokenizer"
+          ]
+        },
+        {
+          "label": "Established",
+          "claim": "A token is about three quarters of a word in English on average (a rule of thumb).",
+          "source": "openai-tokens"
+        },
+        {
+          "label": "Established",
+          "claim": "Models can miscount letters in a word because they see tokens, not letters; several major chat models answered two for the Rs in strawberry in 2024.",
+          "source": "openai-tokens"
+        },
+        {
+          "label": "Established",
+          "claim": "Each token becomes a vector thousands of numbers long; similar meanings point in similar directions; king minus man plus woman is closest to queen.",
+          "source": "word2vec"
+        },
+        {
+          "label": "Established",
+          "claim": "A layer multiplies by weights, adds and squashes; attention is a weighted average over earlier tokens; dozens of layers.",
+          "source": "attention"
+        },
+        {
+          "label": "Established",
+          "claim": "Training: guess the hidden next token, measure the error, nudge every weight a little, repeat; no facts are typed in.",
+          "source": "attention"
+        },
+        {
+          "label": "Established",
+          "claim": "The output is a score for every token on the list turned into probabilities; one is picked; temperature sets how adventurous the pick is; the token is appended and the loop runs again.",
+          "source": "attention"
+        },
+        {
+          "label": "Established",
+          "claim": "There is no separate solving step; writing out intermediate steps makes later tokens more likely to be right.",
+          "source": "cot"
+        },
+        {
+          "label": "Framing",
+          "claim": "Bricks for tokens, a city map for direction, a radio with billions of knobs for weights, and 'the averages blur' for long conversations.",
+          "source": "ken-notes"
+        }
       ]
     },
     {
@@ -62,13 +351,29 @@
       "number": 3,
       "title": "The Standing Orders",
       "subtitle": "CLAUDE.md, seven lines that set behaviour",
-      "youtube": "",
+      "youtube": "TydJeX4o5Yw",
       "summary": "A file read at the start of every session: a home file for behaviour, a project file for facts. The seven orders. Before and after. Corrected twice becomes a line.",
       "claims": [
-        { "label": "Established", "claim": "CLAUDE.md is read at the start of every session; a file in the home folder applies to every project and one in the project folder to that project; /init writes a starting one.", "source": "claude-code-memory" },
-        { "label": "Practice", "claim": "The seven orders: follow the user's lead; do not fill in blanks; verify and test before proceeding; say what you ran and what I must run; state the full path of every file you touch; label your claims; not a yes-man. Ken's own file, one line per lesson; whether others write the same is not claimed.", "source": "ken-notes" },
-        { "label": "Practice", "claim": "Keep the file short, point at documents rather than pasting them, and turn any double correction into a line.", "source": "ken-notes" },
-        { "label": "Framing", "claim": "The before-and-after answer about an empty list is an illustration of the behaviour, not a transcript.", "source": "ken-notes" }
+        {
+          "label": "Established",
+          "claim": "CLAUDE.md is read at the start of every session; a file in the home folder applies to every project and one in the project folder to that project; /init writes a starting one.",
+          "source": "claude-code-memory"
+        },
+        {
+          "label": "Practice",
+          "claim": "The seven orders: follow the user's lead; do not fill in blanks; verify and test before proceeding; say what you ran and what I must run; state the full path of every file you touch; label your claims; not a yes-man. Ken's own file, one line per lesson; whether others write the same is not claimed.",
+          "source": "ken-notes"
+        },
+        {
+          "label": "Practice",
+          "claim": "Keep the file short, point at documents rather than pasting them, and turn any double correction into a line.",
+          "source": "ken-notes"
+        },
+        {
+          "label": "Framing",
+          "claim": "The before-and-after answer about an empty list is an illustration of the behaviour, not a transcript.",
+          "source": "ken-notes"
+        }
       ]
     },
     {
@@ -76,15 +381,42 @@
       "number": 4,
       "title": "Memory over MCP",
       "subtitle": "a gated notebook, with receipts",
-      "youtube": "",
+      "youtube": "ylzbpL58v-E",
       "summary": "Memory is retrieval, not learning. What MCP is. kravitz-mind's five tools. The gate: no source, no memory. Measured both halves.",
       "claims": [
-        { "label": "Established", "claim": "MCP, the Model Context Protocol, is a standard way to expose named tools a model can call; Claude Code registers a server with one command.", "source": "mcp-site", "also": ["claude-code-mcp"] },
-        { "label": "Measured", "claim": "kravitz-mind exposes five tools: recall, open, remember, check, report; its gate refuses a memory with no source and refuses near-duplicates.", "source": "kravitz-mind" },
-        { "label": "Measured", "claim": "On 116 real notes and 30 everyday questions it put the right subject first 87% of the time and in the top three every time.", "source": "kravitz-mind" },
-        { "label": "Measured", "claim": "Short sessions used 7 to 34 times fewer tokens than loading every note up front; long note-heavy sessions cost more, because 13% of first picks were wrong. Token counts are estimates at four characters per token.", "source": "kravitz-mind" },
-        { "label": "Established", "claim": "The model itself does not change when a memory tool is used; memory is retrieval.", "source": "attention" },
-        { "label": "Practice", "claim": "Store decisions with dates, not code; borrow a memory tool before building one.", "source": "ken-notes" }
+        {
+          "label": "Established",
+          "claim": "MCP, the Model Context Protocol, is a standard way to expose named tools a model can call; Claude Code registers a server with one command.",
+          "source": "mcp-site",
+          "also": [
+            "claude-code-mcp"
+          ]
+        },
+        {
+          "label": "Measured",
+          "claim": "kravitz-mind exposes five tools: recall, open, remember, check, report; its gate refuses a memory with no source and refuses near-duplicates.",
+          "source": "kravitz-mind"
+        },
+        {
+          "label": "Measured",
+          "claim": "On 116 real notes and 30 everyday questions it put the right subject first 87% of the time and in the top three every time.",
+          "source": "kravitz-mind"
+        },
+        {
+          "label": "Measured",
+          "claim": "Short sessions used 7 to 34 times fewer tokens than loading every note up front; long note-heavy sessions cost more, because 13% of first picks were wrong. Token counts are estimates at four characters per token.",
+          "source": "kravitz-mind"
+        },
+        {
+          "label": "Established",
+          "claim": "The model itself does not change when a memory tool is used; memory is retrieval.",
+          "source": "attention"
+        },
+        {
+          "label": "Practice",
+          "claim": "Store decisions with dates, not code; borrow a memory tool before building one.",
+          "source": "ken-notes"
+        }
       ]
     },
     {
@@ -92,14 +424,354 @@
       "number": 5,
       "title": "Directing, Not Prompting",
       "subtitle": "specification, one step, verify, test, debug",
-      "youtube": "",
+      "youtube": "-R6ns_GJij0",
       "summary": "Specification first. One step, then show me. Three follow-ups. Confidence is not evidence; a run is. Debugging in order. Four habits.",
       "claims": [
-        { "label": "Practice", "claim": "Specification first; one step, then show me; read every change.", "source": "ken-notes" },
-        { "label": "Practice", "claim": "Three follow-ups: verify that; run the tests and paste the output; what could be wrong with this.", "source": "ken-notes" },
-        { "label": "Established", "claim": "A model's stated confidence does not reliably track whether it is right; the same arithmetic produces right and wrong answers.", "source": "attention" },
-        { "label": "Measured", "claim": "One working day with 7 false test failures and 3 wrong judgments by the AI, none of which reached the record.", "source": "ken-notes" },
-        { "label": "Practice", "claim": "Debugging in order: the whole error, cause first, a failing test, the fix, run again. Commit small; no secrets in prompts; new task, new session; tokens per correct answer as the unit.", "source": "ken-notes" }
+        {
+          "label": "Practice",
+          "claim": "Specification first; one step, then show me; read every change.",
+          "source": "ken-notes"
+        },
+        {
+          "label": "Practice",
+          "claim": "Three follow-ups: verify that; run the tests and paste the output; what could be wrong with this.",
+          "source": "ken-notes"
+        },
+        {
+          "label": "Established",
+          "claim": "A model's stated confidence does not reliably track whether it is right; the same arithmetic produces right and wrong answers.",
+          "source": "attention"
+        },
+        {
+          "label": "Measured",
+          "claim": "One working day with 7 false test failures and 3 wrong judgments by the AI, none of which reached the record.",
+          "source": "ken-notes"
+        },
+        {
+          "label": "Practice",
+          "claim": "Debugging in order: the whole error, cause first, a failing test, the fix, run again. Commit small; no secrets in prompts; new task, new session; tokens per correct answer as the unit.",
+          "source": "ken-notes"
+        }
+      ]
+    },
+    {
+      "slug": "automation-done-right",
+      "number": 7,
+      "title": "Automation Done Right",
+      "subtitle": "why removing the human buys less than it looks",
+      "youtube": "GlOSWvbkRfE",
+      "summary": "The instinct to remove the slowest step is sound; the correction is which step. Remove the typing, not the deciding. Measured on the same model and questions: a fully automated pipeline 30.8 percent right, a gated design 97.5 percent right and 0 percent wrong. Without a gate today's guess becomes tomorrow's fact. Automate the checking fully with software that does not guess; keep the human for the specification and the call.",
+      "claims": [
+        {
+          "label": "Measured",
+          "claim": "On a reliability benchmark with pass bars written before the run and held-out tasks, a fully automated agent pipeline on a small local model answered 30.8 percent right; the gated design on the same model answered 97.5 percent right, 0 percent wrong, 2.5 percent abstain, at 107 tokens per correct answer.",
+          "source": "ken-notes"
+        },
+        {
+          "label": "Measured",
+          "claim": "On the kravitz-mind memory benchmark, 13 percent of first picks were wrong; with the gate a wrong pick costs an extra lookup instead of being stored as a fact.",
+          "source": "kravitz-mind"
+        },
+        {
+          "label": "Measured",
+          "claim": "The two games' source code records 529 decisions the human made, with dates; the AI typed everything and decided nothing.",
+          "source": "ken-notes"
+        },
+        {
+          "label": "Established",
+          "claim": "A language model has no step that checks its answer against the world and sounds the same whether right or wrong, so a system acting on its own output cannot tell a guess from an answer.",
+          "source": "attention"
+        },
+        {
+          "label": "Practice",
+          "claim": "Automate the drafting and the checking fully (tests that run the real thing, linters, gates, harnesses); keep the human for the specification and for the call when the gate says no or the request has two readings.",
+          "source": "ken-notes"
+        },
+        {
+          "label": "Framing",
+          "claim": "A model writes a function in seconds and a person reads it in minutes; the workshop with robots at the inputs, the human reading the sheet, the stamp at the output; the fork where a tie becomes a guess.",
+          "source": "ken-notes"
+        }
+      ]
+    },
+    {
+      "slug": "what-a-data-centre-is",
+      "number": 8,
+      "title": "What a Data Centre Is, and Is Not",
+      "subtitle": "the numbers behind the noise, with their sources, and a hunch labelled as one",
+      "youtube": "1lDZY7QYbUw",
+      "summary": "A data centre is a building that turns electricity into computation and heat: servers, power, cooling, network. Not a brain, not only AI, not new. The electricity figures are counted, the water figures are modelled, most facilities do not publish theirs. Judge the building, not the headline. Cooling is geometry, and minimal surfaces like the Schwarz diamond are already in heat-exchanger research; whether they change a data centre is a hunch, said as one.",
+      "claims": [
+        {
+          "label": "Established",
+          "claim": "Global data centre electricity use was about 415 TWh in 2024, roughly 1.5 percent of world electricity; the IEA base case roughly doubles it to around 945 TWh by 2030, just under 3 percent.",
+          "source": "iea-energy-ai"
+        },
+        {
+          "label": "Established",
+          "claim": "US data centres used about 4.4 percent of US electricity in 2023 (176 TWh) and are projected at 6.7 to 12 percent by 2028, growth driven mainly by AI hardware; a bottom-up estimate from counted equipment.",
+          "source": "lbnl-2024"
+        },
+        {
+          "label": "Established",
+          "claim": "Industry-wide average PUE of 1.52 in the Uptime Institute's 2026 survey, roughly flat near 1.5 for years; PUE is total facility power divided by IT power.",
+          "source": "uptime-2026"
+        },
+        {
+          "label": "Established",
+          "claim": "A 100 MW IT load needs roughly 0.5 to 2.5 million gallons of water a day depending on climate and cooling design (modelled); a 150 MW facility uses about 2.7 million gallons a day with evaporative water-cooled chillers and about 190,000 with chip-level liquid cooling and dry coolers.",
+          "source": "ucr-water",
+          "also": [
+            "epri-water"
+          ]
+        },
+        {
+          "label": "Established",
+          "claim": "Most companies do not publish their individual facilities' water use.",
+          "source": "civilbeat-water"
+        },
+        {
+          "label": "Established",
+          "claim": "Triply periodic minimal surfaces (gyroid, Schwarz diamond) are studied as 3D-printed heat exchangers for their surface area per volume; one 2025 study found the diamond outperformed the gyroid at low flow rates; a 2024 study found the lattices perform nearly alike at matched surface-to-volume ratio; most studies are numerical.",
+          "source": "tpms-sae-2025",
+          "also": [
+            "tpms-mdpi-2024",
+            "tpms-review"
+          ]
+        },
+        {
+          "label": "Framing",
+          "claim": "A data centre is a building that turns electricity into computation and heat; the cloud is a building with a car park; measured, modelled and unpublished as three piles.",
+          "source": "ken-notes"
+        },
+        {
+          "label": "Framing",
+          "claim": "The Schwarz diamond as a data-centre cooling idea: said on screen as Ken's hunch and labelled as one; the established fact behind it is the heat-exchanger research cited above.",
+          "source": "ken-notes"
+        }
+      ]
+    },
+    {
+      "slug": "powering-a-data-centre",
+      "number": 9,
+      "title": "Powering a Data Centre: What Has Been Done",
+      "subtitle": "five moves: use less, make more, use the grid smarter, use the heat, store less",
+      "youtube": "N-Ld6dgP1ic",
+      "summary": "Where the power comes from today by the IEA's count, then five moves with their sources. Use less: the best fleets already run at PUE 1.09 against an industry 1.52. Make more: a nuclear restart due 2028, small modular reactors after 2030, geothermal and fuel cells signed, gas turbines as bridge power. Use the grid smarter: Duke's headroom numbers and Google's demand-response agreements. Use the heat: Odense and Stockholm, where a district network is next door. Store less: Ken's measured seed-and-bloom result, with its limits.",
+      "claims": [
+        {
+          "label": "Established",
+          "claim": "By the IEA's count of electricity physically consumed by data centres, coal supplies about 30 percent, renewables about 27, natural gas 26 and nuclear 15; in the United States gas is over 40 percent. To 2030 the base case has renewables meeting nearly half of the growth and gas and coal over 40 percent of it, with the first small modular reactors expected after 2030.",
+          "source": "iea-supply"
+        },
+        {
+          "label": "Established",
+          "claim": "Industry average PUE of 1.52 in the Uptime Institute's 2026 survey; Google reports a 2025 fleet-wide average PUE of 1.09.",
+          "source": "uptime-2026",
+          "also": [
+            "google-pue"
+          ]
+        },
+        {
+          "label": "Established",
+          "claim": "Chip-level liquid cooling with dry coolers uses about 14 times less water than evaporative water-cooled chillers for the same facility (about 190,000 against about 2.7 million gallons a day at 150 MW), an EPRI engineering estimate.",
+          "source": "epri-water"
+        },
+        {
+          "label": "Established",
+          "claim": "Microsoft's 20-year power purchase agreement, announced September 2024, supports Constellation's restart of Three Mile Island Unit 1 as the Crane Clean Energy Center: 835 MW, expected online in 2028, the first restart of a closed US reactor.",
+          "source": "constellation-crane",
+          "also": [
+            "utilitydive-crane"
+          ]
+        },
+        {
+          "label": "Established",
+          "claim": "Google and Kairos Power agreed (October 2024) on about 500 MW of small modular reactor capacity targeted by 2030; Amazon and X-energy aim at more than 5 GW by 2039, anchored by an Energy Northwest project of four units and 320 MW in Washington State.",
+          "source": "google-kairos",
+          "also": [
+            "amazon-xenergy"
+          ]
+        },
+        {
+          "label": "Established",
+          "claim": "Google and Fervo Energy signed for 115 MW of enhanced geothermal in Nevada delivered through NV Energy; Meta and Sage Geosystems agreed on up to 150 MW of geothermal power with the first stage targeted for 2027.",
+          "source": "google-fervo",
+          "also": [
+            "meta-sage"
+          ]
+        },
+        {
+          "label": "Established",
+          "claim": "AEP agreed in November 2024 to buy up to 1 GW of Bloom Energy fuel cells to power data centres and other large users faster than the grid can be built out, with an initial 100 MW order.",
+          "source": "bloom-aep"
+        },
+        {
+          "label": "Established",
+          "claim": "Developers describe on-site gas turbines as bridge power for the five to seven years until a grid connection arrives.",
+          "source": "utilitydive-bridge"
+        },
+        {
+          "label": "Established",
+          "claim": "Duke University's Rethinking Load Growth (February 2025): 76 GW of new load (about 10 percent of US peak demand) could be integrated on the existing grid at an average annual curtailment of 0.25 percent, 98 GW at 0.5 percent and 126 GW at 1 percent; the average curtailment event is about two hours.",
+          "source": "duke-load",
+          "also": [
+            "utilitydive-duke"
+          ]
+        },
+        {
+          "label": "Established",
+          "claim": "In August 2025 Google announced demand-response agreements with Indiana Michigan Power and the Tennessee Valley Authority under which it shifts or reduces machine-learning workloads during certain hours or times of the year.",
+          "source": "google-dr"
+        },
+        {
+          "label": "Established",
+          "claim": "At Meta's Odense data centre, district heating water passes through the cooling system and a heat-pump plant lifts its temperature for the city network; the engineers' figures are more than 12,000 homes and about 215,000 MWh a year (earlier phases quoted 6,900 to 11,000 homes). Stockholm's district heating company buys waste heat from nearby data centres and aims to supply a tenth of the city's heat that way by 2035.",
+          "source": "ramboll-odense",
+          "also": [
+            "axios-heat"
+          ]
+        },
+        {
+          "label": "Framing",
+          "claim": "A training run can pause for two hours, a hospital's records cannot; a bridge is only a bridge if the other end gets built; the done ones have numbers, the planned ones have dates in the future.",
+          "source": "ken-notes"
+        },
+        {
+          "label": "Measured",
+          "claim": "Seed-and-bloom storage (a generating rule plus the exact residual, lossless and hash-checked) measured 14.7 to 79 times smaller than Brotli with PNG-style filters on structured synthetic fields, and no win on random data; the method and a runnable file are published.",
+          "source": "residual-method"
+        },
+        {
+          "label": "Measured",
+          "claim": "Limits stated in the episode: rules hand-chosen and test fields generated by rules (a best case); regenerating is about 4.5 times slower than a local read and faster only than a remote fetch; on real photographs PNG beat every scheme tried.",
+          "source": "ken-notes"
+        }
+      ]
+    },
+    {
+      "slug": "dimensions-beyond-three",
+      "number": 10,
+      "title": "Dimensions: linear, spatial, and the view that adds one",
+      "subtitle": "point, line, plane, volume, and then the one you make by standing somewhere new",
+      "youtube": "mTccXxcNjdw",
+      "summary": "One rule, drawn step by step: a dimension is a direction at right angles to every direction you already have, and each sees the others as a single point. Point, line, width: the linear dimensions add. A plane is a line of widths, a volume a stack of planes: spatial dimensions multiply, and the linear ones never go away. A finished object is one point in the next dimension up, so the fourth is a line of whole volumes: outward like frames, inward like a Russian doll, drawn as a tesseract. Then the kind of dimension that is in you: the same ground from standing height, a hill and orbit; a car from the car park and from the driver's seat; and learning as the corner where you pivot ninety degrees into a direction that was there all along.",
+      "claims": [
+        {
+          "label": "Established",
+          "claim": "A dimension is a direction at right angles (orthogonal) to every direction already present; the projection of one orthogonal direction onto another is zero, so each sees the others as a single point.",
+          "source": "wiki-dot-product",
+          "also": [
+            "wiki-gram-schmidt",
+            "wiki-vector-space"
+          ]
+        },
+        {
+          "label": "Established",
+          "claim": "Measurements along one direction add (3 m + 4 m = 7 m of fence); a plane multiplies them (4 by 3 is 12 tiles, not 7), a volume multiplies again (4 by 3 by 2 is 24 boxes): area is length times width, volume is area times height, a grid has rows times columns cells. The video's tiles and boxes are drawn from those numbers and can be counted on screen.",
+          "source": "wiki-volume",
+          "also": [
+            "wiki-product-rule"
+          ]
+        },
+        {
+          "label": "Established",
+          "claim": "The tesseract, the four-dimensional cube, is conventionally drawn as a cube inside a cube with the matching corners joined; Q times L times W times H counts the cells of a four-dimensional grid by the same product rule.",
+          "source": "wiki-tesseract",
+          "also": [
+            "wiki-product-rule"
+          ]
+        },
+        {
+          "label": "Established",
+          "claim": "The distance to the horizon is about 3.57 km times the square root of the eye height in metres: about 4.7 km (spoken as about five) from standing height of 1.7 m, and about 35.7 km (spoken as about thirty six) from 100 m up; from orbit the Earth is seen as a sphere (it is one to within a third of a percent).",
+          "source": "wiki-horizon",
+          "also": [
+            "wiki-figure-of-earth"
+          ]
+        },
+        {
+          "label": "Framing",
+          "claim": "Ken's pictures, said as pictures: linear versus spatial dimensions (his naming, from his directive: linear measurements add, perpendiculars multiply); a finished object as one point in the next dimension up; the fourth as a series of whole volumes, outward like film frames, inward like a Russian doll, reflected like two facing mirrors; time as a sequence of events with an instant as one point of it, adding along itself (two hours and one hour) and multiplying space as the fourth (every instant holds a whole volume); the car ladder (a bolt is a point of a part, a part a point of the car, the car one object, a row of cars a length, a lot a plane, a multi-level car park a volume, the structure one point of a city block, and on up): every whole one point of the level above, every point a whole of the level below; learning as a corner where you pivot ninety degrees into a direction that was there all along.",
+          "source": "ken-notes"
+        }
+      ]
+    },
+    {
+      "slug": "the-shape-that-holds-data",
+      "number": 11,
+      "title": "The Shape That Holds Data: geometry as data, in plain terms",
+      "subtitle": "how the saddle z = x times y holds information in its shape, not stored on it",
+      "youtube": "7aXT0bxXokU",
+      "summary": "The multiplication table, lifted so each answer is a height, is a saddle: height equals one coordinate times the other, zero along both edges, one diagonal up and the other down. No answer is stored; each height is worked out from the two coordinates, so the data is the material of the shape, the way grey is the rock and not paint on it. In a cube the saddle fills the whole top face but is a bow tie of half the face pinched to a point from the side, the pinch sliding to the tangent of the tilt. Six orientations join like blocks into a lattice. Store the rule plus the residual and rebuild the field exactly (seed and bloom, paint by numbers): on patterned data about twenty, seventy nine and five and a half times smaller than the best existing lossless method. Ask the shape instead of searching it: a product among three columns shows as a saddle, read within about two percent over two hundred tables. And the honest limits: random data wins nothing, a photograph is better as an ordinary image, and deriving is about four and a half times slower than a local read though about a hundred and fourteen times faster than a remote fetch.",
+      "claims": [
+        {
+          "label": "Framing",
+          "claim": "The multiplication table, with each answer lifted to a height equal to the product, is the surface z = x times y, a saddle; zero along both zero-edges, one diagonal rising and the other falling, the tension peaking at forty five degrees.",
+          "source": "ken-notes",
+          "also": [
+            "relation-gate-cube"
+          ]
+        },
+        {
+          "label": "Framing",
+          "claim": "z = x times y is an input-transform-output function like any other: x and y are the two inputs, the multiply is the transform, z is the output; because x and y are perpendicular (independent directions) they behave as dimensions, and z is the bridge between them, the height tying the two at every point.",
+          "source": "ken-notes"
+        },
+        {
+          "label": "Framing",
+          "claim": "The data is not stored on the shape; each height is computed from its two coordinates, so the information is the material of the shape, said as: grey is the rock, not paint on the rock.",
+          "source": "ken-notes"
+        },
+        {
+          "label": "Framing",
+          "claim": "Between the two perpendicular axes every angle is a real direction across the surface with its own slope; where the surface changes the sign of its curvature (an inflection) is a readable marker or zero crossing; angles and inflections carry information, so it is read from the geometry rather than stored.",
+          "source": "ken-notes"
+        },
+        {
+          "label": "Measured",
+          "claim": "The saddle (height = x times y) inside a cube, seen through its faces: through the top it occupies 100 percent of the face; through either side it is a bow tie occupying 50 percent, pinched to a point at the centre; tilted, the pinch sits at tan(tilt), 0.27 at 15 degrees, 0.58 at 30, and reaches the edge at 45; there are six orientations, one per face of a cube, that join edge to edge.",
+          "source": "relation-gate-cube"
+        },
+        {
+          "label": "Measured",
+          "claim": "Storing the generating rule plus the residual (seed and bloom; the residual is the edges, paint by numbers) rebuilds the original field bit for bit, and on patterned data was about 20, 79 and 5.5 times smaller than the best existing lossless method (Brotli with PNG-style filters).",
+          "source": "residual-paint",
+          "also": [
+            "ken-notes"
+          ]
+        },
+        {
+          "label": "Measured",
+          "claim": "A product hidden among three columns (one column equals two others multiplied) shows as the saddle shape; the detector read the hidden offsets off the shape within about 2 percent of the column's spread in the typical case (median 1.7 percent over 200 random tables), with a known blind spot at the edge of the range, and a column that is a sum rather than a product did not register as a product.",
+          "source": "relation-gate-product"
+        },
+        {
+          "label": "Framing",
+          "claim": "Because the generating rule is maths and instructions (a program) it can live in the client application, so a server need only store and transmit the residual (the part the rule could not predict) and the client reconstructs the full field; this reduces stored and transmitted data only as far as the data has a shape, and on shapeless data the residual is the whole thing (no saving), consistent with the measured limits.",
+          "source": "ken-notes",
+          "also": [
+            "residual-paint"
+          ]
+        },
+        {
+          "label": "Measured",
+          "claim": "Built and run (transport-test.py and transport-benchmark.py, 2026-11-23): a server storing ONLY the residual and a client holding the rule reconstructed a 256x256 field bit for bit (SHA-256 identical). On a pure-shape field the server held 84 bytes, about 96.7x less than the field stored on its own; with real detail added, about 30.9x; on random data 1.0x (no win). At list cloud rates egress for a million downloads was about $0.01 for the pure-shape field versus $5.50 for raw; the client stitched in about 6 ms.",
+          "source": "residual-paint",
+          "also": [
+            "ken-notes"
+          ]
+        },
+        {
+          "label": "Measured",
+          "claim": "The honest limits: on random data with no pattern the method saves nothing and falls back to raw storage; on a real photograph an ordinary image format (PNG) was smaller; deriving a value from the rule is about 4.5 times slower than a local memory read and about 114 times faster than fetching it across a network.",
+          "source": "ken-notes"
+        },
+        {
+          "label": "Framing",
+          "claim": "Ken's summary: the flat table of numbers is not wrong, it is correct, expensive, and mute; the shape answers back.",
+          "source": "ken-notes"
+        }
       ]
     },
     {
@@ -107,14 +779,34 @@
       "number": 6,
       "title": "Claude in VS Code",
       "subtitle": "a tool that runs, not just talks",
-      "youtube": "",
+      "youtube": "_X-00VdwuNE",
       "summary": "Install the agent, not just the chat. First session: read the project. The first change: small, test first, read the diff. Three settings in the first hour.",
       "claims": [
-        { "label": "Established", "claim": "Claude Code installs with npm install -g @anthropic-ai/claude-code, Node first, and runs from a terminal.", "source": "claude-code-docs" },
-        { "label": "Established", "claim": "The Claude Code extension for VS Code installs from the Marketplace, gives a panel beside the code, and can run in the terminal instead.", "source": "vscode-marketplace" },
-        { "label": "Established", "claim": "The agent reads files, edits them and runs commands, asking permission by default.", "source": "claude-code-docs" },
-        { "label": "Established", "claim": "/init writes a starting CLAUDE.md.", "source": "claude-code-memory" },
-        { "label": "Practice", "claim": "Ask it to read the project before asking for code; keep permission prompts on; commit before and after every passing step.", "source": "ken-notes" }
+        {
+          "label": "Established",
+          "claim": "Claude Code installs with npm install -g @anthropic-ai/claude-code, Node first, and runs from a terminal.",
+          "source": "claude-code-docs"
+        },
+        {
+          "label": "Established",
+          "claim": "The Claude Code extension for VS Code installs from the Marketplace, gives a panel beside the code, and can run in the terminal instead.",
+          "source": "vscode-marketplace"
+        },
+        {
+          "label": "Established",
+          "claim": "The agent reads files, edits them and runs commands, asking permission by default.",
+          "source": "claude-code-docs"
+        },
+        {
+          "label": "Established",
+          "claim": "/init writes a starting CLAUDE.md.",
+          "source": "claude-code-memory"
+        },
+        {
+          "label": "Practice",
+          "claim": "Ask it to read the project before asking for code; keep permission prompts on; commit before and after every passing step.",
+          "source": "ken-notes"
+        }
       ]
     }
   ]

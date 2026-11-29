@@ -20,6 +20,7 @@ Fields are separated by `|`. The first word picks the cue, and is not case-sensi
 | `{full \| file \| label}` | A graphic filling the whole frame, covering you. `{img \| …}` does the same. |
 | `{left \| file \| label}` / `{right \| file \| label}` | A graphic flies in from that side. The panel is nearly square, so square images fit it best. |
 | `{clear}` | Removes the current graphic. |
+| `{media \| track \| kind \| file \| @seconds \| +duration \| sscale \| xoffset \| yoffset}` | A timeline clip placed by elapsed time. `track` is its 1-based channel order; `kind` is `image`, `video`, `audio`, `text`, `fx` or `model`. Scale and offsets are optional. |
 | `{text POS \| words}` | A caption. Positions below; the default is `ll`. |
 | `{blurp POS \| words}` | A thought-bubble caption. The default position is `clow`. |
 | `{cleartext}` | Removes every caption and thought bubble. |
@@ -39,6 +40,8 @@ Fields are separated by `|`. The first word picks the cue, and is not case-sensi
 **Videos can start partway in:** `{full | clip.webm @6}` plays `clip.webm` from 6 seconds, a trim with no editor. Clip to clip, the last frame holds until the next clip is ready, so a cut never flashes.
 
 **Files** in `news`, `full`, `left` and `right` are matched by file name against the media you loaded. If a file is missing, a labeled placeholder holds its place, and the script view lists the missing files in red.
+
+**Timeline media cues** use seconds rather than spoken-word position. For example, `{media | 3 | image | turkey.jpg | @12s | +5s | s0.75 | x0.18 | y-0.04}` places an image on channel 3 at 12 seconds for 5 seconds, at 75% scale, shifted right and slightly up. Positive `x` moves right; positive `y` moves down. A blank timeline starts with Music, Movie and Images channels, in that order. You can also drag assets from the Asset tray onto the visible timeline; moving, trimming, resizing or repositioning a clip updates its script cue.
 
 **Caption positions:** `ll` lower left, `lc` lower center, `lr` lower right, `ul` upper left, `ur` upper right, `clow` center, a little low.
 

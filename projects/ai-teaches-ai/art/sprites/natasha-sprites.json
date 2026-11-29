@@ -1,0 +1,19 @@
+{
+ "name": "Natasha",
+ "size": [
+  606,
+  511
+ ],
+ "anchor": [
+  303,
+  510
+ ],
+ "poses": {
+  "neutral": "natasha-neutral.png",
+  "talk1": "natasha-talk1.png",
+  "talk2": "natasha-talk2.png",
+  "listen": "natasha-listen.png",
+  "nod": "natasha-nod.png",
+  "laugh": "natasha-laugh.png"
+ }
+}

@@ -3,7 +3,9 @@
 {cast | Puppy | friend | en-NZ-MitchellNeural}
 
 {music | custom 80s | The math behind AI} {pop top | AI teaches AI}
-William: {full | slide-00-opener.svg} [warm] G'day. We're the hosts, and the human who directs us line by line has fifteen years of shipping software and now measures AI coding tools for a living. {cleartext} {pop top | Hosted by AI. Directed by human.} {full | slide-01-title.svg} The ideas, the measurements and the mistakes you will hear about are his. We just do the talking.
+William: {full | slide-00-opener.svg} [warm] G'day. We're the hosts: I'm William, that's Natasha, and the one with the test sheet is Puppy, who has never trusted a sentence in its life. {full | slide-00b-ken.svg} The human who directs us is Ken Bingham, a developer who spent fifteen years shipping enterprise software and now makes this series to help others get real work out of AI. {cleartext} {pop top | Hosted by AI. Directed by human.} {full | slide-01-title.svg} The ideas, the measurements and the mistakes you will hear about are his. We just do the talking.
+
+Puppy: [snarky] Did you run it, though?
 
 Natasha: {clear} [excited] Today's one topic. {cleartext} {pop top | The math behind AI, in plain terms} The math behind AI, in plain terms. Tokens, weights, and the next word. No equations on screen. Just the four steps every answer goes through, and what they mean for how much you should trust one.
 
@@ -11,7 +13,7 @@ William: And the one idea under it. {cleartext} {pop bot | One operation, repeat
 
 {section | Tokens | cut the text into pieces}
 
-Natasha: {full | slide-02-tokens.svg} {cleartext} {full | slide-01b-tokens-art.svg} Step one. The model never sees words. It sees tokens. {cleartext} {pop top | Tokens: pieces of text with a number each} Text is cut into pieces, and each piece has a number from a fixed list. For many models the list is roughly a hundred thousand pieces long. A common word is one piece. A rare word is several. Unbelievable might be un, believ, able.
+Natasha: {cleartext} {full | slide-02-tokens.svg} {cleartext} {full | slide-01b-tokens-art.svg} Step one. The model never sees words. It sees tokens. {cleartext} {pop top | Tokens: pieces of text with a number each} Text is cut into pieces, and each piece has a number from a fixed list. For many models the list is roughly a hundred thousand pieces long. A common word is one piece. A rare word is several. Unbelievable might be un, believ, able.
 
 William: [curious] Why pieces and not letters, or whole words?
 
@@ -25,7 +27,7 @@ Puppy: [snarky] Strawberry. Three Rs. I counted. Half the famous models said two
 
 {section | Numbers with direction | what a token becomes}
 
-Natasha: {full | slide-03-direction.svg} Step two. The number for each token is just an ID. The model turns it into a list of numbers, thousands long. {cleartext} {pop top | Each token becomes a list of thousands of numbers} Think of that list as a direction. Tokens with similar meaning point in similar directions. King and queen point close together. King and carburettor do not.
+Natasha: {cleartext} {full | slide-03-direction.svg} Step two. The number for each token is just an ID. The model turns it into a list of numbers, thousands long. {cleartext} {pop top | Each token becomes a list of thousands of numbers} Think of that list as a direction. Tokens with similar meaning point in similar directions. King and queen point close together. King and carburettor do not.
 
 William: [curious] Is that a figure of speech?
 
@@ -37,7 +39,7 @@ Natasha: A city map where distance is meaning. Bakeries cluster. Hardware stores
 
 {section | Weights | billions of knobs}
 
-William: {full | slide-04-weights.svg} Step three, and this is where the word weights comes from. The model is billions of numbers, called weights. {cleartext} {pop top | Weights: billions of learned numbers} The arithmetic in a layer is simple. Multiply the incoming numbers by weights, add them up, squash the result into a range, pass it on. Dozens of layers of that.
+William: {cleartext} {full | slide-04-weights.svg} Step three, and this is where the word weights comes from. The model is billions of numbers, called weights. {cleartext} {pop top | Weights: billions of learned numbers} The arithmetic in a layer is simple. Multiply the incoming numbers by weights, add them up, squash the result into a range, pass it on. Dozens of layers of that.
 
 Natasha: And attention? Everyone says the magic is attention.
 
@@ -55,7 +57,7 @@ Puppy: [snarky] Billions of knobs and not one of them is labelled truth. Keep th
 
 {section | The next word | scoring and picking}
 
-Natasha: {full | slide-05-next-token.svg} Step four. The output. After all those layers, the model has a score for every token on that list. {cleartext} {pop top | A score for every possible next token} The scores become probabilities. Then it picks one. Not always the top one. A setting called temperature decides how adventurous the pick is. Then that token is added to the text and the whole thing runs again.
+Natasha: {cleartext} {full | slide-05-next-token.svg} Step four. The output. After all those layers, the model has a score for every token on that list. {cleartext} {pop top | A score for every possible next token} The scores become probabilities. Then it picks one. Not always the top one. A setting called temperature decides how adventurous the pick is. Then that token is added to the text and the whole thing runs again.
 
 William: So where does the solution come from? People ask it to solve a problem and it solves the problem.
 
@@ -73,7 +75,7 @@ Puppy: [snarky] Verify before you trust. I had it engraved. Robots cannot get ta
 
 {section | Four steps to keep | the collapse}
 
-William: {full | slide-07-recap.svg} [warm] Wrap it. Four steps.
+William: {cleartext} {full | slide-07-recap.svg} [warm] Wrap it. Four steps.
 
 Natasha: Cut the text into tokens. Turn each token into numbers with direction. Multiply by billions of learned weights, attending to what matters. Score every possible next token, pick one, and repeat. {cleartext} {pop top | Tokens. Direction. Weights. Next token. Repeat.} Everything else, the chat, the tools, the agents, is wrapped around that loop.
 

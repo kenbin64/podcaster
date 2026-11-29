@@ -1,0 +1,12 @@
+{section | The table brings us home | fade}
+{music | custom | Thanksgiving at Grandpa's Table}
+[warm] [to camera] Some traditions bring a whole family home.
+{full | thanksgiving-table.png | The family gathering} Every year, Grandpa takes his place at the carving board.
+The perfect turkey is only part of the moment.
+{text ll | Grandma's apron. The familiar dishes. Every generation.} Grandma brings the rolls, and the long table fills with stories, favorite dishes, and familiar faces.
+{cleartext} At the children's table, a new set of memories begins.
+[pause 1]
+{full | thanksgiving-tradition-4k.mp4 | Happy Thanksgiving} For every hand that helped, every seat kept warm, and every story shared, we are thankful.
+[to camera] From our family to yours, Happy Thanksgiving.
+{music | finish}
+{recap | Gather close; share the feast; give thanks}

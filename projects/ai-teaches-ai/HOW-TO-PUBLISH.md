@@ -35,6 +35,10 @@ python narrate-cast.py ../<video folder>      voices every line (cached; re-runs
 node record-wide.cjs ../<video folder>        records <video folder>/<video folder>.mp4 at 1920x1080, H.264 + AAC
 ```
 
+Always run `narrate-cast.py` before `record-wide.cjs` after any slide or script change: narrating is what copies the current slides and pictures into the render folder's `clips/`, so a render without it uses the old ones (seen 2026-11-21). Voicing is cached, so the re-run is quick.
+
+Write spoken numbers as words. The voice service reports word boundaries, and it merges a numeral with the word before it ("in 2024", "Unit 1" come back as one word), so `narrate-cast.py` stops with `paragraph N word "in" vs voice "in 2024"` and writes no timeline. Years become "twenty twenty four", "Unit 1" becomes "Unit One". Digits inside `{pop ...}`, `{recap ...}` and other cue text are fine; they are never spoken (seen 2026-11-21 on episodes 8 and 9).
+
 `record-wide.cjs` turns the studio's corner badge off (BADGE=1 keeps it) and names the show "AI Teaches AI" for the intro and end screens. `LIMIT_MS=5000` records a five-second probe to check the picture. Check the result with `node ../fasttrack-social/capture/frames.cjs <mp4> frames.png 10 60 120 ...` and `node ../fasttrack-social/video/audio-levels.cjs <mp4>`.
 
 ## 4. Upload (every video)

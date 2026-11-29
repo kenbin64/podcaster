@@ -1,0 +1,99 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Podcaster score for Thanksgiving</title>
+<body style="margin:0;background:#111722;color:#f5e7c6;font:18px Georgia,serif;display:grid;place-items:center;min-height:100vh">
+<main style="max-width:720px;padding:32px;text-align:center">
+  <h1>Thanksgiving at Grandpa's Table</h1>
+  <p>This renders the studio's own SurfaceMusic composition to a WAV so Blender can carry the original score into the 4K film.</p>
+  <button id="make" style="font:inherit;padding:14px 22px;border:0;border-radius:10px;background:#c78135;color:#16100b;cursor:pointer">Render Podcaster score</button>
+  <p id="status">Ready</p>
+</main>
+<script src="../../../surface-music.js"></script>
+<script>
+document.getElementById('make').addEventListener('click', async () => {
+  const button = document.getElementById('make');
+  const status = document.getElementById('status');
+  button.disabled = true;
+  status.textContent = 'Rendering the original studio score…';
+  try {
+    const sampleRate = 48000;
+    const score = window.SurfaceMusic("Thanksgiving at Grandpa's Table");
+    const secondsPerBeat = 60 / score.bpm;
+    const bars = 8;
+    const musicEnd = bars * 4 * secondsPerBeat;
+    const finaleLength = 11.97 * secondsPerBeat;
+    const duration = musicEnd + finaleLength + 0.9;
+    const frames = Math.ceil(duration * sampleRate);
+    const ctx = new OfflineAudioContext(2, frames, sampleRate);
+    const master = ctx.createGain();
+    const comp = ctx.createDynamicsCompressor();
+    comp.threshold.value = -17;
+    comp.knee.value = 18;
+    comp.ratio.value = 3.4;
+    comp.attack.value = 0.012;
+    comp.release.value = 0.28;
+    const dry = ctx.createGain();
+    dry.gain.value = 0.82;
+    const reverb = ctx.createConvolver();
+    const ir = ctx.createBuffer(2, Math.floor(sampleRate * 1.8), sampleRate);
+    for (let ch = 0; ch < 2; ch++) {
+      const data = ir.getChannelData(ch);
+      for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / data.length, 4.8) * 0.14;
+    }
+    reverb.buffer = ir;
+    const wet = ctx.createGain();
+    wet.gain.value = 0.18;
+    master.connect(comp);
+    comp.connect(dry);
+    dry.connect(ctx.destination);
+    comp.connect(reverb);
+    reverb.connect(wet);
+    wet.connect(ctx.destination);
+    master.gain.setValueAtTime(0.0001, 0);
+    master.gain.linearRampToValueAtTime(0.66, 1.4);
+    master.gain.setValueAtTime(0.66, duration - 1.0);
+    master.gain.linearRampToValueAtTime(0.0001, duration);
+    for (let beat = 0; beat < bars * 4; beat++) {
+      score.beat(ctx, master, beat * secondsPerBeat, secondsPerBeat, Math.floor(beat / 4), beat % 4);
+    }
+    score.finale(ctx, master, musicEnd, secondsPerBeat);
+    const audio = await ctx.startRendering();
+    const channels = audio.numberOfChannels;
+    const dataBytes = audio.length * channels * 2;
+    const wav = new DataView(new ArrayBuffer(44 + dataBytes));
+    const write = (offset, value) => { for (let i = 0; i < value.length; i++) wav.setUint8(offset + i, value.charCodeAt(i)); };
+    write(0, 'RIFF');
+    wav.setUint32(4, 36 + dataBytes, true);
+    write(8, 'WAVE');
+    write(12, 'fmt ');
+    wav.setUint32(16, 16, true);
+    wav.setUint16(20, 1, true);
+    wav.setUint16(22, channels, true);
+    wav.setUint32(24, sampleRate, true);
+    wav.setUint32(28, sampleRate * channels * 2, true);
+    wav.setUint16(32, channels * 2, true);
+    wav.setUint16(34, 16, true);
+    write(36, 'data');
+    wav.setUint32(40, dataBytes, true);
+    let offset = 44;
+    for (let i = 0; i < audio.length; i++) {
+      for (let ch = 0; ch < channels; ch++) {
+        const sample = Math.max(-1, Math.min(1, audio.getChannelData(ch)[i]));
+        wav.setInt16(offset, sample < 0 ? sample * 32768 : sample * 32767, true);
+        offset += 2;
+      }
+    }
+    const url = URL.createObjectURL(new Blob([wav], {type:'audio/wav'}));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'thanksgiving-score.wav';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+    status.textContent = 'Done. Move thanksgiving-score.wav into this project’s assets folder.';
+    button.disabled = false;
+  } catch (error) {
+    status.textContent = 'Could not render score: ' + error.message;
+    button.disabled = false;
+  }
+});
+</script>

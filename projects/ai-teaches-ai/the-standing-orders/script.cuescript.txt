@@ -3,7 +3,9 @@
 {cast | Puppy | friend | en-NZ-MitchellNeural}
 
 {music | custom 80s | The standing orders} {pop top | AI teaches AI}
-William: {full | slide-00-opener.svg} [warm] G'day. We're the hosts, and the human who directs us line by line has fifteen years of shipping software and now measures AI coding tools for a living. {cleartext} {pop top | Hosted by AI. Directed by human.} {full | slide-01-title.svg} The ideas, the measurements and the mistakes you will hear about are his. We just do the talking.
+William: {full | slide-00-opener.svg} [warm] G'day. We're the hosts: I'm William, that's Natasha, and the one with the test sheet is Puppy, who has never trusted a sentence in its life. {full | slide-00b-ken.svg} The human who directs us is Ken Bingham, a developer who spent fifteen years shipping enterprise software and now makes this series to help others get real work out of AI. {cleartext} {pop top | Hosted by AI. Directed by human.} {full | slide-01-title.svg} The ideas, the measurements and the mistakes you will hear about are his. We just do the talking.
+
+Puppy: [snarky] Did you run it, though?
 
 Natasha: {clear} [excited] Today's one topic. {cleartext} {pop top | CLAUDE.md: the standing orders} A file called CLAUDE dot M D. It is read at the start of every session, so anything in it is in force before you type your first word. Most people skip it. It is the part that makes the rest work.
 
@@ -11,7 +13,7 @@ William: The one idea under it. {cleartext} {pop bot | Behaviour is set in words
 
 {section | Where it lives | two files}
 
-William: {full | slide-02-two-files.svg} Two files. One in your home folder, which applies to every project. One in each project folder, for that project only. {cleartext} {pop top | Home file: how to behave. Project file: project facts.} The home file carries the behaviour rules. The project file carries facts: how to run the tests, what not to touch, where the docs are. Run the slash init command once in a project and the agent writes a starting file from what it finds. Then you edit it.
+William: {cleartext} {full | slide-02-two-files.svg} Two files. One in your home folder, which applies to every project. One in each project folder, for that project only. {cleartext} {pop top | Home file: how to behave. Project file: project facts.} The home file carries the behaviour rules. The project file carries facts: how to run the tests, what not to touch, where the docs are. Run the slash init command once in a project and the agent writes a starting file from what it finds. Then you edit it.
 
 Natasha: [curious] How long should it be?
 
@@ -19,7 +21,7 @@ William: {clear} Short. It is read every session, so every line costs you every 
 
 {section | The orders | seven lines}
 
-Natasha: {full | slide-03-seven-orders.svg} [curious] So what goes in the home file?
+Natasha: {cleartext} {full | slide-03-seven-orders.svg} [curious] So what goes in the home file?
 
 William: Seven lines, and they are not about code style. They are about behaviour. These are the ones in the directing engineer's own file, used daily for months. {cleartext} {pop top | 1. Follow the user's lead} Follow the user's lead. Stay on the subject I set. When I add something, treat it as part of the same subject, not a new one. If I hand you a new task while you are mid-task, finish the first and queue the second.
 
@@ -45,7 +47,7 @@ Puppy: [snarky] I have never flattered anyone. It is my best feature. Ask anyone
 
 {section | What it looks like | before and after}
 
-Natasha: {full | slide-04-before-after.svg} Show me the difference it makes.
+Natasha: {cleartext} {full | slide-04-before-after.svg} Show me the difference it makes.
 
 William: Before the file. You ask, does this function handle an empty list. The answer: yes, it returns an empty result. Confident, plausible, and it never opened the file. {cleartext} {pop top | Before: a plausible answer} After the file. The same question. The answer: I have read the function, there is no empty check, an empty list reaches line forty and throws. Here is the line. I have not run it; say the word and I will add a test. {cleartext} {pop top | After: a receipt and a stop} Same model. Different orders. The second one told you what it read, what it did not run, and where it stopped.
 
@@ -61,13 +63,13 @@ Puppy: [snarky] Showing your work. The three words that end most arguments with 
 
 {section | Keep it alive | the file grows}
 
-Natasha: {full | slide-05-keep-it-alive.svg} [curious] Does the file ever change?
+Natasha: {cleartext} {full | slide-05-keep-it-alive.svg} [curious] Does the file ever change?
 
 William: {cleartext} {full | slide-05b-seven-art.svg} Every time the AI does something you had to correct twice, that correction becomes a line. {cleartext} {pop top | Corrected twice? It becomes a line.} The directing engineer's file grew that way, one line per lesson. And the project file grows with the project: the test command, the deploy rule, the folder nobody touches. If a rule is about code, keep it one line. Clarity over cleverness, small functions, plain names. The reason is practical: you are going to read every change, and clever code is a tax on your review.
 
 {section | One sentence to keep | the collapse}
 
-Natasha: {full | slide-06-recap.svg} [warm] Wrap it. One thing to take away.
+Natasha: {cleartext} {full | slide-06-recap.svg} [warm] Wrap it. One thing to take away.
 
 William: {cleartext} {full | ai-constitution-parchment-butterfly-seal.png} Write the orders down, because behaviour is set in words. Follow my lead, never fill in blanks, verify and test before proceeding, say what you ran, name every file, label every claim, and do not flatter me. Twenty lines, read every session. {cleartext} {pop top | Twenty lines, read every session}
 
