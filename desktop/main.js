@@ -4,16 +4,27 @@
 // on-device segmentation model loads its wasm/model via fetch(), which the browser blocks on file://
 // but allows on http://localhost. Nothing is exposed off this machine: the server binds to 127.0.0.1
 // only. Camera/mic are auto-granted to our own content.
-const { app, BrowserWindow, session, powerSaveBlocker, dialog, shell } = require('electron');
+const { app, BrowserWindow, session, powerSaveBlocker, dialog, shell, safeStorage } = require('electron');
 const http = require('http');
+const https = require('https');
 const fs = require('fs');
 const path = require('path');
 const { spawn } = require('child_process');
+const { randomUUID } = require('crypto');
 const { voiceCast } = require('./voicecast');
 
 const ROOT = path.join(__dirname, '..');           // the app folder (studio.html, vendor/, assets/)
 const RECDIR = path.join(ROOT, 'recordings');      // recorded scenes land here: recordings/<episode>/scene-NN/take-M.webm
 const TTSDIR = path.join(ROOT, 'tts');             // local open-source voiceover: tts/piper/piper(.exe) + tts/voices/*.onnx
+const AIVID_DIR = path.join(ROOT, 'exports', 'ai-video');
+const aiVideoJobs = new Map();
+const RUNWAY_MODELS = { 'gen4.5': 0.12, 'kling_4_flash': 0.094 };
+function _runwayKeyPath() { return path.join(app.getPath('userData'), 'runway-api-key.bin'); }
+function _runwayKey() {
+  if (process.env.RUNWAYML_API_SECRET) return process.env.RUNWAYML_API_SECRET;
+  try { if (safeStorage.isEncryptionAvailable()) return safeStorage.decryptString(fs.readFileSync(_runwayKeyPath())); } catch (_) {}
+  return '';
+}
 function _slugify(s) { return String(s || 'episode').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'episode'; }
 function _piperBin() { for (const p of [path.join(TTSDIR, 'piper', 'piper.exe'), path.join(TTSDIR, 'piper', 'piper')]) { try { if (fs.existsSync(p)) return p; } catch (e) {} } return null; }
 function _piperVoice() { try { const vd = path.join(TTSDIR, 'voices'); const f = fs.readdirSync(vd).find((n) => /\.onnx$/i.test(n)); return f ? path.join(vd, f) : null; } catch (e) { return null; } }
@@ -30,6 +41,58 @@ function _sdReq(pathname, method, payload, res, transform) {
 }
 // Is a local video backend (ComfyUI, the de-facto runner for LTX-Video / CogVideoX / SVD) up on 8188?
 function _comfyProbe(res) { const r = http.request({ hostname: '127.0.0.1', port: 8188, path: '/system_stats', method: 'GET' }, (o) => { let b = ''; o.on('data', (c) => (b += c)); o.on('end', () => { res.writeHead(200, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ ok: o.statusCode === 200 })); }); }); r.on('error', (e) => { res.writeHead(200, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ ok: false, error: e.code })); }); r.end(); }
+function _blenderExe() {
+  const candidates = [process.env.BLENDER_PATH].filter(Boolean);
+  if (process.platform === 'win32') for (const version of ['5.0', '4.5', '4.4', '4.3', '4.2']) candidates.push(path.join('C:\\Program Files\\Blender Foundation', 'Blender ' + version, 'blender.exe'));
+  else if (process.platform === 'darwin') candidates.push('/Applications/Blender.app/Contents/MacOS/Blender');
+  else candidates.push('/usr/bin/blender', '/usr/local/bin/blender');
+  return candidates.find((p) => { try { return fs.statSync(p).isFile(); } catch (_) { return false; } }) || null;
+}
+function _sendJson(res, status, body) { res.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(body)); }
+function _readJson(req, limit) {
+  return new Promise((resolve, reject) => {
+    const parts = []; let size = 0, tooLarge = false;
+    req.on('data', (part) => { size += part.length; if (size > limit) { tooLarge = true; return; } parts.push(part); });
+    req.on('error', reject);
+    req.on('end', () => {
+      if (tooLarge) return reject(Object.assign(new Error('Request is too large.'), { status: 413 }));
+      try { resolve(JSON.parse(Buffer.concat(parts).toString('utf8') || '{}')); }
+      catch (_) { reject(Object.assign(new Error('Request body must be valid JSON.'), { status: 400 })); }
+    });
+  });
+}
+function _runwayApi(method, route, payload) {
+  const key = _runwayKey();
+  if (!key) return Promise.reject(Object.assign(new Error('Runway API key is not configured on this computer.'), { status: 503 }));
+  const data = payload == null ? '' : JSON.stringify(payload);
+  return new Promise((resolve, reject) => {
+    const request = https.request({ hostname: 'api.dev.runwayml.com', path: route, method,
+      headers: { Authorization: 'Bearer ' + key, 'X-Runway-Version': '2024-11-06', ...(data ? { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(data) } : {}) } }, (response) => {
+      const chunks = []; let size = 0;
+      response.on('data', (chunk) => { size += chunk.length; if (size <= 3_000_000) chunks.push(chunk); });
+      response.on('end', () => {
+        let result = {}; try { result = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}'); } catch (_) {}
+        if (size > 3_000_000) return reject(new Error('Runway response was unexpectedly large.'));
+        if (response.statusCode < 200 || response.statusCode >= 300) return reject(Object.assign(new Error(result.error || result.message || ('Runway returned HTTP ' + response.statusCode)), { status: response.statusCode || 502 }));
+        resolve(result);
+      });
+    });
+    request.on('error', reject); request.setTimeout(45000, () => request.destroy(new Error('Runway request timed out.')));
+    if (data) request.write(data); request.end();
+  });
+}
+async function _saveRunwayOutput(url, taskId) {
+  const output = new URL(url);
+  if (output.protocol !== 'https:') throw new Error('Runway returned an invalid output URL.');
+  const response = await fetch(output);
+  if (!response.ok) throw new Error('Could not download the completed Runway clip.');
+  const bytes = Buffer.from(await response.arrayBuffer());
+  if (!bytes.length || bytes.length > 300_000_000) throw new Error('The generated clip is empty or too large to import.');
+  await fs.promises.mkdir(AIVID_DIR, { recursive: true });
+  const filename = 'runway-' + taskId + '.mp4';
+  await fs.promises.writeFile(path.join(AIVID_DIR, filename), bytes);
+  return filename;
+}
 const BASE_PORT = 8123;
 const MIME = {
   '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
@@ -39,7 +102,7 @@ const MIME = {
   '.txt': 'text/plain', '.md': 'text/markdown',
   '.wav': 'audio/wav', '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.ogg': 'audio/ogg', '.aac': 'audio/aac', '.flac': 'audio/flac',
   '.wasm': 'application/wasm', '.data': 'application/octet-stream',
-  '.tflite': 'application/octet-stream', '.binarypb': 'application/octet-stream',
+  '.tflite': 'application/octet-stream', '.binarypb': 'application/octet-stream', '.blend': 'application/octet-stream',
 };
 const MEDIA_RE = /\.(png|jpe?g|gif|webp|bmp|svg|webm|mp4|mov|m4v|ogv)$/i;
 
@@ -97,6 +160,152 @@ function requestHandler(req, res) {
   if (req.method === 'POST' && rel === '/director') {   // Director -> local model (private dialog rewrite)
     let body = ''; req.on('data', (c) => { body += c; if (body.length > 300000) req.destroy(); });
     req.on('end', () => callLocalModel(body, res));
+    return;
+  }
+
+  if (rel === '/ai-video/status') {
+    const runwayKeySource = process.env.RUNWAYML_API_SECRET ? 'environment' : (_runwayKey() ? 'saved' : 'none');
+    return _sendJson(res, 200, { blender: !!_blenderExe(), runway: runwayKeySource !== 'none', runwayKeySource });
+  }
+  if (rel === '/runway/key' && req.method === 'POST') {
+    (async () => {
+      try {
+        if (process.env.RUNWAYML_API_SECRET) return _sendJson(res, 409, { error: 'The environment key takes priority. Remove RUNWAYML_API_SECRET before saving a different key here.' });
+        if (!safeStorage.isEncryptionAvailable()) return _sendJson(res, 503, { error: 'Secure desktop storage is unavailable, so the key was not saved.' });
+        const config = await _readJson(req, 8000), key = String(config.key || '').trim();
+        if (key.length < 8 || key.length > 2048 || /[\r\n]/.test(key)) return _sendJson(res, 400, { error: 'Enter a valid Runway API key.' });
+        await fs.promises.mkdir(app.getPath('userData'), { recursive: true });
+        await fs.promises.writeFile(_runwayKeyPath(), safeStorage.encryptString(key));
+        _sendJson(res, 200, { ok: true });
+      } catch (error) { _sendJson(res, error.status || 500, { error: error.message || 'Could not save the Runway key securely.' }); }
+    })();
+    return;
+  }
+  if (rel === '/runway/key' && req.method === 'DELETE') {
+    return fs.promises.unlink(_runwayKeyPath()).then(() => _sendJson(res, 200, { ok: true, activeEnvironmentKey: !!process.env.RUNWAYML_API_SECRET })).catch((error) => {
+      if (error.code === 'ENOENT') return _sendJson(res, 200, { ok: true, activeEnvironmentKey: !!process.env.RUNWAYML_API_SECRET });
+      return _sendJson(res, 500, { error: 'Could not remove the saved Runway key.' });
+    });
+  }
+  if (rel === '/blender/render' && req.method === 'POST') {
+    (async () => {
+      let job;
+      try {
+        const config = await _readJson(req, 8_000_000), executable = _blenderExe();
+        if (!executable) return _sendJson(res, 503, { error: 'Blender was not found. Set BLENDER_PATH to blender.exe, then restart Podcast Creator.' });
+        if ([...aiVideoJobs.values()].some((j) => j.provider === 'blender' && (j.status === 'RUNNING' || j.status === 'QUEUED'))) return _sendJson(res, 409, { error: 'Blender is already rendering another clip. Wait for it to finish.' });
+        const prompt = String(config.prompt || '').trim().slice(0, 1200);
+        if (!prompt) return _sendJson(res, 400, { error: 'Describe the scene first.' });
+        const id = randomUUID(), seconds = Math.max(3, Math.min(10, parseInt(config.seconds, 10) || 5));
+        await fs.promises.mkdir(AIVID_DIR, { recursive: true });
+        let imagePath = '';
+        if (config.imageData) {
+          const match = /^data:image\/(png|jpeg|webp);base64,([a-z0-9+/=]+)$/i.exec(String(config.imageData));
+          if (!match) return _sendJson(res, 400, { error: 'Use a PNG, JPEG, or WebP still image.' });
+          const imageBytes = Buffer.from(match[2], 'base64');
+          if (imageBytes.length > 5_000_000) return _sendJson(res, 413, { error: 'The still image must be 5 MB or smaller.' });
+          const ext = match[1].toLowerCase() === 'jpeg' ? 'jpg' : match[1].toLowerCase();
+          imagePath = path.join(AIVID_DIR, 'blender-' + id + '-source.' + ext);
+          await fs.promises.writeFile(imagePath, imageBytes);
+        }
+        const videoName = 'blender-' + id + '.mp4', blendName = 'blender-' + id + '.blend';
+        const configPath = path.join(AIVID_DIR, 'blender-' + id + '.json');
+        const ratios = { '1280:720': [1280, 720], '720:1280': [720, 1280], '960:960': [960, 960] };
+        const renderConfig = {
+          prompt, title: String(config.title || '').trim().slice(0, 64), subtitle: String(config.subtitle || '').trim().slice(0, 72),
+          seconds, palette: ['cinematic', 'warm', 'nature', 'mono', 'playful'].includes(config.palette) ? config.palette : 'cinematic',
+          shape: ['sphere', 'cube', 'torus', 'cone'].includes(config.shape) ? config.shape : 'sphere',
+          ratio: Object.hasOwn(ratios, config.ratio) ? config.ratio : '1280:720', imagePath,
+          videoPath: path.join(AIVID_DIR, videoName), blendPath: path.join(AIVID_DIR, blendName),
+        };
+        await fs.promises.writeFile(configPath, JSON.stringify(renderConfig), 'utf8');
+        const scriptPath = path.join(ROOT, 'tools', 'blender', 'ai_motion_graphic.py');
+        if (!fs.existsSync(scriptPath)) throw new Error('The Blender animation script is missing.');
+        job = { id, provider: 'blender', status: 'RUNNING', createdAt: Date.now(), progress: 'Rendering an editable Blender scene and MP4…', videoName, blendName, configPath, imagePath };
+        aiVideoJobs.set(id, job);
+        const child = spawn(executable, ['--background', '--python', scriptPath, '--', configPath], { windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
+        job.child = child;
+        let log = '';
+        const collect = (chunk) => { log = (log + chunk.toString()).slice(-8000); };
+        child.stdout.on('data', collect); child.stderr.on('data', collect);
+        const timeout = setTimeout(() => { if (job.status === 'RUNNING') { job.progress = 'Stopping Blender after the 15 minute render limit.'; child.kill(); } }, 900_000);
+        child.on('error', (error) => { clearTimeout(timeout); job.status = 'FAILED'; job.error = 'Could not start Blender: ' + error.message; });
+        child.on('close', async (code) => {
+          clearTimeout(timeout);
+          try { await fs.promises.unlink(configPath); } catch (_) {}
+          if (imagePath) { try { await fs.promises.unlink(imagePath); } catch (_) {} }
+          if (job.status === 'FAILED') return;
+          if (code === 0 && fs.existsSync(path.join(AIVID_DIR, videoName)) && fs.existsSync(path.join(AIVID_DIR, blendName))) {
+            job.status = 'SUCCEEDED'; job.progress = 'Ready to add to the timeline.'; job.videoUrl = '/generated/' + videoName; job.blendUrl = '/generated/' + blendName;
+          } else {
+            job.status = 'FAILED'; job.error = (log.match(/(?:Error|Exception|failed).*/i) || [])[0] || ('Blender exited with code ' + code + '.');
+          }
+          delete job.child; delete job.configPath; delete job.imagePath;
+        });
+        _sendJson(res, 202, { id, status: job.status, progress: job.progress });
+      } catch (error) {
+        _sendJson(res, error.status || 500, { error: error.message || 'Could not start the Blender render.' });
+      }
+    })();
+    return;
+  }
+  if (rel === '/blender/job' && req.method === 'GET') {
+    const id = u.searchParams.get('id') || '', job = aiVideoJobs.get(id);
+    if (!job || job.provider !== 'blender') return _sendJson(res, 404, { error: 'Blender render not found.' });
+    return _sendJson(res, 200, { id, status: job.status, progress: job.progress, videoUrl: job.videoUrl, blendUrl: job.blendUrl, error: job.error });
+  }
+  if (rel === '/runway/generate' && req.method === 'POST') {
+    (async () => {
+      try {
+        const config = await _readJson(req, 8_000_000);
+        const prompt = String(config.prompt || '').trim().slice(0, 1000), model = String(config.model || 'gen4.5');
+        if (!prompt) return _sendJson(res, 400, { error: 'Describe the scene first.' });
+        if (!Object.hasOwn(RUNWAY_MODELS, model)) return _sendJson(res, 400, { error: 'Choose one of the supported Runway models.' });
+        const duration = Math.max(5, Math.min(10, parseInt(config.seconds, 10) || 5));
+        let ratio = ['1280:720', '720:1280', '960:960'].includes(config.ratio) ? config.ratio : '1280:720';
+        const hasImage = !!config.imageData || config.hasImage === true;
+        if (model === 'gen4.5' && ratio === '960:960' && !hasImage) return _sendJson(res, 400, { error: 'Runway Gen-4.5 needs an image to make a square clip. Choose a landscape or portrait frame, or use an image.' });
+        if (model === 'kling_4_flash' && hasImage) ratio = 'auto_720p'; // Kling keeps the first-frame image's aspect ratio.
+        const estimatedUsd = Math.round(RUNWAY_MODELS[model] * duration * 100) / 100;
+        if (config.confirmedPaid !== true) return _sendJson(res, 402, { error: 'This generation uses paid Runway credits.', estimatedUsd, model, seconds: duration });
+        const payload = { model, promptText: prompt, ratio, duration };
+        let route = '/v1/text_to_video';
+        if (config.imageData) {
+          const dataUri = String(config.imageData);
+          if (!/^data:image\/(png|jpeg|webp);base64,[a-z0-9+/=]+$/i.test(dataUri) || dataUri.length > 5_100_000) return _sendJson(res, 400, { error: 'Use a PNG, JPEG, or WebP still image no larger than 3.7 MB for Runway.' });
+          payload.promptImage = [{ uri: dataUri, position: 'first' }]; route = '/v1/image_to_video';
+        }
+        const task = await _runwayApi('POST', route, payload);
+        if (!task.id) return _sendJson(res, 502, { error: 'Runway did not return a task ID.' });
+        aiVideoJobs.set(task.id, { id: task.id, provider: 'runway', status: task.status || 'PENDING', createdAt: Date.now(), lastPoll: 0, estimatedCost: task.estimatedCost, model, estimatedUsd });
+        return _sendJson(res, 202, { id: task.id, status: task.status || 'PENDING', estimatedCost: task.estimatedCost, estimatedUsd, model });
+      } catch (error) {
+        _sendJson(res, error.status || 502, { error: error.message || 'Runway generation could not start.' });
+      }
+    })();
+    return;
+  }
+  if (rel === '/runway/job' && req.method === 'GET') {
+    (async () => {
+      const id = u.searchParams.get('id') || '', job = aiVideoJobs.get(id);
+      if (!job || job.provider !== 'runway') return _sendJson(res, 404, { error: 'Runway task not found.' });
+      if (job.status === 'SUCCEEDED' || job.status === 'FAILED' || Date.now() - job.lastPoll < 5000) return _sendJson(res, 200, { id, status: job.status, videoUrl: job.videoUrl, error: job.error, estimatedUsd: job.estimatedUsd });
+      job.lastPoll = Date.now();
+      try {
+        const task = await _runwayApi('GET', '/v1/tasks/' + encodeURIComponent(id));
+        job.status = task.status || job.status;
+        if (job.status === 'SUCCEEDED' && Array.isArray(task.output) && task.output[0]) {
+          job.progress = 'Downloading the generated clip to this computer…';
+          job.videoName = await _saveRunwayOutput(task.output[0], id);
+          job.videoUrl = '/generated/' + job.videoName;
+        } else if (job.status === 'FAILED' || job.status === 'CANCELED') {
+          job.error = task.failure || task.failureCode || ('Runway task ' + job.status.toLowerCase() + '.');
+        }
+        return _sendJson(res, 200, { id, status: job.status, progress: job.progress, videoUrl: job.videoUrl, error: job.error, estimatedUsd: job.estimatedUsd });
+      } catch (error) {
+        return _sendJson(res, error.status || 502, { id, status: job.status, error: error.message || 'Could not check the Runway task.' });
+      }
+    })();
     return;
   }
 
@@ -230,6 +439,26 @@ function requestHandler(req, res) {
       if (err) { res.writeHead(404); return res.end('not found'); }
       res.writeHead(200, { 'Content-Type': MIME[path.extname(fp).toLowerCase()] || 'application/octet-stream' });
       res.end(buf);
+    });
+  }
+
+  if (rel.startsWith('/generated/')) {
+    const name = path.basename(rel.slice('/generated/'.length));
+    if (!/^(?:blender|runway)-[0-9a-f-]+\.(?:mp4|blend)$/i.test(name)) { res.writeHead(403); return res.end('forbidden'); }
+    const fp = path.join(AIVID_DIR, name);
+    return fs.stat(fp, (error, stat) => {
+      if (error || !stat.isFile()) { res.writeHead(404); return res.end('not found'); }
+      const type = MIME[path.extname(name).toLowerCase()] || 'application/octet-stream';
+      const range = /\.mp4$/i.test(name) && /^bytes=(\d*)-(\d*)$/.exec(String(req.headers.range || ''));
+      if (range) {
+        const start = range[1] ? Number(range[1]) : Math.max(0, stat.size - Number(range[2] || 0));
+        const end = range[2] ? Math.min(stat.size - 1, Number(range[2])) : stat.size - 1;
+        if (start > end || start >= stat.size) { res.writeHead(416, { 'Content-Range': 'bytes */' + stat.size }); return res.end(); }
+        res.writeHead(206, { 'Content-Type': type, 'Accept-Ranges': 'bytes', 'Content-Range': 'bytes ' + start + '-' + end + '/' + stat.size, 'Content-Length': end - start + 1, 'Cache-Control': 'no-store' });
+        return fs.createReadStream(fp, { start, end }).pipe(res);
+      }
+      res.writeHead(200, { 'Content-Type': type, 'Content-Length': stat.size, 'Accept-Ranges': 'bytes', 'Cache-Control': 'no-store' });
+      fs.createReadStream(fp).pipe(res);
     });
   }
 

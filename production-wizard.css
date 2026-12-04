@@ -1,0 +1,101 @@
+.pw-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 12000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(2, 7, 15, .82);
+  backdrop-filter: blur(10px);
+}
+.pw-overlay.open { display: flex; }
+body.pw-open { overflow: hidden; }
+.pw-dialog {
+  width: min(760px, 100%);
+  max-height: min(840px, calc(100dvh - 36px));
+  overflow: auto;
+  padding: clamp(18px, 4vw, 30px);
+  border: 1px solid #2d6591;
+  border-radius: 18px;
+  color: #eaf5ff;
+  background: linear-gradient(155deg, #102843, #0a1526 68%);
+  box-shadow: 0 24px 90px rgba(0,0,0,.65), inset 0 1px rgba(210,240,255,.12);
+}
+.pw-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.pw-kicker, .pw-section-label { color: #7cf3ff; font-size: 10px; font-weight: 800; letter-spacing: 1.6px; }
+.pw-head h2 { margin: 7px 0 3px; font-size: clamp(23px, 4vw, 30px); }
+.pw-head p { margin: 0; color: #adc4dc; line-height: 1.5; }
+.pw-close { flex: 0 0 auto; width: 36px; height: 36px; padding: 0; font-size: 24px; line-height: 1; }
+.pw-progress { height: 4px; margin: 20px 0 18px; overflow: hidden; border-radius: 3px; background: #162f49; }
+.pw-progress span { display: block; width: 50%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #39a0ff, #7cf3ff); transition: width .2s ease; }
+.pw-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.pw-choice {
+  display: grid;
+  grid-template-columns: 38px 1fr;
+  align-content: start;
+  gap: 2px 10px;
+  min-height: 92px;
+  padding: 14px;
+  text-align: left;
+  border: 1px solid #294969 !important;
+  border-radius: 12px;
+  background: rgba(9, 22, 38, .82) !important;
+}
+.pw-choice > span { grid-row: span 2; font-size: 25px; line-height: 1.2; }
+.pw-choice b { font-size: 14px; }
+.pw-choice small { color: #a9bed2; font-size: 12px; line-height: 1.4; }
+.pw-choice.selected, .pw-toggle button.selected { border-color: #7cf3ff !important; background: rgba(26, 77, 112, .78) !important; box-shadow: 0 0 0 1px rgba(124,243,255,.35) !important; }
+.pw-choice:disabled { opacity: .48; cursor: not-allowed; }
+.pw-choice:focus-visible, .pw-close:focus-visible, .pw-foot button:focus-visible, .pw-toggle button:focus-visible { outline: 2px solid #7cf3ff; outline-offset: 2px; }
+.pw-start-grid .pw-choice { min-height: 78px; }
+.pw-topic { margin-top: 14px; }
+.pw-topic label { display: block; margin-bottom: 6px; color: #b8d2e9; font-weight: 700; }
+.pw-topic input { width: 100%; min-height: 42px; padding: 9px 11px; border-radius: 8px; }
+.pw-prompter { margin-top: 16px; padding: 13px; border: 1px solid #294969; border-radius: 11px; background: rgba(8, 20, 34, .7); }
+.pw-toggle { display: flex; gap: 8px; margin-top: 8px; }
+.pw-toggle button { flex: 1; min-height: 40px; }
+.pw-prompter p, .pw-note { margin: 9px 0 0; color: #a9bed2; font-size: 12px; line-height: 1.55; }
+.pw-note { min-height: 18px; }
+.pw-foot { display: flex; align-items: center; gap: 10px; margin-top: 20px; padding-top: 14px; border-top: 1px solid rgba(124,243,255,.13); }
+.pw-foot #pwStepLabel { flex: 1; color: #91aac2; text-align: center; font-size: 12px; }
+.pw-foot button[disabled] { opacity: .45; cursor: not-allowed; }
+.pw-inline-setting { display: flex; align-items: center; gap: 10px; margin: 7px 0; color: #a9bed2; font-size: 12px; }
+.pw-inline-setting select { width: auto; min-width: 205px; }
+#newProjectBtn { white-space: nowrap; }
+@media (max-width: 620px) {
+  #newProjectBtn { padding: 7px 9px; font-size: 12px; }
+  .pw-overlay { padding: 9px; }
+  .pw-dialog { max-height: calc(100dvh - 18px); padding: 17px; border-radius: 14px; }
+  .pw-grid { grid-template-columns: 1fr; gap: 7px; }
+  .pw-choice { min-height: 72px; padding: 11px; }
+  .pw-toggle { flex-direction: column; }
+  .pw-foot { flex-wrap: wrap; }
+  .pw-foot #pwStepLabel { order: 3; flex: 1 0 100%; }
+}
+
+/* Traditional mode is a wrapped, vertical reading column. The current word is
+   held near the middle of the band while the words before it move upward. */
+#prompter.traditional {
+  top: 0;
+  height: 70%;
+  max-height: none;
+  min-height: 0;
+  padding: 0;
+  background: linear-gradient(180deg, rgba(4,8,14,.94), rgba(4,8,14,.7) 76%, rgba(4,8,14,0));
+  -webkit-mask-image: linear-gradient(180deg, #000, #000 78%, transparent);
+  mask-image: linear-gradient(180deg, #000, #000 78%, transparent);
+}
+#prompter.traditional #pscroll {
+  top: 0;
+  left: 8%;
+  width: 84%;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.3;
+  transform: translateY(0);
+}
+#prompter.traditional #pscroll .w { display: inline-block; padding: 0 .16em; }
+html.phone #prompter.traditional { top: 30%; height: 42%; padding: 0; }
+html.phone #prompter.traditional #pscroll { top: 50%; left: 5%; width: 90%; margin-top: 0; line-height: 1.45; }
+html.phone.wide #prompter.traditional { top: 24%; height: 52%; }

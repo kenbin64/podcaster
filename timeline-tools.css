@@ -1,0 +1,53 @@
+.mtlbar #mtlAtF { width: 78px; }
+.mtlbar #mtlRangeTrType { width: auto; min-width: 92px; }
+.mtl-range-help { margin: 4px 0 7px; color: #7f9bbd; font-size: 11px; line-height: 1.4; }
+.mtldope {
+  margin: 10px 0;
+  padding: 9px;
+  border: 1px solid #1d4467;
+  border-radius: 9px;
+  background: linear-gradient(160deg, #0d1b2d, #091321);
+}
+.mtldope-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 7px; }
+.mtldope-head > div:first-child { display: grid; gap: 2px; }
+.mtldope-head b { color: #cfe6ff; font-size: 12px; }
+.mtldope-head span { color: #809bb6; font-size: 10px; }
+.mtldope-buttons { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; }
+.mtldope-buttons button { padding: 5px 8px; font-size: 11px; }
+#mtlDopesheet { position: relative; min-width: 260px; }
+.mtldope-empty { padding: 12px 8px; color: #7189a1; font-size: 11px; }
+.mtldope-ruler { position: relative; height: 17px; margin-left: 96px; color: #7189a1; font-size: 9px; }
+.mtldope-ruler span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
+.mtldope-row { display: grid; grid-template-columns: 90px minmax(140px, 1fr); gap: 6px; align-items: center; min-height: 25px; }
+.mtldope-label { overflow: hidden; color: #b4c6d9; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+.mtldope-lane { position: relative; height: 22px; border: 1px solid #1b3047; border-radius: 3px; background-color: #08111d; cursor: crosshair; }
+.mtldope-lane::before { position: absolute; inset: 0; content: ""; pointer-events: none; background-image: linear-gradient(to right, rgba(123,166,205,.12) 1px, transparent 1px); background-size: var(--mtl-tick, 16.666%) 100%; }
+.mtldope-key { position: absolute; z-index: 2; top: 50%; width: 11px; height: 11px; min-height: 0 !important; padding: 0 !important; border: 1px solid #d5fbff !important; border-radius: 2px !important; background: #39a0ff !important; transform: translate(-50%, -50%) rotate(45deg); cursor: grab; box-shadow: 0 0 7px rgba(124,243,255,.45) !important; }
+.mtldope-key:hover, .mtldope-key:focus-visible { background: #7cf3ff !important; outline: 1px solid #fff; outline-offset: 2px; }
+.mtldope-needle { position: absolute; z-index: 1; top: 0; bottom: 0; width: 2px; background: #ff5a7a; pointer-events: none; box-shadow: 0 0 5px #ff5a7a; }
+.mtldope-selected { color: #7cf3ff; }
+.mtltimelinepane .mtllabel { flex-basis: 166px; min-width: 0; gap: 4px; }
+.mtlchannel-name { flex: 1 1 auto; min-width: 32px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mtl-channel-tools { display: inline-flex; flex: none; align-items: center; gap: 3px; }
+.mtllabel .mtl-channel-tools button { width: 22px; height: 22px; padding: 0; border: 1px solid #2b5f84; border-radius: 5px; background: #13324a; color: #cfe6ff; font-size: 14px; line-height: 1; }
+.mtllabel .mtl-channel-tools label { display: inline-flex; align-items: center; gap: 2px; color: #a9c0d7; font-size: 9px; white-space: nowrap; }
+.mtllabel .mtl-channel-tools input[type="checkbox"] { width: 13px; height: 13px; margin: 0; accent-color: #6ee7a8; }
+.mtllabel .mtl-channel-tools input[type="file"] { display: none; }
+.mtl-track-dialog { width: min(440px, calc(100vw - 28px)); padding: 20px; border: 1px solid #315677; border-radius: 12px; background: #0b1524; color: #eaf5ff; box-shadow: 0 18px 54px #000b; }
+.mtl-track-dialog::backdrop { background: #020611c9; }
+.mtl-track-dialog h2 { margin: 0 0 6px; font-size: 18px; }
+.mtl-track-dialog p { margin: 0 0 14px; color: #9aaec4; font-size: 12px; }
+.mtl-track-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+.mtl-track-dialog button { min-height: 42px; padding: 8px 11px; border: 1px solid #315677; border-radius: 7px; background: #142c43; color: #dff1ff; font: 600 13px system-ui, sans-serif; cursor: pointer; }
+.mtl-track-dialog button:hover { background: #1b405d; }
+.mtl-track-dialog button[data-track-cancel] { min-height: 34px; background: transparent; color: #a9b8cb; }
+@media (max-width: 700px) {
+  .mtldope { padding: 7px; }
+  .mtldope-buttons { width: 100%; }
+  .mtldope-buttons button { flex: 1 1 auto; }
+  .mtldope-row { grid-template-columns: 74px minmax(110px, 1fr); gap: 4px; }
+  .mtldope-ruler { margin-left: 78px; }
+  .mtltimelinepane .mtlrow { flex-direction: column; align-items: stretch; gap: 3px; }
+  .mtltimelinepane .mtllabel { flex-basis: auto; width: 100%; }
+  .mtltimelinepane .mtllane { width: 100%; min-width: 0; }
+}

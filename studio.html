@@ -3,6 +3,9 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" type="image/svg+xml" href="assets/podcast-favicon.svg" />
+  <link rel="stylesheet" href="production-wizard.css?v=20261203" />
+  <link rel="stylesheet" href="timeline-tools.css" />
   <title>ButterflyFx Podcast Creator</title>
   <style>
     :root { color-scheme: dark; }
@@ -29,8 +32,13 @@
     .brandbar .tag { color:#7f9bbd; font-size:12px; }
 
     /* Stage: the composited preview + the teleprompter overlay (overlay is NOT recorded) */
-    #stage { position: relative; background: #000; border-radius: 12px; overflow: hidden; aspect-ratio: 16/9; }
+    #stage { position: relative; width: 100%; max-width: none; margin: 0; background: #000; border-radius: 12px; overflow: hidden; aspect-ratio: 16/9; }
     #cv { width: 100%; height: 100%; display: block; }
+    #previewControls { position:relative;z-index:10;display:flex;flex-wrap:wrap;gap:6px;width:100%;max-width:none;margin:8px 0 0;padding:0;background:transparent;border:0;border-radius:0; }
+    #previewControls .preview-toggle { padding:5px 9px;font-size:11px; }
+    #previewControls .preview-toggle.on { background:linear-gradient(180deg,#246d68,#124843) !important;border-color:#55d6c6 !important;color:#eafffb !important; }
+    #previewControls .preview-blank { color:#9aa6bd !important; }
+    #stage.preview-blank #vmcue { display:none !important; }
     #coach { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: .55; z-index: 1; }
     #coach.off { display: none; }
     .meter { height: 10px; background: #0a121c; border: 1px solid #24405e; border-radius: 6px; overflow: hidden; margin: 2px 0 6px; }
@@ -42,13 +50,13 @@
     #vmcue.bad { background: rgba(200,50,70,.92); color: #fff; }
     /* Marquee hugs the very top so the read line sits right under a laptop's
        top-bezel camera — your eyes stay on the lens, not down on the monitor. */
-    #prompter { position: absolute; left: 0; right: 0; top: 0; height: 28%; overflow: hidden;
+    #prompter { position: absolute; left: 0; right: 0; top: 0; height: 36%; min-height: 150px; max-height: 220px; overflow: hidden;
       background: linear-gradient(180deg, rgba(4,8,14,.96), rgba(4,8,14,.5) 60%, rgba(4,8,14,0));
       padding: 30px 0 6px; pointer-events: none;
       -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
       mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
     #prompter.hidden { display: none; }
-    #pscroll { will-change: transform; white-space: nowrap; position: absolute; top: 56px; left: 0;
+    #pscroll { will-change: transform; white-space: nowrap; position: absolute; top: calc(50% - .6em); left: 0; line-height: 1.2;
       font-weight: 700; color: rgba(234,246,255,0.42); text-shadow: 0 2px 8px #000; }
     #pscroll .w { padding: 0 0.30em; transition: color .12s ease, opacity .12s ease; }
     #pscroll .w.cur { color: #00ffee; opacity: 1; }
@@ -195,6 +203,54 @@
       </div>
     </div>
   </div>
+  <div id="productionWizard" class="pw-overlay" aria-hidden="true">
+    <section class="pw-dialog" role="dialog" aria-modal="true" aria-labelledby="pwTitle">
+      <header class="pw-head">
+        <div>
+          <div class="pw-kicker">BUTTERFLYFX · NEW PROJECT</div>
+          <h2 id="pwTitle">What are you making?</h2>
+          <p id="pwSubTitle">Pick a starting point. You can change direction any time.</p>
+        </div>
+        <button class="pw-close" id="pwClose" type="button" aria-label="Close setup">×</button>
+      </header>
+      <div class="pw-progress" aria-label="Setup progress"><span id="pwProgressFill"></span></div>
+      <div id="pwStepOne" class="pw-step">
+        <div class="pw-grid" id="pwTypeChoices">
+          <button class="pw-choice" type="button" data-project="podcast"><span>🎙️</span><b>Record a podcast</b><small>Talk to camera with a script or notes.</small></button>
+          <button class="pw-choice" type="button" data-project="prerecorded"><span>📼</span><b>Use a prerecorded podcast</b><small>Bring in a video, audio file or saved project.</small></button>
+          <button class="pw-choice" type="button" data-project="script"><span>📝</span><b>Build a script</b><small>Write it, get a local AI draft or load a prepared example.</small></button>
+          <button class="pw-choice" type="button" data-project="movie"><span>🎬</span><b>Film a movie or interview</b><small>Record scenes and keep the takes you like.</small></button>
+          <button class="pw-choice" type="button" data-project="video"><span>✂️</span><b>Edit or assemble a video</b><small>Combine clips, images, titles and music.</small></button>
+          <button class="pw-choice" type="button" data-project="animation"><span>✨</span><b>Make an animation</b><small>Build with assets, effects or local AI tools.</small></button>
+          <button class="pw-choice" type="button" data-project="3d"><span>🧊</span><b>Add 3D graphics</b><small>Bring GLB or glTF models into a video project.</small></button>
+        </div>
+        <p id="pwDeviceNote" class="pw-note" hidden>Phone filming uses the camera on this phone. Animation and 3D editing need the desktop studio layout.</p>
+      </div>
+      <div id="pwStepTwo" class="pw-step" hidden>
+        <div class="pw-section-label">CHOOSE HOW TO START</div>
+        <div class="pw-grid pw-start-grid" id="pwStartChoices"></div>
+        <div id="pwTopicWrap" class="pw-topic" hidden>
+          <label for="pwTopic">What is it about?</label>
+          <input id="pwTopic" type="text" maxlength="500" placeholder="Add a topic or a short brief">
+        </div>
+        <div id="pwPrompterWrap" class="pw-prompter" hidden>
+          <div class="pw-section-label">TELEPROMPTER STYLE</div>
+          <div class="pw-toggle" role="group" aria-label="Teleprompter layout">
+            <button type="button" data-prompter="marquee">↔ Marquee under camera</button>
+            <button type="button" data-prompter="traditional">↕ Traditional scroll</button>
+          </div>
+          <p>The camera and microphone are only started when you choose Enable camera in the studio. On a phone, open the studio on the phone; on a computer, choose your webcam.</p>
+        </div>
+        <div id="pwCapability" class="pw-note" aria-live="polite"></div>
+      </div>
+      <footer class="pw-foot">
+        <button id="pwBack" type="button">← Back</button>
+        <span id="pwStepLabel">Step 1 of 2</span>
+        <button id="pwNext" type="button" class="primary" disabled>Continue →</button>
+        <button id="pwStart" type="button" class="primary" hidden>Open this workspace →</button>
+      </footer>
+    </section>
+  </div>
   <div class="brandbar">
     <svg class="mark" viewBox="0 0 100 100" aria-hidden="true">
       <defs><linearGradient id="bw" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7fd4ff"/><stop offset="1" stop-color="#3ddc84"/></linearGradient></defs>
@@ -211,6 +267,7 @@
     <span class="tag">record live or over a prerecorded clip · teleprompter · editor · transitions · asset studio</span>
     <div style="margin-left:auto;display:flex;align-items:center;gap:8px;">
       <span id="evalChip" style="color:#ffcf6b;font-weight:700;font-size:12px;">Evaluation copy</span>
+      <button id="newProjectBtn" class="primary" type="button" title="Choose a simple guided starting point">＋ New project</button>
       <button id="tlFull" title="Switch between the simple timeline editor and the full studio (all tools and tabs)">⚙ Full studio</button>
       <button id="setupBtn" style="margin-left:8px;background:#16202c;border:1px solid #2a3b4d;color:#9aa6bd;border-radius:7px;padding:4px 10px;font-size:12px;cursor:pointer;">⚙ Setup</button>
     </div>
@@ -237,7 +294,7 @@
     /* centered, not full width unless maximized; stage big enough to read the prompter, timeline sits below */
     .wrap{ max-width:1180px; margin:0 auto; }
     body.maxed .wrap{ max-width:none !important; }
-    #stage{ max-width:980px; margin-left:auto; margin-right:auto; }
+    #stage{ width:100%; max-width:none; margin-left:0; margin-right:0; }
     body.maxed #stage{ max-width:none; }
     /* the 5 tabs REPLACE the old footer nav; record transport + marquee are Podcast only */
     body.sectioned #footerTabs{ display:none !important; }
@@ -247,9 +304,11 @@
     body.sectioned:not([data-section="podcast"]) #timeline,
     body.sectioned:not([data-section="podcast"]) #topMarquee{ display:none !important; }
     /* keep the stage big enough for the teleprompter but short enough that the timeline shows below on one screen */
-    body.sectioned #stage{ max-height:52vh; }
-    body.sectioned #stage canvas{ max-height:52vh; height:auto; width:100%; object-fit:contain; }
-    body.maxed #stage{ max-height:70vh; }
+    body.sectioned #stage{ max-height:none; }
+    body.sectioned #stage canvas{ width:100%; height:100%; object-fit:contain; }
+    body.maxed #stage{ max-height:none; }
+    html.phone body.sectioned #stage{ width:min(100%, calc(74dvh * 9 / 16)); max-width:none; margin-left:auto; margin-right:auto; }
+    html.phone.wide body.sectioned #stage{ width:min(100%, calc(78dvh * 16 / 9)); }
     @media (max-width:760px){
       .studio-tab[data-tab="music"], .studio-tab[data-tab="animation"], .studio-tab[data-tab="3d"], #studioMax{ display:none !important; }
       .studio-tab span{ display:none; } .studio-tab{ padding:8px 14px; font-size:16px; } #studioTabs{ gap:5px; padding:6px; }
@@ -290,11 +349,18 @@
             addEventListener('orientationchange', () => setTimeout(window.applyStageShape, 250));
           })();
         </script>
-        <div id="vmcue">listening…</div>
-        <div id="prompter"><div id="lens"></div><div id="camlbl">↑ CAMERA ↑</div><div id="pscroll"></div></div>
+        <div id="vmcue" style="display:none;">listening…</div>
+        <div id="prompter" class="hidden"><div id="lens"></div><div id="camlbl">↑ CAMERA ↑</div><div id="pscroll"></div></div>
         <div id="dirInstruct"></div>
         <div id="director"></div>
         <div id="count"></div>
+      </div>
+      <div id="previewControls" role="group" aria-label="Video preview layers">
+        <button id="previewFaceBtn" class="preview-toggle" type="button" aria-pressed="false">Face: Off</button>
+        <button id="previewMicBtn" class="preview-toggle" type="button" aria-pressed="false">Mic: Off</button>
+        <button id="previewPromptBtn" class="preview-toggle" type="button" aria-pressed="false">Teleprompter: Off</button>
+        <button id="previewCameraBtn" class="preview-toggle" type="button" aria-pressed="false" title="Show the enabled camera feed with framing guides. Enable the camera in Setup first.">Camera reference: Off</button>
+        <button id="previewBlankBtn" class="preview-toggle preview-blank" type="button" title="Turn off the preview layers and return to a blank screen.">Blank screen</button>
       </div>
       <!-- Record the current Director scene, right under the screen so you never lose sight of it -->
       <div class="btns" style="margin-top:12px;">
@@ -334,18 +400,23 @@
         .tlrec{background:#7a1f2b !important;border-color:#b2384a !important;color:#ffd7dd !important;}
         .tlrec:hover{background:#9a2838 !important;}
         .mtlbin{display:flex;gap:6px;flex-wrap:wrap;min-height:26px;margin-bottom:8px;padding:5px;background:#070b12;border:1px dashed #243049;border-radius:7px;}
-        .mtlworkspace{display:grid;grid-template-columns:minmax(200px,clamp(210px,23vw,280px)) minmax(0,1fr);gap:10px;align-items:start;margin:8px 0 10px;}
+        .mtlworkspace{display:flex;flex-direction:column;gap:10px;margin:8px 0 10px;}
         .mtlassetpane,.mtltimelinepane{min-width:0;border:1px solid #1d4467;border-radius:9px;background:#081321;padding:8px;}
-        .mtlassetpane{position:sticky;top:68px;max-height:calc(100dvh - 84px);overflow:auto;}
-        .mtltimelinepane{position:sticky;top:68px;max-height:calc(100dvh - 84px);overflow:auto;}
+        .mtlassetpane{position:static;max-height:none;overflow:visible;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"head head" "folders folders" "bin bin" "trans fx";gap:7px 12px;align-items:start;}
+        .mtltimelinepane{position:static;max-height:none;overflow:visible;width:100%;}
+        .mtlassetpane>.mtlpanetitle{grid-area:head;margin-bottom:0;}
+        .mtlassetpane>.mtlfolders{grid-area:folders;margin-bottom:0;}
+        .mtlassetpane>#mtlBin{grid-area:bin;max-height:190px;min-height:58px;margin-bottom:0;}
+        .mtlassetpane>#mtlTrans{grid-area:trans;}
+        .mtlassetpane>#mtlFx{grid-area:fx;}
         .mtlpanetitle{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 7px;color:#cfe6ff;font-size:12px;}
         .mtlpanetitle span{color:#7892ad;font-size:10px;font-weight:400;text-align:right;}
-        .mtlassetpane #mtlBin{max-height:min(28vh,260px);min-height:72px;overflow:auto;align-content:flex-start;}
+        .mtlassetpane #mtlBin{overflow:auto;align-content:flex-start;}
         .mtlassetpane #mtlTrans,.mtlassetpane #mtlFx{align-content:flex-start;margin-top:8px;}
         .mtlassetpane #mtlTrans>span:first-child,.mtlassetpane #mtlFx>span:first-child{flex-basis:100%;}
         .mtltimelinepane .mtlrow{min-width:0;}
         .mtltimelinepane .mtllane{min-width:80px;}
-        @media(max-width:900px){.mtlworkspace{grid-template-columns:minmax(0,1fr)}.mtlassetpane,.mtltimelinepane{position:static;max-height:none}.mtlassetpane #mtlBin{max-height:190px}}
+        @media(max-width:700px){.mtlassetpane{grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "folders" "bin" "trans" "fx"}.mtlassetpane #mtlTrans,.mtlassetpane #mtlFx{margin-top:2px}}
         .mtlfolders{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:4px;align-items:center;}
         .mtlfolder{background:#0e1826;color:#9fc6ea;border:1px solid #284a6b;border-radius:6px 6px 0 0;padding:3px 10px;font-size:11px;cursor:pointer;font-weight:600;}
         .mtlfolder.on{background:#17344e;color:#eaf5ff;border-bottom-color:#17344e;}
@@ -384,11 +455,9 @@
         .fxchip:hover{filter:brightness(1.2);}
         .mtlclip.dragover{outline:2px solid #b79be6;}
         .mtlclip.sel{outline:2px solid #7cf3ff;outline-offset:1px;}
-        #mtlPrev{touch-action:none;}
         #mtlTracks{position:relative;}
         .mtlneedle{position:absolute;top:0;bottom:0;width:2px;background:#ff5a7a;pointer-events:none;z-index:6;box-shadow:0 0 5px #ff5a7a;}
         .mtlsel{position:absolute;top:0;bottom:0;background:rgba(124,243,255,0.13);border-left:1px solid #7cf3ff;border-right:1px solid #7cf3ff;pointer-events:none;z-index:5;}
-        #mtlPrev{display:none;width:100%;aspect-ratio:16/9;background:#000;border-radius:8px;margin-bottom:8px;}
         .mtlbar input[type=number]{width:62px;background:#0e0a18;color:#fff;border:1px solid rgba(255,255,255,0.18);border-radius:6px;padding:3px 5px;font-size:11px;}
         .mtlbar .ro{color:#7cf3ff;font-weight:700;font-size:11px;min-width:64px;}
         .mtllabel .ord{display:flex;flex-direction:column;line-height:0.8;}
@@ -419,26 +488,36 @@
           <label class="mtlupload">+ Add media<input type="file" id="mtlFile" accept="image/*,audio/*,video/*,.svg,.glb,.gltf,.txt" multiple></label>
           <label style="font-size:11px;color:#9aa6bd;display:inline-flex;align-items:center;gap:4px;" title="On: an upload goes straight onto the timeline (video/image on the Video track, audio on the Music track). Off: it just lands in the bin to drag over yourself."><input type="checkbox" id="mtlDirect"> ⤓ straight to timeline</label>
           <button id="mtlAddText" type="button">+ Text</button>
-          <select id="mtlAddTrack" title="Add a channel of this type (any media can still go on any channel)"><option value="">＋ Channel…</option><option value="Music">🎵 Music</option><option value="Movie">🎬 Movie</option><option value="Images">🖼 Images</option></select>
+          <button id="mtlAddTrack" type="button" title="Add a timeline channel">＋ Add track</button>
           <button id="mtlMusicDaw" type="button" title="Open the full Music Studio — the multi-track DAW with separate instrument, voice and recording tracks. Make your music there, export a mix, then add it to the Music channel here.">🎵 Music Studio ↗</button>
           <span class="tlxport">
             <button id="mtlRewind" type="button" title="Send the needle back to the start">⏮</button>
             <button id="mtlPlay" type="button" title="Play or pause the timeline from the needle">▶ Play</button>
             <button id="mtlRec" type="button" class="tlrec" title="Record a take from your camera onto the timeline (turn your camera on in the preview above first)">● Record</button>
           </span>
-          <button id="mtlMonBtn" type="button" title="Preview monitor: an always-on screen that plays whatever is playing. Drag to move, ✕ to dismiss, this button to bring it back.">🖥 Monitor</button>
-          <button id="mtlPromptBtn" type="button" title="Teleprompter words on the recorded screen. Off = pure timeline (words not burned in, stage prompter hidden). Or put {teleprompter off} in the script.">🅰 Prompter: On</button>
+          <button id="mtlMonBtn" type="button" aria-pressed="false" title="Show or hide the floating preview. Drag its title bar to move it, or its lower-right corner to resize it.">🖥 Monitor: Off</button>
           <span id="mtlTime" class="ro">0:00 · f0</span>
+          <label title="Type a frame number to put the needle on that exact frame">At frame <input id="mtlAtF" type="number" min="0" step="1" value="0"></label>
+          <button id="mtlPrevFrame" type="button" title="Move the needle back exactly one frame">◀ 1f</button>
+          <button id="mtlNextFrame" type="button" title="Move the needle forward exactly one frame">1f ▶</button>
           <label style="font-size:11px;color:#9aa6bd;">In <input id="mtlInF" type="number" min="0" placeholder="frame"></label>
           <label style="font-size:11px;color:#9aa6bd;">Out <input id="mtlOutF" type="number" min="0" placeholder="frame"></label>
           <button id="mtlSplit" type="button">✂ Split at needle</button>
           <button id="mtlDelSel" type="button">🗑 Cut range</button>
+          <select id="mtlRangeTrType" title="Transition to apply at clip edges inside the selected frame range"><option value="fade">Fade</option><option value="dissolve">Dissolve</option><option value="wipe">Wipe</option><option value="slide">Slide</option><option value="zoom">Zoom</option><option value="flash">Flash</option></select>
+          <button id="mtlApplyRangeTr" type="button" title="Apply the chosen transition at clip edges inside the In/Out frame range">Apply to range</button>
           <button id="mtlSceneMark" type="button" title="Mark a scene boundary at the needle. Scenes are blocks you can jump to, cut, or reorder.">🎬 Mark scene</button>
         </div>
-        <div style="color:#5d7a9c;font-size:11px;margin-bottom:6px;">Drag a clip from the bin onto a track. Click a lane to move the needle; drag on a lane to select a range, then Play or Cut it. Channels move up/down (top is front). Clips round-trip to the script as <code>{media|…}</code>.</div>
-        <canvas id="mtlPrev"></canvas>
-        <div class="mtlworkspace" aria-label="Asset tray and timeline">
-          <aside class="mtlassetpane" aria-label="Asset tray">
+        <div style="color:#5d7a9c;font-size:11px;margin-bottom:6px;">Use each channel’s upload button to add media nearby. Turn on Direct to place that upload on the channel at the playhead; otherwise it goes to the asset tray. Higher channels render in front. Click or scrub for an exact frame, drag to select In/Out, then split, cut or apply a transition at clip edges. Right-click an element for opacity, volume, filters and transforms.</div>
+        <p class="mtl-range-help">Select a range by dragging across empty space on a channel, or enter start and end frame numbers in the In and Out fields. Transitions apply to clip edges inside that range.</p>
+        <div class="mtlworkspace" aria-label="Full-width timeline with asset and effects tray below">
+          <section class="mtltimelinepane" aria-label="Timeline">
+            <div class="mtlpanetitle"><b>🎞 Timeline</b><span>Drop · drag to move · edge to trim</span></div>
+            <div id="mtlRuler" class="mtlruler"></div>
+            <div id="mtlSceneStrip" class="mtlscenestrip" data-sect="video"></div>
+            <div id="mtlTracks"></div>
+          </section>
+          <aside class="mtlassetpane" aria-label="Asset tray, transitions and effects">
             <div class="mtlpanetitle"><b>📦 Asset tray</b><span>Drag an item → a lane</span></div>
             <div id="mtlFolders" class="mtlfolders"></div>
             <div id="mtlBin" class="mtlbin"></div>
@@ -453,7 +532,7 @@
               <span class="trchip" draggable="true" data-tr="none">✕ None</span>
             </div>
             <div id="mtlFx" class="mtltrans" data-sect="animation">
-              <span style="color:#9aa6bd;font-size:11px;">Fun pack (drag to a track, or click to add at needle):</span>
+              <span style="color:#9aa6bd;font-size:11px;">Effects (drag to a track, or click to add at needle):</span>
               <span class="fxchip" draggable="true" data-fx="emoji" data-ch="😀">😀</span>
               <span class="fxchip" draggable="true" data-fx="emoji" data-ch="🎉">🎉</span>
               <span class="fxchip" draggable="true" data-fx="emoji" data-ch="❤️">❤️</span>
@@ -472,13 +551,19 @@
               <span class="fxchip" draggable="true" data-fx="burst" data-word="BOOM!">💥 Boom!</span>
             </div>
           </aside>
-          <section class="mtltimelinepane" aria-label="Timeline">
-            <div class="mtlpanetitle"><b>🎞 Timeline</b><span>Drop · drag to move · edge to trim</span></div>
-            <div id="mtlRuler" class="mtlruler"></div>
-            <div id="mtlSceneStrip" class="mtlscenestrip" data-sect="video"></div>
-            <div id="mtlTracks"></div>
-          </section>
         </div>
+        <section class="mtldope" aria-label="Keyframe dope sheet">
+          <div class="mtldope-head">
+            <div><b>◆ Keyframes / Dope sheet</b><span id="mtlKeyClip">Select an image, video, text, animation or audio clip.</span></div>
+            <div class="mtldope-buttons">
+              <button id="mtlKeyPrev" type="button" title="Go to the previous keyframe" disabled>◀ Key</button>
+              <button id="mtlKeyAdd" type="button" title="Add or update all supported properties at the needle" disabled>◆ Add key at frame</button>
+              <button id="mtlKeyDelete" type="button" title="Remove the keyframe at this exact frame" disabled>✕ Delete key</button>
+              <button id="mtlKeyNext" type="button" title="Go to the next keyframe" disabled>Key ▶</button>
+            </div>
+          </div>
+          <div id="mtlDopesheet"><div class="mtldope-empty">Select a clip, move the needle to an exact frame, then add a keyframe. Drag a diamond to retime it.</div></div>
+        </section>
         <div id="mtlSubs" class="mtltrans" data-sect="video">
           <span style="color:#9aa6bd;font-size:11px;">Subtitles from the script:</span>
           <button id="mtlSubsGen" type="button" title="Turn the script into timed caption clips on a Subtitles track (they burn into the recording).">💬 Generate</button>
@@ -487,12 +572,13 @@
           <button id="mtlSubsClear" type="button" title="Remove the generated subtitle clips">✕ Clear</button>
           <span id="mtlSubsLbl" style="color:#5d7a9c;font-size:11px;"></span>
         </div>
-        <div id="mtlAi" class="mtltrans" data-sect="podcast video">
+        <div id="mtlAi" class="mtltrans" data-sect="podcast video animation">
           <span style="color:#9aa6bd;font-size:11px;">AI production:</span>
           <input id="mtlAiBrief" type="text" placeholder="Describe the video (topic, goal, tone)…" style="flex:1;min-width:220px;background:#0a1526;color:#eaf5ff;border:1px solid #1f4870;border-radius:6px;padding:4px 8px;font-size:12px;" spellcheck="false">
-          <button id="mtlAiGo" type="button" title="The local model drafts a full production (script + scenes + title cards) onto the timeline. Nothing leaves the machine.">🤖 Make production</button>
+          <button id="mtlAiGo" type="button" title="The local model drafts a script, visual shot list and title cards. Nothing leaves the machine.">🤖 Plan video + shots</button>
           <span id="mtlAiLbl" style="color:#5d7a9c;font-size:11px;"></span>
         </div>
+        <div class="hint">This makes the storyboard first. Pick a generated scene below, then animate it locally with Blender or generate a short hosted video clip.</div>
         <div id="mtlPub" class="mtltrans" data-sect="video" style="flex-wrap:wrap;">
           <span style="color:#9aa6bd;font-size:11px;">Publish to YouTube:</span>
           <button id="mtlPubFill" type="button" title="Fill the title, description (with chapters from your scenes) and tags from the project">↻ Auto-fill</button>
@@ -527,6 +613,17 @@
           <div id="mtlFaders"></div>
         </div>
       </div>
+      <dialog id="mtlAddTrackDialog" class="mtl-track-dialog" aria-labelledby="mtlAddTrackTitle">
+        <h2 id="mtlAddTrackTitle">Choose a channel type</h2>
+        <p>Tracks work the same way. This label helps keep your project organized.</p>
+        <div class="mtl-track-choices">
+          <button type="button" data-track-choice="Music">🎵 Music</button>
+          <button type="button" data-track-choice="Movie">🎬 Movie</button>
+          <button type="button" data-track-choice="Images">🖼 Images</button>
+          <button type="button" data-track-choice="Text">T Text</button>
+        </div>
+        <button type="button" data-track-cancel>Cancel</button>
+      </dialog>
       <div id="timeline" style="margin-top:10px;"></div>
 
       <!-- Takes: shoot point by point; a clapperboard slates each take -->
@@ -628,7 +725,7 @@
         <div class="hint" id="castStatus"></div>
         <div id="castLines" style="display:grid;gap:4px;margin-top:6px;"></div>
       </div>
-      <div class="panel purple" style="margin-top:12px;">
+      <div class="panel purple" data-sect="animation" style="margin-top:12px;">
         <h2>AI image (local, free)</h2>
         <div class="hint">Make a graphic from a prompt with a local open-source image model (Stable Diffusion via Automatic1111 or Forge on port 7860). Private, on your machine. If it is not running it tells you.</div>
         <input type="text" id="imgPrompt" placeholder="e.g. a brain made of light, minimal, clean" spellcheck="false">
@@ -639,16 +736,35 @@
         <img id="imgOut" alt="" style="display:none;max-width:100%;border-radius:8px;margin-top:8px;">
         <div class="hint" id="imgStatus"></div>
       </div>
-      <div class="panel cyan" style="margin-top:12px;">
-        <h2>AI video (local, frontier)</h2>
-        <div class="hint">Animate an image (image-to-video) or make a clip from text (text-to-video) with a local open-source model (LTX-Video via ComfyUI). This is the heavy frontier: needs a strong GPU, clips are short, quality varies. Free and private. Pick a look, same styles as images.</div>
+      <div class="panel cyan" data-sect="animation" style="margin-top:12px;">
+        <h2>AI video and animation</h2>
+        <div class="hint">Choose a planned shot, create a local AI still if you want, then animate/render it with Blender. Or send the prompt and optional image to a hosted video model.</div>
         <input type="text" id="vidPrompt" placeholder="Describe the motion / scene" spellcheck="false">
         <div class="btns" style="margin-top:6px;align-items:center;flex-wrap:wrap;">
-          <select id="vidStyle" style="width:auto;"><option value="none">Style: none</option><option value="real">Real life</option><option value="cgi">CGI</option><option value="pixar">Pixar-style 3D</option><option value="cartoon">Cartoon (2D)</option><option value="twod">2D illustration</option><option value="threed">3D render</option><option value="pseudo3d">Pseudo-3D (2.5D)</option></select>
-          <label style="margin:0;color:#9aa6bd;font-size:12px;">Image (for image-to-video): <input type="file" id="vidImg" accept="image/*" style="width:auto;display:inline-block;"></label>
-          <button id="vidGen" class="primary">🎞 Generate clip</button>
+          <label>AI scene <select id="vidScene" style="width:auto;min-width:160px;"><option value="">Use the prompt below</option></select></label>
+          <label>Render with <select id="vidProvider" style="width:auto;min-width:215px;"><option value="blender">Blender on this PC (local, free)</option><option value="runway">Runway hosted video (paid)</option><option value="comfyui">ComfyUI / LTX (local workflow)</option></select></label>
+          <label id="vidModelWrap" style="display:none;">Hosted model <select id="vidModel" style="width:auto;"><option value="gen4.5">Runway Gen-4.5</option><option value="kling_4_flash">Kling 4 Flash</option></select></label>
+          <label>Length <select id="vidDuration" style="width:auto;"><option value="5">5 seconds</option><option value="10">10 seconds</option></select></label>
+          <label>Palette <select id="vidPalette" style="width:auto;"><option value="cinematic">Cinematic blue</option><option value="warm">Warm film</option><option value="nature">Nature</option><option value="mono">Monochrome</option><option value="playful">Bright color</option></select></label>
+          <label>Hero shape <select id="vidShape" style="width:auto;"><option value="sphere">Sphere</option><option value="cube">Soft cube</option><option value="torus">Orbit ring</option><option value="cone">Cone</option></select></label>
+          <label>Frame <select id="vidRatio" style="width:auto;"><option value="1280:720">Landscape 16:9</option><option value="720:1280">Portrait 9:16</option><option value="960:960">Square 1:1</option></select></label>
         </div>
+        <div class="btns" style="margin-top:6px;align-items:center;flex-wrap:wrap;">
+          <select id="vidStyle" style="width:auto;"><option value="none">Style: none</option><option value="real">Real life</option><option value="cgi">CGI</option><option value="pixar">Pixar-style 3D</option><option value="cartoon">Cartoon (2D)</option><option value="twod">2D illustration</option><option value="threed">3D render</option><option value="pseudo3d">Pseudo-3D (2.5D)</option></select>
+          <label style="margin:0;color:#9aa6bd;font-size:12px;">Optional image: <input type="file" id="vidImg" accept="image/png,image/jpeg,image/webp" style="width:auto;display:inline-block;"></label>
+          <button id="vidStillGen" type="button" disabled>✨ Create local AI still</button>
+          <button id="vidGen" class="primary">🎞 Generate and add to timeline</button>
+        </div>
+        <img id="vidStillPreview" alt="Local AI still for the selected scene" style="display:none;max-width:100%;max-height:220px;object-fit:contain;border-radius:8px;margin-top:8px;">
+        <div class="hint" id="vidCost">Blender renders stay on this PC. Local AI stills use Automatic1111/Forge if running. Hosted generations need a configured key and cost confirmation.</div>
+        <div class="btns" style="margin-top:6px;align-items:center;flex-wrap:wrap;">
+          <label style="margin:0;color:#9aa6bd;font-size:12px;">Optional Runway API key <input type="password" id="runwayKey" autocomplete="new-password" placeholder="Paste key to enable hosted video" style="width:240px;display:inline-block;"></label>
+          <button id="runwayKeySave" type="button">Save securely on this PC</button>
+          <button id="runwayKeyRemove" type="button">Remove saved key</button>
+        </div>
+        <div class="hint" id="runwayKeyStatus">The key is kept in desktop secure storage. It is used only for a Runway generation you confirm.</div>
         <video id="vidOut" controls playsinline style="display:none;width:100%;border-radius:8px;margin-top:8px;background:#000;"></video>
+        <a id="vidBlendLink" href="#" style="display:none;color:#7cf3ff;font-size:12px;margin-top:6px;">Open the editable Blender project (.blend)</a>
         <div class="hint" id="vidStatus"></div>
       </div>
       <div class="panel green" style="margin-top:12px;">
@@ -664,7 +780,7 @@
         </div>
         <div class="hint">Script cues: <b>{music | warm}</b> sets the mood, <b>{theme | Ken}</b> gives a character/place/event its own recurring motif, <b>{music | off}</b> stops. Intensity also swells at each section.</div>
       </div>
-      <div class="panel gold tl-keep" style="margin-top:12px;">
+      <div class="panel gold tl-keep" data-sect="podcast video music animation 3d" style="margin-top:12px;">
         <h2>Open / save a project or video</h2>
         <div class="hint">Open an existing project or a video to edit, or save your work.</div>
         <div class="btns" style="margin-top:8px;">
@@ -761,7 +877,7 @@
         <label>Blend amount <span id="blendVal">60</span>%</label>
         <div class="range"><input type="range" id="blendAmt" min="0" max="100" value="60"></div>
         <label style="margin-top:10px;">Props</label>
-        <label><input type="checkbox" id="optMic" checked style="width:auto;margin-right:6px;">Microphone</label>
+        <label><input type="checkbox" id="optMic" style="width:auto;margin-right:6px;">Microphone</label>
         <label><input type="checkbox" id="optAir" checked style="width:auto;margin-right:6px;">"ON AIR" sign</label>
         <label><input type="checkbox" id="optPlant" style="width:auto;margin-right:6px;">Plant</label>
         <label><input type="checkbox" id="optArt" style="width:auto;margin-right:6px;">Framed art (your name / logo)</label>
@@ -834,6 +950,9 @@
         <h2>Teleprompter</h2>
         <label>Script (the line scrolls; the word you are speaking stays centered under the lens)</label>
         <textarea id="script" placeholder="Paste your script here."></textarea>
+        <label class="pw-inline-setting">Teleprompter layout
+          <select id="prompterStyleSelect" aria-label="Teleprompter layout"><option value="marquee">Marquee under camera</option><option value="traditional">Traditional vertical scroll</option></select>
+        </label>
         <div class="btns" style="margin-top:6px;align-items:center;">
           <input type="text" id="scriptTopic" placeholder="What you want in it (topic / what to cover)…" style="flex:1;min-width:0;" spellcheck="false">
           <button id="genAI" title="AI writes the whole timeline script from your brief">✨ AI write</button>
@@ -948,7 +1067,7 @@
 
       <div class="panel cyan">
         <h2>Delivery coach (script-driven)</h2>
-        <label><input type="checkbox" id="coachOn" checked style="width:auto;margin-right:6px;">Show coach face (mirror it — not recorded)</label>
+        <label><input type="checkbox" id="coachOn" style="width:auto;margin-right:6px;">Show coach face (mirror it — not recorded)</label>
         <label>Size <span id="csVal">100</span>%</label>
         <div class="range"><input type="range" id="coachSize" min="60" max="180" value="100"></div>
         <label>Opacity <span id="coVal">55</span>%</label>
@@ -1713,8 +1832,45 @@
       ctx.restore();
     }
     window.__transitionActive = () => !!transV;   // for the tests
-    let promptWords = true;   // #8: when false, the script WORDS are not drawn on the recorded frame (pure-timeline mode)
+    let promptWords = false;  // preview layers start off; turn on the teleprompter when you want it
+    let previewCameraOn = false;
+    function drawCameraReferenceGuide(hasCamera) {
+      const W = cv.width, H = cv.height, x = W * 0.08, y = H * 0.08, w = W * 0.84, h = H * 0.84;
+      ctx.save(); ctx.strokeStyle = 'rgba(124,243,255,0.58)'; ctx.lineWidth = Math.max(2, W / 900); ctx.setLineDash([W / 120, W / 180]);
+      ctx.strokeRect(x, y, w, h); ctx.setLineDash([]);
+      ctx.beginPath(); ctx.moveTo(W / 3, y); ctx.lineTo(W / 3, y + h); ctx.moveTo(W * 2 / 3, y); ctx.lineTo(W * 2 / 3, y + h);
+      ctx.moveTo(x, H / 3); ctx.lineTo(x + w, H / 3); ctx.moveTo(x, H * 2 / 3); ctx.lineTo(x + w, H * 2 / 3); ctx.stroke();
+      ctx.fillStyle = '#c9f8ff'; ctx.font = '600 ' + Math.round(H * 0.026) + 'px Segoe UI, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(hasCamera ? 'CAMERA REFERENCE' : 'CAMERA OFF · ENABLE IT IN SETUP', W / 2, H * 0.055); ctx.restore();
+    }
+    function renderIdlePreview() {
+      ctx.globalAlpha = 1; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, cv.width, cv.height);
+      const cameraReady = !!(camStream || (prerecorded && vid.readyState >= 2));
+      if (previewCameraOn) {
+        if (segOn && segmenter && segmenter.hasFrame) drawSegPerson();
+        else if (cameraReady) drawWebcam();
+        drawCameraReferenceGuide(cameraReady);
+      }
+      if (typeof mtlComposeOverlay === 'function' && typeof mtlClips !== 'undefined') mtlComposeOverlay(mtlPlayhead / mtlFPS, ctx, cv);
+      if ($('optMic') && $('optMic').checked) drawMic();
+      if (promptWords) { drawScriptText(); drawPopText(); drawEmojis(); }
+      if (typeof mtlSel !== 'undefined' && mtlSel != null && typeof mtlClipBox === 'function') {
+        const c = mtlClips.find(x => x.id === mtlSel);
+        if (c && ['image', 'video', 'text', 'fx', 'model'].includes(c.kind)) {
+          const b = mtlClipBox(c, cv.width, cv.height, ctx);
+          if (b.w > 0) { ctx.save(); ctx.strokeStyle = '#7cf3ff'; ctx.lineWidth = Math.max(2, cv.width / 960); ctx.strokeRect(b.cx - b.w / 2, b.cy - b.h / 2, b.w, b.h); ctx.restore(); }
+        }
+      }
+      const sec = typeof mtlPlayhead === 'number' ? mtlPlayhead / mtlFPS : 0;
+      const timelineHasPicture = typeof mtlClips !== 'undefined' && mtlClips.some(c => ['image', 'video', 'text', 'fx', 'model'].includes(c.kind) && sec >= c.start && sec < c.start + c.dur);
+      const hasLayer = previewCameraOn || !!($('coachOn') && $('coachOn').checked) || !!($('optMic') && $('optMic').checked) || promptWords || timelineHasPicture;
+      const stage = $('stage'); if (stage) stage.classList.toggle('preview-blank', !hasLayer);
+      const cue = $('vmcue'); if (cue) cue.style.display = previewCameraOn && cameraReady ? '' : 'none';
+    }
     function renderComposite() {
+      if (!recording && !rehearsing) { renderIdlePreview(); return; }
+      const previewStage = $('stage'); if (previewStage) previewStage.classList.remove('preview-blank');
+      const previewCue = $('vmcue'); if (previewCue) previewCue.style.display = '';
       const living = !!window.pictureStage;          // a living picture replaces the set: no lights, plant or mic over it
       drawBackdrop(); drawArt();
       if (living) window.pictureStage.draw(ctx, cv.width, cv.height, performance.now() / 1000, { speaker: window.pictureSpeaker || null, energy: window.pictureEnergy == null ? 0.7 : window.pictureEnergy });
@@ -1832,7 +1988,7 @@
     // Marquee teleprompter: the whole line is visible and glides left so the CURRENT word stays
     // dead-center under the lens, with the next words to the right, so phrasing reads naturally while
     // your eyes stay near the camera. Pace is in words per minute; the current word also drives the coach.
-    let promptOn = false, pWords = [], pIndex = 0, pAccum = 0, promptCurrentText = '', _promptX = null, vadOn = false;
+    let promptOn = false, pWords = [], pIndex = 0, pAccum = 0, promptCurrentText = '', _promptX = null, _promptY = null, vadOn = false;
     // Takes: record point by point. _takeText feeds the prompter just the current take; a clapperboard
     // slate (title/scene/take) drops in before each take records. State declared here so buildPrompter
     // (called early) can read _takeText without a temporal-dead-zone error.
@@ -1847,7 +2003,8 @@
     let rehearsing = false;
     const mediaAssets = {};   // basename -> Image, loaded via "Import media"
     // Media timeline (multi-track drag-and-drop images/audio/video; round-trips to the script as {media|...} cues)
-    let mtlTracks = [], mtlClips = [], mtlNextTrack = 1, mtlNextClip = 1, mtlDur = 30, mtlSyncing = false;
+    let mtlTracks = [], mtlClips = [], mtlNextTrack = 1, mtlNextClip = 1, mtlDur = 30, mtlSyncing = false, mtlAiPlan = null;
+    const mtlDirectTracks = new Set();
     // Asset library: one bin by default; the user can make folders to organize assets (Ken, 2026-11-25).
     let mtlFolders = ['Bin'], mtlCurFolder = 'Bin', mtlAssetFolder = {};
     let mtlPlayhead = 0, mtlIn = null, mtlOut = null, mtlPlaying = false, mtlAC = null, mtlSel = null; const mtlFPS = 30;
@@ -1855,7 +2012,7 @@
     // DAW mixer state: per-track gain/mute/solo live on the track objects; master + live input here
     let mtlMasterDb = 0, mtlInStream = null, mtlInAC = null, mtlInAnalyser = null, mtlInRAF = null, mtlMonGain = null;
     let mtlScopeAnalyser = null, mtlScopeRAF = null, mtlScopeBarrel = false, mtlScopePhase = 0;
-    let mtlMonVisible = false, mtlMonDismissed = false, mtlMonRAF = null;
+    let mtlMonVisible = false, mtlMonRAF = null;
     let mtlScenes = [];   // #9 scene blocks: [{start, name}] sorted, always includes a scene at 0 once any exists
     const _esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
     function buildPrompter() {
@@ -1872,7 +2029,7 @@
       scriptCues.forEach((c) => { if (c.type === 'section') { c.secIdx = ++_sIdx; c.secTotal = _sTot; } });
       buildChannels();
       if (typeof mtlFromScript === 'function') mtlFromScript();   // media-timeline clips round-trip through the script
-      pIndex = 0; pAccum = 0; _promptX = null; cueFired = 0; resetOverlays();
+      pIndex = 0; pAccum = 0; _promptX = null; _promptY = null; cueFired = 0; resetOverlays();
       dirNote = ''; pauseUntil = 0; tempoMul = 1; coachIntensity = 0; camCueUntil = 0;
       manualDirAnchors = new Set(scriptCues.filter((c) => c.type === 'dir' && c.manual).map((c) => c.anchor));
       const ps = $('pscroll');
@@ -1896,6 +2053,14 @@
     function layoutMarquee(instant) {
       const ps = $('pscroll'), cur = ps.children[pIndex] || ps.children[0];
       if (!cur) return;
+      if ($('prompter').dataset.style === 'traditional') {
+        const centerY = $('prompter').clientHeight / 2;
+        const targetY = centerY - (cur.offsetTop + cur.offsetHeight / 2);
+        if (instant || _promptY === null) _promptY = targetY;
+        else _promptY += (targetY - _promptY) * 0.18;
+        ps.style.transform = 'translateY(' + _promptY + 'px)';
+        return;
+      }
       const centerX = $('prompter').clientWidth / 2;
       const target = centerX - (cur.offsetLeft + cur.offsetWidth / 2);
       if (instant || _promptX === null) _promptX = target;
@@ -1903,6 +2068,19 @@
       ps.style.transform = 'translateX(' + _promptX + 'px)';
     }
     window.layoutMarquee = layoutMarquee;   // phone mode re-centres the words after the screen turns
+    window.setPrompterStyle = function (style) {
+      const mode = style === 'traditional' ? 'traditional' : 'marquee';
+      const prompter = $('prompter');
+      if (!prompter) return;
+      prompter.dataset.style = mode;
+      prompter.classList.toggle('traditional', mode === 'traditional');
+      _promptX = null; _promptY = null;
+      try { localStorage.setItem('bfx_prompter_style', mode); } catch (_) {}
+      const select = $('prompterStyleSelect'); if (select) select.value = mode;
+      layoutMarquee(true);
+    };
+    try { window.setPrompterStyle(localStorage.getItem('bfx_prompter_style') || 'marquee'); } catch (_) { window.setPrompterStyle('marquee'); }
+    if ($('prompterStyleSelect')) $('prompterStyleSelect').addEventListener('change', (e) => window.setPrompterStyle(e.target.value));
     function prompterStep(dt) {
       coachIntensity *= 0.985;            // intensity eases back unless a direction tops it up
       if (pWords.length && promptOn) {
@@ -2541,8 +2719,9 @@
       const say = (m) => { if ($('voStatus')) $('voStatus').textContent = m; };
       if ($('voPreview')) $('voPreview').addEventListener('click', () => { const t = vtext(); if (!t) return say('Nothing to read. Paste text, or load a script above.'); try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); const m = (sel && sel.value || '').match(/^b:(\d+)$/); if (m && bvoices[+m[1]]) u.voice = bvoices[+m[1]]; speechSynthesis.speak(u); say('Previewing in the browser (not saved). Generate makes a saved file with a Local voice.'); } catch (e) { say('Browser speech is not available here; use Generate instead.'); } });
       if ($('voStop')) $('voStop').addEventListener('click', () => { try { speechSynthesis.cancel(); } catch (_) {} });
-      if ($('voGen')) $('voGen').addEventListener('click', async () => { const t = vtext(); if (!t) return say('Nothing to read.'); const sv = (sel && sel.value || ''), voice = sv.indexOf('p:') === 0 ? sv.slice(2) : null, mode = ($('voMode') && $('voMode').value) || 'voice'; say('Generating a private voiceover with your local voice...'); try { const r = await fetch('/tts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: t, voice: voice }) }); if (!r.ok) { const j = await r.json().catch(() => ({})); return say((j.error || 'Voiceover engine not ready.') + '  Browser Preview still works.'); } const blob = await r.blob(); const url = URL.createObjectURL(blob); const a = $('voAudio'); if (a) { a.src = url; a.style.display = 'block'; try { a.play(); } catch (_) {} } window.__voBlob = blob; window.__voMode = mode; if ($('voStatus')) $('voStatus').innerHTML = (mode === 'video' ? 'Narration track ready to lay over your video. ' : 'Voice-only episode audio ready. ') + '<a href="' + url + '" download="voiceover.wav" style="color:#7fd4ff;">Download .wav</a>'; } catch (e) { say('Could not reach the voiceover engine.'); } });
-      try { fetch('/ttsstatus').then((r) => r.json()).then((j) => { pvoices = (j && j.voices) || []; build(); if ($('voStatus') && !$('voStatus').textContent) say(j && j.ok ? ('Local voice ready (' + pvoices.length + ' installed). Generate saves a private .wav.') : 'Browser Preview works now. For saved files, run tts/get-voice.ps1 once to add Piper (free, open source).'); }).catch(() => {}); } catch (_) {}
+      if ($('voGen')) $('voGen').addEventListener('click', async () => { const t = vtext(); if (!t) return say('Nothing to read.'); if (window.WEB_MODE) return say('Saved voiceover generation runs in the desktop app. Browser Preview is available here.'); const sv = (sel && sel.value || ''), voice = sv.indexOf('p:') === 0 ? sv.slice(2) : null, mode = ($('voMode') && $('voMode').value) || 'voice'; say('Generating a private voiceover with your local voice...'); try { const r = await fetch('/tts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: t, voice: voice }) }); if (!r.ok) { const j = await r.json().catch(() => ({})); return say((j.error || 'Voiceover engine not ready.') + '  Browser Preview still works.'); } const blob = await r.blob(); const url = URL.createObjectURL(blob); const a = $('voAudio'); if (a) { a.src = url; a.style.display = 'block'; try { a.play(); } catch (_) {} } window.__voBlob = blob; window.__voMode = mode; if ($('voStatus')) $('voStatus').innerHTML = (mode === 'video' ? 'Narration track ready to lay over your video. ' : 'Voice-only episode audio ready. ') + '<a href="' + url + '" download="voiceover.wav" style="color:#7fd4ff;">Download .wav</a>'; } catch (e) { say('Could not reach the voiceover engine.'); } });
+      if (window.WEB_MODE) say('Browser voice preview is available here. Saved voiceover generation runs in the desktop app.');
+      else try { fetch('/ttsstatus').then((r) => r.json()).then((j) => { pvoices = (j && j.voices) || []; build(); if ($('voStatus') && !$('voStatus').textContent) say(j && j.ok ? ('Local voice ready (' + pvoices.length + ' installed). Generate saves a private .wav.') : 'Browser Preview works now. For saved files, run tts/get-voice.ps1 once to add Piper (free, open source).'); }).catch(() => {}); } catch (_) {}
     })();
     // ===== Adaptive score: coherent procedural music (key + chord progression + recurring motif), layered
     //       by intensity (a few instruments up to many). All synth, no files, no model, no license. Plays
@@ -2641,7 +2820,7 @@
     function styledPrompt(p, style) { const s = STYLES[style] || ''; return s ? ((p ? p + ', ' : '') + s) : p; }
     (function imgSetup() {
       if ($('imgGen')) $('imgGen').addEventListener('click', async () => { const p = ($('imgPrompt') && $('imgPrompt').value.trim()) || ''; if (!p) { if ($('imgStatus')) $('imgStatus').textContent = 'Type a prompt first.'; return; } if ($('imgStatus')) $('imgStatus').textContent = 'Generating locally...'; try { const r = await fetch('/txt2img', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt: styledPrompt(p, $('imgStyle') ? $('imgStyle').value : 'none'), negative: STYLE_NEG }) }); const j = await r.json(); if (j.image) { const o = $('imgOut'); o.src = 'data:image/png;base64,' + j.image; o.style.display = 'block'; if ($('imgStatus')) $('imgStatus').textContent = 'Done. Right-click the image to save it into your episode assets.'; } else { if ($('imgStatus')) $('imgStatus').textContent = (j.error || 'No local image model running') + '. Start Automatic1111 or Forge (free) on port 7860.'; } } catch (e) { if ($('imgStatus')) $('imgStatus').textContent = 'Could not reach the image model. Start it on port 7860.'; } });
-      try { fetch('/imgstatus').then((r) => r.json()).then((j) => { if ($('imgStatus') && !$('imgStatus').textContent) $('imgStatus').textContent = j && j.ok ? ('Local image model ready (' + ((j.models && j.models.length) || 0) + ' models).') : 'Optional: run Automatic1111 or Forge (free, open source) on port 7860 to generate images here.'; }).catch(() => {}); } catch (_) {}
+      if (window.WEB_MODE) { if ($('imgStatus')) $('imgStatus').textContent = 'Local AI image generation runs in the desktop app. You can still add images from your device.'; if ($('imgGen')) $('imgGen').disabled = true; } else try { fetch('/imgstatus').then((r) => r.json()).then((j) => { if ($('imgStatus') && !$('imgStatus').textContent) $('imgStatus').textContent = j && j.ok ? ('Local image model ready (' + ((j.models && j.models.length) || 0) + ' models).') : 'Optional: run Automatic1111 or Forge (free, open source) on port 7860 to generate images here.'; }).catch(() => {}); } catch (_) {}
     })();
     (function scoreSetup() {
       if ($('scPlay')) $('scPlay').addEventListener('click', () => Score.start($('scMood') ? $('scMood').value : 'warm'));
@@ -2652,22 +2831,184 @@
       Score.setIntensity(0.5); Score.setVolume(0.45);
     })();
     (function vidSetup() {
-      const fileB64 = (f) => new Promise((res) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1] || ''); r.onerror = () => res(''); r.readAsDataURL(f); });
-      if ($('vidGen')) $('vidGen').addEventListener('click', async () => {
-        const p = ($('vidPrompt') && $('vidPrompt').value.trim()) || '', style = $('vidStyle') ? $('vidStyle').value : 'none';
-        const file = $('vidImg') && $('vidImg').files && $('vidImg').files[0];
-        if (!p && !file) { if ($('vidStatus')) $('vidStatus').textContent = 'Describe the motion, or pick an image to animate.'; return; }
-        if ($('vidStatus')) $('vidStatus').textContent = 'Generating locally (the heavy part, please wait)...';
+      let stillData = '', stillPrompt = '', localImageReady = false;
+      const say = (message) => { if ($('vidStatus')) $('vidStatus').textContent = message; };
+      const readDataUrl = (file) => new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(String(reader.result || '')); reader.onerror = () => reject(new Error('Could not read the selected image.')); reader.readAsDataURL(file); });
+      const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+      async function jsonRequest(route, body) {
+        const response = await fetch(route, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok && response.status !== 402) throw new Error(data.error || ('Request failed (' + response.status + ').'));
+        return { response, data };
+      }
+      function clearStill() { stillData = ''; stillPrompt = ''; const preview = $('vidStillPreview'); if (preview) { preview.removeAttribute('src'); preview.style.display = 'none'; } updateRatioUi(); }
+      function selectedScene() { const select = $('vidScene'), index = select && select.value !== '' ? Number(select.value) : -1; return index >= 0 && mtlAiPlan && mtlAiPlan.scenes ? mtlAiPlan.scenes[index] : null; }
+      async function makeLocalStill() {
+        const prompt = ($('vidPrompt') && $('vidPrompt').value.trim()) || '';
+        if (!prompt) { say('Choose a planned scene or describe the image first.'); return; }
+        const button = $('vidStillGen'); if (button) button.disabled = true;
+        say('Making a still with the local image model. This can take a minute…');
         try {
-          const body = { prompt: styledPrompt(p, style) }; let route = '/txt2vid';
-          if (file) { body.image = await fileB64(file); route = '/img2vid'; }
-          const r = await fetch(route, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-          const j = await r.json().catch(() => ({}));
-          if (j.video) { const v = $('vidOut'); v.src = String(j.video).indexOf('data:') === 0 ? j.video : ('data:video/mp4;base64,' + j.video); v.style.display = 'block'; try { v.play(); } catch (_) {} if ($('vidStatus')) $('vidStatus').textContent = 'Done.'; }
-          else { if ($('vidStatus')) $('vidStatus').textContent = (j.error || 'Video model not ready.') + '  See video/README.md.'; }
-        } catch (e) { if ($('vidStatus')) $('vidStatus').textContent = 'Could not reach the video model. See video/README.md.'; }
+          const style = $('vidStyle') ? $('vidStyle').value : 'none';
+          const { data } = await jsonRequest('/txt2img', { prompt: styledPrompt(prompt, style), negative: STYLE_NEG });
+          if (!data.image) throw new Error(data.error || 'No local image returned. Start Automatic1111 or Forge on port 7860.');
+          stillData = 'data:image/png;base64,' + data.image; stillPrompt = prompt;
+          const preview = $('vidStillPreview'); if (preview) { preview.src = stillData; preview.style.display = 'block'; }
+          updateRatioUi();
+          say('Local still ready. Blender will animate this image; the source is packed into the editable .blend project.');
+        } catch (error) { say(error.message || 'Local image generation failed.'); }
+        finally { if (button) button.disabled = !localImageReady; }
+      }
+      async function pollJob(route, id, label, maxMs, intervalMs) {
+        const start = Date.now();
+        while (Date.now() - start < maxMs) {
+          await delay(intervalMs);
+          const response = await fetch(route + '?id=' + encodeURIComponent(id));
+          const data = await response.json().catch(() => ({}));
+          if (!response.ok) throw new Error(data.error || (label + ' status check failed.'));
+          if (data.status === 'SUCCEEDED') return data;
+          if (data.status === 'FAILED' || data.status === 'CANCELED') throw new Error(data.error || (label + ' failed.'));
+          say(data.progress || (label + ' is working…'));
+        }
+        throw new Error(label + ' is taking longer than expected. The app may keep rendering in the background.');
+      }
+      async function addGeneratedToTimeline(videoUrl) {
+        const name = (String(videoUrl).split('/').pop() || 'generated-clip.mp4').split('?')[0];
+        const video = document.createElement('video'); video.muted = true; video.loop = true; video.playsInline = true; video.preload = 'metadata'; video.src = videoUrl;
+        await new Promise((resolve, reject) => {
+          const timer = setTimeout(() => reject(new Error('The clip rendered, but the timeline could not read its duration. Use the preview download link.')), 25000);
+          video.onloadedmetadata = () => { clearTimeout(timer); resolve(); };
+          video.onerror = () => { clearTimeout(timer); reject(new Error('The rendered MP4 could not be opened by the timeline.')); };
+          video.load();
+        });
+        mediaAssets[name] = video;
+        if (!mtlFolders.includes('AI Generated')) mtlFolders.push('AI Generated');
+        mtlAssetFolder[name] = 'AI Generated'; mtlCurFolder = 'AI Generated';
+        const track = mtlTrackNamed('Movie');
+        const end = mtlClips.filter((clip) => clip.trackId === track.id).reduce((max, clip) => Math.max(max, clip.start + clip.dur), 0);
+        const added = mtlAddClipAt(track.id, name, 'video', end);
+        if (added) { mtlSel = added.id; mtlAfterEdit(); mtlPreviewFrame(); }
+        mtlRenderBin();
+      }
+      async function finishGeneration(data) {
+        if (!data.videoUrl) throw new Error('The renderer finished without returning an MP4.');
+        const preview = $('vidOut'); if (preview) { preview.src = data.videoUrl; preview.style.display = 'block'; try { await preview.play(); } catch (_) {} }
+        const blend = $('vidBlendLink');
+        if (blend) { if (data.blendUrl) { blend.href = data.blendUrl; blend.download = data.blendUrl.split('/').pop(); blend.style.display = 'inline-block'; } else { blend.style.display = 'none'; } }
+        await addGeneratedToTimeline(data.videoUrl);
+        say('Ready. The clip is on the Movie track and saved under exports/ai-video.');
+      }
+      async function generate() {
+        const prompt = ($('vidPrompt') && $('vidPrompt').value.trim()) || '', provider = $('vidProvider') ? $('vidProvider').value : 'blender';
+        const style = $('vidStyle') ? $('vidStyle').value : 'none', file = $('vidImg') && $('vidImg').files && $('vidImg').files[0];
+        const scene = selectedScene();
+        if (!prompt) { say('Choose a planned scene or describe the shot first.'); return; }
+        if (provider === 'comfyui') { say('The ComfyUI workflow connector is not wired into this studio yet. Choose Blender or Runway.'); return; }
+        if (file && file.size > (provider === 'runway' ? 3_700_000 : 5_000_000)) { say(provider === 'runway' ? 'Runway images must be 3.7 MB or smaller.' : 'Blender images must be 5 MB or smaller.'); return; }
+        if (stillData && stillPrompt !== prompt && !file) { clearStill(); say('The prompt changed, so the old still was cleared. Create a new still or continue without one.'); return; }
+        const button = $('vidGen'); if (button) button.disabled = true;
+        if ($('vidStillGen')) $('vidStillGen').disabled = true;
+        try {
+          const imageData = file ? await readDataUrl(file) : stillData;
+          const encodedImage = imageData ? (imageData.split(',')[1] || '') : '';
+          const imageBytes = Math.floor(encodedImage.length * 3 / 4);
+          if (provider === 'blender' && imageBytes > 5_000_000) throw new Error('Blender images must be 5 MB or smaller.');
+          if (provider === 'runway' && imageData.length > 5_100_000) throw new Error('Runway images must be about 3.7 MB or smaller.');
+          const seconds = Number(($('vidDuration') && $('vidDuration').value) || 5);
+          const ratio = ($('vidRatio') && $('vidRatio').value) || '1280:720';
+          if (provider === 'blender') {
+            say('Starting Blender on this PC. The editable scene and MP4 will be saved locally…');
+            const { data } = await jsonRequest('/blender/render', { prompt: styledPrompt(prompt, style), title: scene ? scene.title : '', subtitle: scene ? scene.name : '', seconds, ratio, palette: ($('vidPalette') && $('vidPalette').value) || 'cinematic', shape: ($('vidShape') && $('vidShape').value) || 'sphere', imageData });
+            const result = await pollJob('/blender/job', data.id, 'Blender render', 960000, 3000);
+            await finishGeneration(result);
+          } else {
+            const model = ($('vidModel') && $('vidModel').value) || 'gen4.5';
+            const quote = await jsonRequest('/runway/generate', { prompt: styledPrompt(prompt, style), model, seconds, ratio, hasImage: !!imageData, confirmedPaid: false });
+            if (quote.response.status !== 402) throw new Error(quote.data.error || 'Could not get a Runway price estimate.');
+            const usd = Number(quote.data.estimatedUsd || 0).toFixed(2);
+            const disclosure = 'This Runway generation is estimated at about $' + usd + '. The prompt' + (imageData ? ' and selected image' : '') + ' will be sent to Runway. The final charge may differ. Continue?';
+            if (!confirm(disclosure)) { say('Runway generation canceled.'); return; }
+            say('Sending the confirmed request to Runway…');
+            const started = await jsonRequest('/runway/generate', { prompt: styledPrompt(prompt, style), model, seconds, ratio, imageData, confirmedPaid: true });
+            const result = await pollJob('/runway/job', started.data.id, 'Runway generation', 600000, 5100);
+            await finishGeneration(result);
+          }
+        } catch (error) { say(error.message || 'Video generation failed.'); }
+        finally { if (button) button.disabled = false; if ($('vidStillGen')) $('vidStillGen').disabled = !localImageReady; }
+      }
+      if ($('vidStillGen')) $('vidStillGen').addEventListener('click', makeLocalStill);
+      if ($('vidGen')) $('vidGen').addEventListener('click', generate);
+      if ($('vidPrompt')) $('vidPrompt').addEventListener('input', () => { if (stillData && stillPrompt !== $('vidPrompt').value.trim()) clearStill(); });
+      if ($('vidScene')) $('vidScene').addEventListener('change', () => { const select = $('vidScene'); if (select.value !== '') mtlUsePlanScene(select.value); });
+      function updateProviderUi() {
+        const selected = $('vidProvider') ? $('vidProvider').value : 'blender', modelWrap = $('vidModelWrap');
+        if (modelWrap) modelWrap.style.display = selected === 'runway' ? 'inline-flex' : 'none';
+        if ($('vidStillGen')) $('vidStillGen').style.display = selected === 'blender' ? 'inline-block' : 'none';
+        updateRatioUi();
+      }
+      function updateRatioUi() {
+        const ratio = $('vidRatio'), model = $('vidModel') ? $('vidModel').value : '';
+        if (!ratio) return;
+        const square = ratio.querySelector('option[value="960:960"]');
+        if (!square) return;
+        square.disabled = $('vidProvider') && $('vidProvider').value === 'runway' && model === 'gen4.5' && !$('vidImg')?.files?.[0] && !stillData;
+        if (square.disabled && ratio.value === '960:960') ratio.value = '1280:720';
+      }
+      if ($('vidProvider')) $('vidProvider').addEventListener('change', updateProviderUi);
+      if ($('vidModel')) $('vidModel').addEventListener('change', updateRatioUi);
+      if ($('vidImg')) $('vidImg').addEventListener('change', updateRatioUi);
+      updateProviderUi();
+      async function refreshAvailability() {
+        if (window.WEB_MODE) {
+          localImageReady = false;
+          if ($('vidCost')) $('vidCost').textContent = 'AI stills and video rendering run in the desktop app. You can add your own image or video files to the timeline here.';
+          if ($('runwayKeyStatus')) $('runwayKeyStatus').textContent = 'API keys and paid video generation are available only in the desktop app.';
+          ['vidGen', 'vidStillGen', 'runwayKeySave', 'runwayKeyRemove', 'runwayKey'].forEach((id) => { const control = $(id); if (control) control.disabled = true; });
+          if ($('vidProvider')) $('vidProvider').disabled = true;
+          return;
+        }
+        const [videoStatus, imageStatus] = await Promise.all([
+          fetch('/ai-video/status').then((response) => response.json()).catch(() => ({})),
+          fetch('/imgstatus').then((response) => response.json()).catch(() => ({}))
+        ]);
+        const provider = $('vidProvider');
+        if (provider) {
+          const blenderOption = provider.querySelector('option[value="blender"]'), runwayOption = provider.querySelector('option[value="runway"]'), comfyOption = provider.querySelector('option[value="comfyui"]');
+          if (blenderOption && !videoStatus.blender) { blenderOption.disabled = true; blenderOption.textContent = 'Blender (not found on this PC)'; }
+          if (runwayOption && !videoStatus.runway) { runwayOption.disabled = true; runwayOption.textContent = 'Runway hosted video (add key below)'; }
+          if (comfyOption) { comfyOption.disabled = true; comfyOption.textContent = 'ComfyUI / LTX (not connected yet)'; }
+          if (provider.value === 'blender' && !videoStatus.blender && videoStatus.runway) provider.value = 'runway';
+          updateProviderUi();
+        }
+        localImageReady = !!imageStatus.ok;
+        if ($('vidStillGen')) $('vidStillGen').disabled = !localImageReady;
+        if ($('vidCost')) $('vidCost').textContent = 'Blender: ' + (videoStatus.blender ? 'ready locally' : 'not found') + '. Local AI stills: ' + (imageStatus.ok ? 'ready' : 'start Automatic1111/Forge on port 7860 or upload an image') + '. Runway: ' + (videoStatus.runway ? 'key ready; each render asks for cost confirmation' : 'add a key below to enable hosted generation') + '. Generated clips are kept in exports/ai-video.';
+        if ($('runwayKeyStatus')) $('runwayKeyStatus').textContent = videoStatus.runwayKeySource === 'environment'
+          ? 'An environment key is active. The app will use it; this key field cannot replace it.'
+          : videoStatus.runwayKeySource === 'saved'
+            ? 'A key is saved in desktop secure storage. The key itself is never shown here.'
+            : 'No Runway key is saved. Paste one here to enable hosted video; it will be encrypted in desktop secure storage.';
+      }
+      if ($('runwayKeySave')) $('runwayKeySave').addEventListener('click', async () => {
+        const input = $('runwayKey'), key = input ? input.value.trim() : '';
+        if (!key) { if ($('runwayKeyStatus')) $('runwayKeyStatus').textContent = 'Paste the Runway API key first.'; return; }
+        if ($('runwayKeyStatus')) $('runwayKeyStatus').textContent = 'Saving the key in desktop secure storage…';
+        try {
+          await jsonRequest('/runway/key', { key });
+          if (input) input.value = '';
+          if ($('runwayKeyStatus')) $('runwayKeyStatus').textContent = 'Key saved securely. It will only be used after you confirm a Runway generation.';
+          await refreshAvailability();
+        } catch (error) { if ($('runwayKeyStatus')) $('runwayKeyStatus').textContent = error.message || 'The key could not be saved.'; }
       });
-      try { fetch('/vidstatus').then((r) => r.json()).then((j) => { if ($('vidStatus') && !$('vidStatus').textContent) $('vidStatus').textContent = j && j.ok ? 'ComfyUI detected. Generation needs an LTX-Video workflow installed, see video/README.md.' : 'Optional + advanced: install ComfyUI + LTX-Video (free) for local clips. See video/README.md. Needs a strong GPU.'; }).catch(() => {}); } catch (_) {}
+      if ($('runwayKeyRemove')) $('runwayKeyRemove').addEventListener('click', async () => {
+        if ($('runwayKeyStatus')) $('runwayKeyStatus').textContent = 'Removing the saved key…';
+        try {
+          const response = await fetch('/runway/key', { method: 'DELETE' }), data = await response.json().catch(() => ({}));
+          if (!response.ok) throw new Error(data.error || 'Could not remove the key.');
+          await refreshAvailability();
+        } catch (error) { if ($('runwayKeyStatus')) $('runwayKeyStatus').textContent = error.message || 'Could not remove the key.'; }
+      });
+      refreshAvailability();
     })();
 
     function renderElList() {
@@ -3716,7 +4057,8 @@
       if (!$('setup')) return;
       $('setup').style.display = 'flex';
       $('setupBody').innerHTML = 'Checking for your private AI…';
-      let st; try { st = await (await fetch('/modelstatus')).json(); } catch (e) { st = { ok: false }; }
+      let st = { ok: false };
+      if (!window.WEB_MODE) try { st = await (await fetch('/modelstatus')).json(); } catch (e) { st = { ok: false }; }
       if (st.ok && st.models && st.models.length) {
         const cur = localStorage.getItem('bfx_ai_model');
         const opts = st.models.map((mm) => '<option' + (mm === cur ? ' selected' : '') + '>' + mm + '</option>').join('');
@@ -4022,11 +4364,11 @@
         for (let i = -2; i <= 2; i++) { x.beginPath(); x.moveTo(i * s * 0.17, -s * 0.32); x.lineTo(i * s * 0.19, -s * 0.66); x.stroke(); }
         x.beginPath(); x.moveTo(sgn * s * 0.46, -s * 0.04); x.lineTo(sgn * s * 0.66, -s * 0.26); x.stroke();
       }
-      $('coachOn').addEventListener('change', () => c.classList.toggle('off', !$('coachOn').checked));
+      $('coachOn').addEventListener('change', () => { c.classList.toggle('off', !$('coachOn').checked); if (typeof updatePreviewLayerButtons === 'function') updatePreviewLayerButtons(); });
       $('coachSize').addEventListener('input', () => $('csVal').textContent = $('coachSize').value);
       $('coachOp').addEventListener('input', () => { $('coVal').textContent = $('coachOp').value; c.style.opacity = $('coachOp').value / 100; });
       $('coachEnergy').addEventListener('input', () => $('ceVal').textContent = $('coachEnergy').value);
-      c.classList.toggle('off', !$('coachOn').checked);
+      c.classList.toggle('off', !$('coachOn').checked); updatePreviewLayerButtons();
       // Let a script direction drive the head's emotion (and a blink to punctuate the change).
       function emote(name) {
         const c = { brow: 0, smile: .25, roll: 0, nod: 0, energy: .7 }, n = String(name).toLowerCase();
@@ -4216,9 +4558,9 @@
           + '#footerTabs button.active{background:#1d3550;color:#eaf6ff;border-color:#3a5d82;}';
         document.head.appendChild(css);
 
-        const stage = byId('stage'), timeline = byId('timeline');
+        const stage = byId('stage'), timeline = byId('timeline'), previewControls = byId('previewControls');
         // collect the filming aids that currently sit between the stage and the timeline
-        const aids = []; for (let n = stage.nextElementSibling; n && n.id !== 'timeline'; ) { const next = n.nextElementSibling; aids.push(n); n = next; }
+        const aids = []; for (let n = stage.nextElementSibling; n && n.id !== 'timeline'; ) { const next = n.nextElementSibling; if (n !== previewControls) aids.push(n); n = next; }
 
         // transport row: clean buttons wired to the existing controls (behavior unchanged)
         const transport = mk('div'); transport.id = 'transportRow';
@@ -4242,7 +4584,9 @@
         aids.forEach((nd) => { const isRow = nd.classList && nd.classList.contains('btns'); const isHint = nd.classList && nd.classList.contains('hint'); if (isRow || isHint) more.appendChild(nd); else visibleAids.appendChild(nd); });
 
         const runtime = mk('div'); runtime.id = 'runtimeZone';
-        runtime.append(marquee, stage, transport, timeline, visibleAids, more);
+        runtime.append(marquee, stage);
+        if (previewControls) runtime.append(previewControls);
+        runtime.append(transport, timeline, visibleAids, more);
 
         // FOOTER tabs: every non-runtime panel, grouped, one click away
         const tabDeck = mk('div'); tabDeck.id = 'tabDeck';
@@ -4294,7 +4638,7 @@
         });
 
         // SAVE THE SETUP: remember every control's value so you never rebuild your studio each session.
-        const SKEY = 'bfx.setup', SKIP = { camSel: 1, micSel: 1 };   // device pickers repopulate at runtime
+        const SKEY = 'bfx.setup', SKIP = { camSel: 1, micSel: 1, optMic: 1, coachOn: 1 };   // devices repopulate; preview layers always start blank
         const saveSetup = () => { try { const s = {}; document.querySelectorAll('input[id],select[id],textarea[id]').forEach((el) => { if (el.type === 'file' || SKIP[el.id]) return; s[el.id] = (el.type === 'checkbox' || el.type === 'radio') ? el.checked : el.value; }); localStorage.setItem(SKEY, JSON.stringify(s)); } catch (_) {} };
         const loadSetup = () => { try { const s = JSON.parse(localStorage.getItem(SKEY) || 'null'); if (!s) return; document.querySelectorAll('input[id],select[id],textarea[id]').forEach((el) => { if (!(el.id in s) || el.type === 'file' || SKIP[el.id]) return; try { if (el.type === 'checkbox' || el.type === 'radio') { if (el.checked !== s[el.id]) { el.checked = s[el.id]; el.dispatchEvent(new Event('change', { bubbles: true })); } } else if (el.value !== s[el.id]) { el.value = s[el.id]; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); } } catch (_) {} }); } catch (_) {} };
         document.addEventListener('change', saveSetup, true);
@@ -4599,19 +4943,24 @@
     function mtlTrackNamed(name) { let t = mtlTracks.find(t => t.name === name); if (!t) { t = { id: mtlNextTrack++, name }; mtlTracks.push(t); } return t; }
     // Three default CHANNELS on the one timeline (Ken, 2026-11-25): Music, Movie, Images. Media auto-sorts to
     // its own channel but can be dragged onto any channel; the + / - buttons add or remove channels.
-    function mtlTrackIcon(name) { const n = (name || '').toLowerCase(); if (/music|audio|sound/.test(n)) return '🎵'; if (/movie|video|film/.test(n)) return '🎬'; if (/image|picture|photo|still/.test(n)) return '🖼'; return '🎞'; }
+    function mtlTrackIcon(name) { const n = (name || '').toLowerCase(); if (/music|audio|sound/.test(n)) return '🎵'; if (/movie|video|film/.test(n)) return '🎬'; if (/image|picture|photo|still/.test(n)) return '🖼'; if (/text|caption|subtitle/.test(n)) return 'T'; return '🎞'; }
     function mtlEnsureDefaults() {
       // Empty timeline (new project): the three organizing channels. With content: leave the project's own channels alone.
       if (!mtlClips.length) { mtlTracks = ['Music', 'Movie', 'Images'].map(n => ({ id: mtlNextTrack++, name: n })); }
     }
-    function mtlAutoPlace(asset, kind) {
+    function mtlAutoPlace(asset, kind, channelId, start) {
       const name = kind === 'audio' ? 'Music' : kind === 'image' ? 'Images' : 'Movie';
-      const t = mtlTrackNamed(name);
+      const t = channelId == null ? mtlTrackNamed(name) : mtlTracks.find(track => track.id === channelId);
+      if (!t) return;
       const end = mtlClips.filter(c => c.trackId === t.id).reduce((m, c) => Math.max(m, c.start + c.dur), 0);
-      mtlAddClipAt(t.id, asset, kind, end);
+      const at = Number.isFinite(start) ? start : Math.ceil(end * mtlFPS - 1e-6) / mtlFPS;
+      mtlAddClipAt(t.id, asset, kind, at);
     }
     async function mtlOnUpload(e) {
-      const direct = $('mtlDirect') && $('mtlDirect').checked;
+      const channelId = e.target.dataset.channelFile == null ? null : +e.target.dataset.channelFile;
+      const direct = channelId == null
+        ? !!($('mtlDirect') && $('mtlDirect').checked)
+        : mtlDirectTracks.has(channelId);
       for (const f of [...(e.target.files || [])]) {
         let kind = null;
         if (/^audio\//.test(f.type)) { try { const ab = await f.arrayBuffer(); const ac = new (window.AudioContext || window.webkitAudioContext)(); const buf = await ac.decodeAudioData(ab); try { ac.close(); } catch (_) {} mtlAudioBuf[f.name] = buf; mtlAudio[f.name] = { dur: buf.duration }; kind = 'audio'; } catch (err) {} }
@@ -4619,7 +4968,7 @@
         else if (/\.(glb|gltf)$/i.test(f.name) || /^model\//.test(f.type)) { mtlLoadModel(f.name, URL.createObjectURL(f)); kind = 'model'; }
         else if (/^image\//.test(f.type)) { const img = new Image(); img.src = URL.createObjectURL(f); mediaAssets[f.name] = img; kind = 'image'; }
         if (kind) mtlAssetFolder[f.name] = mtlCurFolder;   // lands in the open folder (choose by selecting a folder tab first)
-        if (direct && kind) mtlAutoPlace(f.name, kind);     // checkbox: also drop it on the timeline
+        if (direct && kind) mtlAutoPlace(f.name, kind, channelId, channelId == null ? undefined : mtlPlayhead / mtlFPS);
       }
       e.target.value = ''; mtlRenderBin();
     }
@@ -4643,15 +4992,17 @@
       bin.querySelectorAll('.mtlchip').forEach(ch => ch.addEventListener('dragstart', e => e.dataTransfer.setData('text/plain', JSON.stringify({ asset: ch.dataset.asset, kind: ch.dataset.kind }))));
     }
     function mtlAddClipAt(trackId, asset, kind, start) {
-      let dur = Math.max(0.5, Math.min(mtlDefaultDur(asset, kind), 300)); start = Math.max(0, start);
+      let dur = Math.max(0.5, Math.min(mtlDefaultDur(asset, kind), 300)); start = Math.max(0, Math.round(start * mtlFPS) / mtlFPS);
       // no two elements share the same space on a channel: ripple later clips right to make room (stack simultaneous on separate channels)
       for (const o of mtlClips) if (o.trackId === trackId && o.start + o.dur > start + 1e-4) o.start += dur;
-      mtlClips.push({ id: mtlNextClip++, trackId, kind, asset, start, dur }); mtlAfterEdit();
+      const clip = { id: mtlNextClip++, trackId, kind, asset, start, dur };
+      mtlClips.push(clip); mtlAfterEdit(); return clip;
     }
     // Add a text element at the needle on the selected (or first) channel; ripple later clips so nothing overlaps.
     function mtlAddText() {
       const selClip = mtlSel != null ? mtlClips.find(c => c.id === mtlSel) : null;
-      const tid = (selClip && selClip.trackId) || (mtlTracks[0] && mtlTracks[0].id);
+      const textTrack = mtlTracks.find(track => /text|caption|subtitle/i.test(track.name));
+      const tid = (selClip && selClip.trackId) || (textTrack && textTrack.id) || (mtlTracks[0] && mtlTracks[0].id);
       if (tid == null) return;
       const start = Math.max(0, mtlPlayhead / mtlFPS), dur = 4;
       for (const o of mtlClips) if (o.trackId === tid && o.start + o.dur > start + 1e-4) o.start += dur;
@@ -4743,7 +5094,31 @@
     }
     // ── #10 AI-assisted productions: the LOCAL model writes a full plan -> script + scenes + titles ──
     function mtlParsePlan(text) {
-      try { const a = text.indexOf('{'), b = text.lastIndexOf('}'); if (a < 0 || b < 0) return null; const plan = JSON.parse(text.slice(a, b + 1)); return (plan && Array.isArray(plan.scenes) && plan.scenes.length) ? plan : null; } catch (_) { return null; }
+      try {
+        const a = text.indexOf('{'), b = text.lastIndexOf('}'); if (a < 0 || b < 0) return null;
+        const plan = JSON.parse(text.slice(a, b + 1)); if (!plan || !Array.isArray(plan.scenes) || !plan.scenes.length) return null;
+        const palettes = ['cinematic', 'warm', 'nature', 'mono', 'playful'], shapes = ['sphere', 'cube', 'torus', 'cone'];
+        plan.scenes = plan.scenes.slice(0, 7).map((s, i) => ({
+          name: String(s.name || ('Scene ' + (i + 1))).slice(0, 60), title: String(s.title || '').slice(0, 64),
+          narration: String(s.narration || '').slice(0, 1200), seconds: Math.max(3, Math.min(12, Number(s.seconds) || 5)),
+          visualPrompt: String(s.visualPrompt || s.visual || '').slice(0, 900),
+          palette: palettes.includes(s.palette) ? s.palette : 'cinematic', shape: shapes.includes(s.shape) ? s.shape : 'sphere',
+        }));
+        plan.title = String(plan.title || 'Untitled video').slice(0, 90); return plan;
+      } catch (_) { return null; }
+    }
+    function mtlUsePlanScene(index) {
+      const scene = mtlAiPlan && mtlAiPlan.scenes && mtlAiPlan.scenes[Number(index)]; if (!scene) return;
+      if ($('vidPrompt')) { $('vidPrompt').value = scene.visualPrompt || scene.narration || scene.title || ''; $('vidPrompt').dispatchEvent(new Event('input', { bubbles: true })); }
+      if ($('vidDuration')) $('vidDuration').value = scene.seconds >= 8 ? '10' : '5';
+      if ($('vidPalette') && ['cinematic', 'warm', 'nature', 'mono', 'playful'].includes(scene.palette)) $('vidPalette').value = scene.palette;
+      if ($('vidShape') && ['sphere', 'cube', 'torus', 'cone'].includes(scene.shape)) $('vidShape').value = scene.shape;
+    }
+    function mtlSetVideoScenes(plan) {
+      const select = $('vidScene'); if (!select) return;
+      select.replaceChildren(new Option('Use the prompt below', ''));
+      (plan && plan.scenes || []).forEach((scene, i) => select.add(new Option((i + 1) + '. ' + (scene.name || scene.title || 'Scene'), String(i))));
+      if (plan && plan.scenes && plan.scenes.length) { select.value = '0'; mtlUsePlanScene(0); }
     }
     function mtlScaffoldPlan(brief) {   // deterministic fallback when no local model is running
       const t = brief.slice(0, 60);
@@ -4755,6 +5130,9 @@
     }
     function mtlBuildProduction(plan) {
       const scenes = (plan && plan.scenes) || []; if (!scenes.length) return false;
+      mtlAiPlan = plan;
+      scenes.forEach((s, i) => { if (!s.visualPrompt) s.visualPrompt = [s.name, s.title, s.narration].filter(Boolean).join('. ') + '. One clear shot, deliberate camera movement, strong composition, no text or logos inside the picture.'; });
+      mtlSetVideoScenes(plan);
       let titleTrack = mtlTracks.find(t => t.name === 'Titles'); if (!titleTrack) { titleTrack = { id: mtlNextTrack++, name: 'Titles' }; mtlTracks.unshift(titleTrack); }
       mtlClips = mtlClips.filter(c => c.trackId !== titleTrack.id);   // clear previous AI titles
       mtlScenes = [];
@@ -4775,12 +5153,12 @@
       const brief = (($('mtlAiBrief') && $('mtlAiBrief').value) || '').trim(), lbl = $('mtlAiLbl');
       if (!brief) { if (lbl) lbl.textContent = 'Describe the video first.'; return; }
       if (lbl) lbl.textContent = 'Thinking (local model)…';
-      const prompt = 'You are a video producer. Output ONLY valid JSON, no prose and no code fence, in this exact shape: {"title": string, "scenes": [{"name": string, "title": string, "narration": string, "seconds": number}]}. Use 4 to 7 scenes. "narration" is the spoken voiceover for that scene, 2 to 4 sentences, plain warm first-person, no em-dashes. "title" is a short on-screen caption, 2 to 5 words. "seconds" is how long the scene runs. Brief: ' + brief;
+      const prompt = 'You are a video director and motion designer. Return ONLY valid JSON, no markdown, in this shape: {"title":"short video title","scenes":[{"name":"short scene name","title":"2-5 word overlay","narration":"2-4 spoken sentences","seconds":5,"visualPrompt":"specific standalone shot prompt for a video or image model, include subject, action, composition, light, palette, camera movement; no text/logos","palette":"cinematic|warm|nature|mono|playful","shape":"sphere|cube|torus|cone"}]}. Write 4 to 7 distinct scenes with visual variety and continuity. Make camera direction concrete (slow orbit, gentle push-in, lateral drift, or locked shot), avoid generic filler, avoid robotic/game-looking visuals, and design one quiet beat among stronger shots. Keep narration natural and warm. Brief: ' + brief;
       try {
         const r = await fetch('/director', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt, model: (localStorage.getItem('bfx_ai_model') || 'llama3.2') }) });
         const j = await r.json(); if (j.error || !j.text) throw new Error(j.error || 'empty');
         const plan = mtlParsePlan(j.text); if (!plan) throw new Error('bad json');
-        mtlBuildProduction(plan); if (lbl) lbl.textContent = plan.scenes.length + ' scenes built. Edit on the timeline, then Generate subtitles.';
+        mtlBuildProduction(plan); if (lbl) lbl.textContent = plan.scenes.length + ' scenes and visual shot prompts built. Choose a shot below to animate it.';
       } catch (e) {
         mtlBuildProduction(mtlScaffoldPlan(brief));
         if (lbl) lbl.textContent = 'No local model reached (start Ollama) — built a scaffold from your brief to edit.';
@@ -4883,22 +5261,138 @@
       for (const o of mtlClips) if (o.trackId === c.trackId && o.id !== c.id && !(ns + c.dur <= o.start || ns >= o.start + o.dur)) { const l = o.start - c.dur, r = o.start + o.dur; ns = Math.abs(ns - l) < Math.abs(ns - r) ? l : r; }
       return Math.max(0, Math.min(ns, mtlDur - c.dur));
     }
+    const MTL_VISUAL_KEYS = ['opacity', 'scale', 'tx', 'ty', 'rotation', 'brightness', 'contrast', 'saturation'];
+    function mtlKeyProperties(c) { return c.kind === 'audio' ? ['gain'] : MTL_VISUAL_KEYS; }
+    function mtlBaseProperties(c) { return { opacity: c.opacity == null ? 1 : c.opacity, scale: c.scale || 1, tx: c.tx || 0, ty: c.ty || 0, rotation: c.rotation || 0, brightness: c.brightness == null ? 1 : c.brightness, contrast: c.contrast == null ? 1 : c.contrast, saturation: c.saturation == null ? 1 : c.saturation, gain: c.gain == null ? 0 : c.gain }; }
+    function mtlEvalProperties(c, sec) {
+      const out = mtlBaseProperties(c), frame = Math.max(0, Math.min(c.dur * mtlFPS, (sec - c.start) * mtlFPS));
+      const keys = (c.keys || []).slice().sort((a, b) => a.f - b.f);
+      if (!keys.length) return out;
+      for (const prop of mtlKeyProperties(c)) {
+        let before = null, after = null;
+        for (const k of keys) if (k[prop] != null) { if (k.f <= frame) before = k; if (k.f >= frame) { after = k; break; } }
+        if (!before) continue;
+        if (!after || before.f === after.f) out[prop] = before[prop];
+        else { const t = (frame - before.f) / (after.f - before.f); out[prop] = before[prop] + (after[prop] - before[prop]) * t; }
+      }
+      return out;
+    }
+    function mtlFrameInClip(c, globalFrame) { return Math.max(0, Math.min(Math.round(c.dur * mtlFPS), Math.round(globalFrame - c.start * mtlFPS))); }
+    function mtlUpsertKey(c, frame, values) {
+      if (!Array.isArray(c.keys)) c.keys = [];
+      const f = Math.max(0, Math.min(Math.round(c.dur * mtlFPS), Math.round(frame))), key = Object.assign({ f }, values);
+      const i = c.keys.findIndex(k => k.f === f); if (i >= 0) c.keys[i] = key; else c.keys.push(key);
+      c.keys.sort((a, b) => a.f - b.f); return key;
+    }
+    function mtlDisplayKeyValue(name, value) {
+      if (name === 'gain') return (value > 0 ? '+' : '') + Number(value).toFixed(1) + ' dB';
+      if (name === 'opacity' || name === 'brightness' || name === 'contrast' || name === 'saturation') return Math.round(value * 100) + '%';
+      if (name === 'tx' || name === 'ty') return Math.round(value * 100) + '%';
+      if (name === 'rotation') return Math.round(value) + '°';
+      return Number(value).toFixed(2);
+    }
     function mtlRender() {
       const host = $('mtlTracks'); if (!host) return;
       const end = mtlClips.reduce((m, c) => Math.max(m, c.start + c.dur), 0); mtlDur = Math.max(30, Math.ceil((end + 4) / 5) * 5);
       const ruler = $('mtlRuler'); if (ruler) { let r = '', step = mtlDur <= 30 ? 5 : mtlDur <= 90 ? 10 : 20; for (let t = 0; t <= mtlDur; t += step) r += '<span style="left:' + (t / mtlDur * 100) + '%">' + Math.floor(t / 60) + ':' + String(Math.round(t % 60)).padStart(2, '0') + '</span>'; ruler.innerHTML = r; }
       host.innerHTML = mtlTracks.map(tr => {
         const clips = mtlClips.filter(c => c.trackId === tr.id).map(c => { const cls = c.kind === 'audio' ? 'aud' : c.kind === 'video' ? 'vid' : c.kind === 'text' ? 'txt' : c.kind === 'fx' ? 'fx' : c.kind === 'model' ? 'mdl' : 'img', ic = c.kind === 'audio' ? '🔊' : c.kind === 'video' ? '🎬' : c.kind === 'text' ? 'T' : c.kind === 'model' ? '🧊' : c.kind === 'fx' ? (c.fx === 'emoji' ? (c.text || '✦') : '✦') : '🖼', lbl = c.kind === 'text' ? String(c.text || 'Text').replace(/\n/g, ' ') : c.kind === 'fx' ? (c.fx === 'emoji' ? (c.text || 'emoji') : (c.text || c.fx)) : c.asset; return '<span class="mtlclip ' + cls + (c.id === mtlSel ? ' sel' : '') + '" data-id="' + c.id + '" style="left:' + (c.start / mtlDur * 100) + '%;width:' + Math.max(1.5, c.dur / mtlDur * 100) + '%;" title="' + _esc(lbl) + ' @' + c.start.toFixed(1) + 's +' + c.dur.toFixed(1) + 's"><span>' + ic + ' ' + _esc(lbl).slice(0, 14) + '</span><span class="mtlresize"></span></span>'; }).join('');
-        return '<div class="mtlrow"><span class="mtllabel"><span class="ord"><button type="button" data-up="' + tr.id + '" title="Bring channel forward">▲</button><button type="button" data-down="' + tr.id + '" title="Send channel back">▼</button></span><span>' + mtlTrackIcon(tr.name) + ' ' + _esc(tr.name) + '</span><button type="button" data-deltrack="' + tr.id + '" title="Remove track">✕</button></span><div class="mtllane" data-track="' + tr.id + '">' + clips + '</div></div>';
+        return '<div class="mtlrow"><span class="mtllabel"><span class="ord"><button type="button" data-up="' + tr.id + '" title="Bring channel forward">▲</button><button type="button" data-down="' + tr.id + '" title="Send channel back">▼</button></span><span class="mtlchannel-name" title="' + _esc(tr.name) + '">' + mtlTrackIcon(tr.name) + ' ' + _esc(tr.name) + '</span><span class="mtl-channel-tools"><button type="button" data-channel-upload="' + tr.id + '" title="Upload media for ' + _esc(tr.name) + '">↑</button><label title="Place uploads at the playhead on this channel"><input type="checkbox" data-channel-direct="' + tr.id + '"' + (mtlDirectTracks.has(tr.id) ? ' checked' : '') + '>Direct</label><input type="file" data-channel-file="' + tr.id + '" accept="image/*,audio/*,video/*,.svg,.glb,.gltf,.txt" multiple aria-label="Choose media for ' + _esc(tr.name) + '"></span><button type="button" data-deltrack="' + tr.id + '" title="Remove track">✕</button></span><div class="mtllane" data-track="' + tr.id + '">' + clips + '</div></div>';
       }).join('') + '<div class="mtlneedle"></div><div class="mtlsel" style="display:none"></div>';
-      mtlBind(); mtlUpdateNeedle(); mtlRenderMixer(); mtlRenderScenes();
+      mtlBind(); mtlUpdateNeedle(); mtlRenderMixer(); mtlRenderScenes(); mtlRenderDopeSheet();
     }
-    function mtlUpdateTime() { const t = mtlPlayhead / mtlFPS; if ($('mtlTime')) $('mtlTime').textContent = Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0') + ' · f' + mtlPlayhead; }
+    function mtlRenderDopeSheet() {
+      const host = $('mtlDopesheet'); if (!host) return;
+      const c = mtlSel == null ? null : mtlClips.find(x => x.id === mtlSel);
+      const add = $('mtlKeyAdd'), del = $('mtlKeyDelete'), prev = $('mtlKeyPrev'), next = $('mtlKeyNext');
+      const supported = c && (c.kind === 'audio' || ['image', 'video', 'text', 'fx', 'model'].includes(c.kind));
+      [add, del, prev, next].forEach(b => { if (b) b.disabled = !supported; });
+      if ($('mtlKeyClip')) $('mtlKeyClip').textContent = supported ? ((c.kind === 'audio' ? '🔊 ' : '🎬 ') + (c.kind === 'text' ? String(c.text || 'Text').slice(0, 36) : (c.asset || c.text || c.kind)) + ' · keyframes are clip-relative') : 'Select a visual or audio clip.';
+      if (!supported) { host.innerHTML = '<div class="mtldope-empty">Select a clip, move the needle to an exact frame, then add a keyframe. Drag a diamond to retime it.</div>'; return; }
+      const names = c.kind === 'audio'
+        ? [['gain', 'Volume']]
+        : [['opacity', 'Opacity'], ['scale', 'Scale'], ['tx', 'Position X'], ['ty', 'Position Y'], ['rotation', 'Rotation'], ['brightness', 'Brightness'], ['contrast', 'Contrast'], ['saturation', 'Saturation']];
+      const durFrames = Math.max(1, Math.round(mtlDur * mtlFPS)), step = mtlDur <= 30 ? 5 : mtlDur <= 90 ? 10 : 20;
+      host.style.setProperty('--mtl-tick', (step / mtlDur * 100) + '%');
+      let ruler = '<div class="mtldope-ruler">';
+      for (let t = 0; t <= mtlDur; t += step) ruler += '<span style="left:' + (t / mtlDur * 100) + '%">' + Math.floor(t / 60) + ':' + String(Math.round(t % 60)).padStart(2, '0') + '</span>';
+      ruler += '</div>';
+      const keys = (c.keys || []).slice().sort((a, b) => a.f - b.f), props = mtlEvalProperties(c, mtlPlayhead / mtlFPS);
+      const rows = names.map(([prop, label]) => {
+        const value = mtlDisplayKeyValue(prop, props[prop]);
+        const markers = keys.map(k => {
+          const frame = Math.round(c.start * mtlFPS) + k.f, pos = Math.max(0, Math.min(100, frame / durFrames * 100));
+          const tip = 'Frame ' + frame + ' · ' + label + ': ' + mtlDisplayKeyValue(prop, k[prop] == null ? props[prop] : k[prop]);
+          return '<button type="button" class="mtldope-key" data-frame="' + k.f + '" style="left:' + pos + '%" title="' + _esc(tip) + '" aria-label="' + _esc(tip) + '"></button>';
+        }).join('');
+        return '<div class="mtldope-row"><span class="mtldope-label" title="' + label + ': ' + value + '">' + label + ' <span class="mtldope-selected" data-keyvalue="' + prop + '">' + value + '</span></span><div class="mtldope-lane" data-property="' + prop + '">' + markers + '<i class="mtldope-needle"></i></div></div>';
+      }).join('');
+      host.innerHTML = ruler + rows;
+      const setFrame = frame => {
+        mtlPlayhead = Math.max(0, Math.min(Math.round(mtlDur * mtlFPS), Math.round(frame)));
+        mtlUpdateTime(); mtlUpdateNeedle();
+        if (!mtlPlaying) mtlPreviewFrame();
+      };
+      host.querySelectorAll('.mtldope-lane').forEach(lane => {
+        lane.addEventListener('pointerdown', e => {
+          if (e.target.closest('.mtldope-key')) return;
+          const rect = lane.getBoundingClientRect(), seek = ev => setFrame((ev.clientX - rect.left) / rect.width * durFrames);
+          seek(e);
+          const mv = ev => seek(ev), up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); };
+          addEventListener('pointermove', mv); addEventListener('pointerup', up);
+        });
+      });
+      let suppressKeyClick = false;
+      host.querySelectorAll('.mtldope-key').forEach(button => {
+        const keyFrame = +button.dataset.frame;
+        button.addEventListener('click', () => { if (suppressKeyClick) { suppressKeyClick = false; return; } setFrame(Math.round(c.start * mtlFPS) + keyFrame); });
+        button.addEventListener('pointerdown', e => {
+          e.preventDefault(); e.stopPropagation();
+          const key = (c.keys || []).find(k => k.f === keyFrame); if (!key) return;
+          const lane = button.parentElement, rect = lane.getBoundingClientRect(); let moved = false;
+          const mv = ev => {
+            if (Math.abs(ev.clientX - e.clientX) > 2) moved = true;
+            if (!moved) return;
+            const globalFrame = Math.round((ev.clientX - rect.left) / rect.width * durFrames);
+            const old = key.f, wanted = mtlFrameInClip(c, globalFrame); let target = wanted;
+            if ((c.keys || []).some(k => k !== key && k.f === target)) {
+              const direction = wanted >= old ? -1 : 1;
+              while (target >= 0 && target <= Math.round(c.dur * mtlFPS) && (c.keys || []).some(k => k !== key && k.f === target)) target += direction;
+              if (target < 0 || target > Math.round(c.dur * mtlFPS)) target = old;
+            }
+            key.f = target;
+            c.keys.sort((a, b) => a.f - b.f);
+            host.querySelectorAll('.mtldope-key[data-frame="' + old + '"]').forEach(kb => { kb.dataset.frame = key.f; kb.style.left = Math.max(0, Math.min(100, (Math.round(c.start * mtlFPS) + key.f) / durFrames * 100)) + '%'; });
+            setFrame(Math.round(c.start * mtlFPS) + key.f);
+          };
+          const up = () => {
+            removeEventListener('pointermove', mv); removeEventListener('pointerup', up);
+            if (moved) { suppressKeyClick = true; mtlAfterEdit(); setTimeout(() => { suppressKeyClick = false; }, 0); }
+          };
+          addEventListener('pointermove', mv); addEventListener('pointerup', up);
+        });
+      });
+      mtlUpdateDopesheetNeedle();
+    }
+    function mtlUpdateDopesheetNeedle() {
+      const host = $('mtlDopesheet'); if (!host) return;
+      const pos = Math.max(0, Math.min(100, mtlPlayhead / (mtlDur * mtlFPS || 1) * 100)) + '%';
+      host.querySelectorAll('.mtldope-needle').forEach(n => { n.style.left = pos; });
+      const c = mtlSel == null ? null : mtlClips.find(x => x.id === mtlSel), supported = !!c && (c.kind === 'audio' || ['image', 'video', 'text', 'fx', 'model'].includes(c.kind));
+      if (supported) { const values = mtlEvalProperties(c, mtlPlayhead / mtlFPS); host.querySelectorAll('[data-keyvalue]').forEach(el => { const p = el.dataset.keyvalue; el.textContent = mtlDisplayKeyValue(p, values[p]); }); }
+      const keys = supported ? (c.keys || []) : [], frame = supported ? mtlFrameInClip(c, mtlPlayhead) : -1;
+      if ($('mtlKeyAdd')) $('mtlKeyAdd').disabled = !supported;
+      if ($('mtlKeyDelete')) $('mtlKeyDelete').disabled = !supported || !keys.some(k => k.f === frame);
+      if ($('mtlKeyPrev')) $('mtlKeyPrev').disabled = !supported || !keys.some(k => Math.round(c.start * mtlFPS) + k.f < mtlPlayhead);
+      if ($('mtlKeyNext')) $('mtlKeyNext').disabled = !supported || !keys.some(k => Math.round(c.start * mtlFPS) + k.f > mtlPlayhead);
+    }
+    function mtlUpdateTime() { const t = mtlPlayhead / mtlFPS; if ($('mtlTime')) $('mtlTime').textContent = Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0') + ' · f' + mtlPlayhead; if ($('mtlAtF') && document.activeElement !== $('mtlAtF')) $('mtlAtF').value = mtlPlayhead; }
     function mtlUpdateNeedle() {
       const host = $('mtlTracks'); if (!host) return; const lane = host.querySelector('.mtllane'), needle = host.querySelector('.mtlneedle'), sel = host.querySelector('.mtlsel'); if (!lane) return;
       const left = lane.offsetLeft, w = lane.clientWidth, span = mtlDur * mtlFPS || 1;
       if (needle) needle.style.left = (left + Math.min(1, mtlPlayhead / span) * w) + 'px';
       if (sel) { if (mtlIn != null && mtlOut != null && mtlOut > mtlIn) { sel.style.display = 'block'; sel.style.left = (left + mtlIn / span * w) + 'px'; sel.style.width = ((mtlOut - mtlIn) / span * w) + 'px'; } else sel.style.display = 'none'; }
+      mtlUpdateDopesheetNeedle();
     }
     function mtlScrub(e, lane) {
       const rect = lane.getBoundingClientRect(), toF = ev => Math.round(Math.max(0, Math.min(1, (ev.clientX - rect.left) / rect.width)) * mtlDur * mtlFPS), start = toF(e); let moved = false;
@@ -4917,7 +5411,8 @@
     function mtlTextFont(c, fs) { return (c.bold !== false ? '700 ' : '400 ') + fs + 'px ' + (c.font || 'Arial, sans-serif'); }
     // The on-screen box of any clip (image/video/text), for the gizmo.
     function mtlClipBox(c, cw, ch, g) {
-      const cx = cw / 2 + (c.tx || 0) * cw, cy = ch / 2 + (c.ty || 0) * ch, sm = c.scale || 1;
+      const anim = mtlEvalProperties(c, mtlPlayhead / mtlFPS);
+      const cx = cw / 2 + (anim.tx || 0) * cw, cy = ch / 2 + (anim.ty || 0) * ch, sm = anim.scale || 1;
       if (c.kind === 'text') { const fs = Math.max(6, (c.size || 64) * (ch / 1080) * sm); g.save(); g.font = mtlTextFont(c, fs); const lines = String(c.text || '').split('\n'); let w = 40; lines.forEach(ln => w = Math.max(w, g.measureText(ln).width)); g.restore(); return { cx, cy, w, h: Math.max(fs, lines.length * fs * 1.25) }; }
       if (c.kind === 'fx') { const fs = (c.size || 100) * (ch / 1080) * sm; const full = (c.fx === 'confetti' || c.fx === 'balloons' || c.fx === 'popper'); return { cx, cy, w: full ? cw * 0.72 : Math.max(60, fs * (c.fx === 'burst' ? 2.2 : c.text ? 2.2 : 1.3)), h: full ? ch * 0.72 : Math.max(60, fs * 1.5) }; }
       if (c.kind === 'model') { const s = Math.max(60, (c.size || 300) * (ch / 1080) * sm); return { cx, cy, w: s, h: s }; }
@@ -4926,11 +5421,12 @@
     // Draw ONE clip (image/video/text) at time `sec` with transform, opacity, and transition.
     function mtlDrawClip(c, sec, g, cw, ch) {
       const cl = v => Math.max(0, Math.min(1, v));
-      let scaleMul = c.scale || 1, cx = cw / 2 + (c.tx || 0) * cw, cy = ch / 2 + (c.ty || 0) * ch, a = c.opacity == null ? 1 : c.opacity;
+      const anim = mtlEvalProperties(c, sec);
+      let scaleMul = anim.scale || 1, cx = cw / 2 + (anim.tx || 0) * cw, cy = ch / 2 + (anim.ty || 0) * ch, a = anim.opacity == null ? 1 : anim.opacity;
       if (c.fadeIn) a *= cl((sec - c.start) / c.fadeIn);
       if (c.fadeOut) a *= cl((c.start + c.dur - sec) / c.fadeOut);
       let clipW = null, flash = 0; const tr = c.trans;
-      if (tr && tr.type) { const td = tr.dur || 0.6, inP = cl((sec - c.start) / td), outP = cl((c.start + c.dur - sec) / td), edge = Math.min(inP, outP);
+      if (tr && tr.type) { const td = tr.dur || 0.6, inP = tr.in === false ? 1 : cl((sec - c.start) / td), outP = tr.out === false ? 1 : cl((c.start + c.dur - sec) / td), edge = Math.min(inP, outP);
         if (tr.type === 'fade' || tr.type === 'dissolve') a *= edge;
         else if (tr.type === 'zoom') { scaleMul *= (0.72 + 0.28 * edge); a *= cl(edge * 1.6); }
         else if (tr.type === 'slide') { if (inP < 1) cx -= (1 - inP) * cw * 0.6; else if (outP < 1) cx += (1 - outP) * cw * 0.6; }
@@ -4939,6 +5435,9 @@
       }
       g.save(); if (clipW != null) { g.beginPath(); g.rect(0, 0, clipW, ch); g.clip(); }
       g.globalAlpha = cl(a);
+      g.save();
+      g.translate(cx, cy); g.rotate((anim.rotation || 0) * Math.PI / 180); g.translate(-cx, -cy);
+      g.filter = 'brightness(' + Math.max(0, anim.brightness) + ') contrast(' + Math.max(0, anim.contrast) + ') saturate(' + Math.max(0, anim.saturation) + ')';
       if (c.kind === 'text') {
         const fs = Math.max(6, (c.size || 64) * (ch / 1080) * scaleMul);
         g.font = mtlTextFont(c, fs);
@@ -4958,7 +5457,7 @@
           try { g.drawImage(im, cx - w / 2, cy - h / 2, w, h); } catch (_) {}
         }
       }
-      g.restore();
+      g.restore(); g.restore();
       if (flash > 0) { g.save(); g.globalAlpha = cl(flash * 0.85); g.fillStyle = '#fff'; g.fillRect(0, 0, cw, ch); g.restore(); }
       g.globalAlpha = 1;
     }
@@ -4985,7 +5484,6 @@
     }
     function mtlPlay() {
       if (mtlPlaying) { mtlStop(); return; }
-      const prev = $('mtlPrev'); if (!prev) return; prev.width = 1280; prev.height = 720; prev.style.display = 'block'; const ctx = prev.getContext('2d');
       const inF = mtlIn != null ? mtlIn : 0, outF = mtlOut != null ? mtlOut : Math.round(mtlDur * mtlFPS), startSec = inF / mtlFPS, endSec = Math.max(startSec + 0.1, outF / mtlFPS);
       let ac = null, pmaster = null; try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (_) {}
       if (ac) { pmaster = ac.createGain(); pmaster.connect(ac.destination); const an = ac.createAnalyser(); an.fftSize = 1024; pmaster.connect(an); mtlScopeAnalyser = an; mtlStartScope(); }
@@ -4994,9 +5492,9 @@
         const eff = mtlClipLin(c) * mtlTrackLin(c.trackId, false) * mtlMasterLin();
         mtlSchedClip(ac, [pmaster], c, when, off, dur, eff);
       } }
-      mtlAC = ac; mtlPlaying = true; if ($('mtlPlay')) $('mtlPlay').textContent = '■ Stop'; mtlMonAuto();
+      mtlAC = ac; mtlPlaying = true; if ($('mtlPlay')) $('mtlPlay').textContent = '■ Stop';
       const t0 = performance.now() / 1000;
-      const loop = () => { if (!mtlPlaying) return; const cur = startSec + (performance.now() / 1000 - t0); if (cur >= endSec) { mtlStop(); return; } mtlPlayhead = Math.round(cur * mtlFPS); mtlUpdateTime(); mtlUpdateNeedle(); mtlComposeAt(cur, ctx, prev); requestAnimationFrame(loop); };
+      const loop = () => { if (!mtlPlaying) return; const cur = startSec + (performance.now() / 1000 - t0); if (cur >= endSec) { mtlStop(); return; } mtlPlayhead = Math.round(cur * mtlFPS); mtlUpdateTime(); mtlUpdateNeedle(); requestAnimationFrame(loop); };
       requestAnimationFrame(loop);
     }
     function mtlStop() { mtlPlaying = false; if ($('mtlPlay')) $('mtlPlay').textContent = '▶ Play'; if (mtlAC) { try { mtlAC.close(); } catch (_) {} mtlAC = null; } mtlScopeAnalyser = mtlInAnalyser || null; }
@@ -5019,9 +5517,15 @@
       const buf = mtlAudioBuf[c.asset]; if (!buf || eff <= 0) return;
       const src = ac.createBufferSource(); src.buffer = buf; const g = ac.createGain();
       const t = ac.currentTime + Math.max(0, when), fi = c.fadeIn || 0, fo = c.fadeOut || 0;
-      if (fi > 0) { g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(eff, t + Math.min(fi, dur)); } else g.gain.setValueAtTime(eff, t);
-      if (fo > 0) { const te = t + Math.max(0.02, dur); g.gain.setValueAtTime(eff, Math.max(t, te - fo)); g.gain.linearRampToValueAtTime(0, te); }
-      src.connect(g); dests.forEach(d => g.connect(d)); try { src.start(t, off, Math.max(0.02, dur)); } catch (_) {}
+      const base = mtlDb2lin(c.gain != null ? c.gain : 0), count = Math.max(2, Math.min(8192, Math.ceil(dur * 30) + 1)), curve = new Float32Array(count);
+      for (let i = 0; i < count; i++) {
+        const local = off + (dur * i) / (count - 1), props = mtlEvalProperties(c, c.start + local);
+        const fadeIn = fi > 0 ? Math.max(0, Math.min(1, local / fi)) : 1;
+        const fadeOut = fo > 0 ? Math.max(0, Math.min(1, (c.dur - local) / fo)) : 1;
+        curve[i] = eff * (mtlDb2lin(props.gain == null ? 0 : props.gain) / base) * fadeIn * fadeOut;
+      }
+      try { g.gain.setValueCurveAtTime(curve, t, Math.max(0.01, dur)); } catch (_) { g.gain.setValueAtTime(eff, t); }
+      src.connect(g); dests.forEach(d => g.connect(d)); try { src.start(t, off + (c.from || 0), Math.max(0.02, dur)); } catch (_) {}
     }
     // mixer UI
     function mtlRenderMixer() {
@@ -5143,23 +5647,34 @@
     function mtlMonLoop() {
       if (!mtlMonVisible) { mtlMonRAF = null; return; }
       const mon = $('mtlMonCv');
-      if (mon) { const g = mon.getContext('2d'); let src = null;
-        if (mtlPlaying) src = $('mtlPrev');
-        else if ((typeof recording !== 'undefined' && recording) || (typeof rehearsing !== 'undefined' && rehearsing)) src = (typeof cv !== 'undefined' ? cv : $('mtlPrev'));
-        else src = $('mtlPrev');
+      if (mon) { const g = mon.getContext('2d'), src = typeof cv !== 'undefined' ? cv : null;
         if (src && src.width) { try { g.drawImage(src, 0, 0, mon.width, mon.height); } catch (_) {} }
       }
       mtlMonRAF = requestAnimationFrame(mtlMonLoop);
     }
-    function mtlMonShow() { const el = $('mtlMonitor'); if (!el) return; el.style.display = 'block'; mtlMonVisible = true; mtlMonDismissed = false; if (!mtlMonRAF) mtlMonLoop(); }
-    function mtlMonHide(dismiss) { const el = $('mtlMonitor'); if (el) el.style.display = 'none'; mtlMonVisible = false; if (dismiss) mtlMonDismissed = true; }
-    function mtlMonToggle() { if (mtlMonVisible) mtlMonHide(true); else mtlMonShow(); }
-    function mtlMonAuto() { if (!mtlMonDismissed) mtlMonShow(); }
+    function mtlMonUpdateButton() { const b = $('mtlMonBtn'); if (!b) return; b.textContent = '🖥 Monitor: ' + (mtlMonVisible ? 'On' : 'Off'); b.setAttribute('aria-pressed', String(mtlMonVisible)); }
+    function mtlMonShow() { const el = $('mtlMonitor'); if (!el) return; el.style.display = 'block'; mtlMonVisible = true; mtlMonUpdateButton(); if (!mtlMonRAF) mtlMonLoop(); }
+    function mtlMonHide() { const el = $('mtlMonitor'); if (el) el.style.display = 'none'; mtlMonVisible = false; if (mtlMonRAF) cancelAnimationFrame(mtlMonRAF); mtlMonRAF = null; mtlMonUpdateButton(); }
+    function mtlMonToggle() { if (mtlMonVisible) mtlMonHide(); else mtlMonShow(); }
     // #8 optional teleprompter: toggle the script words on the recorded screen + the stage prompter band
     function mtlPromptToggle(force) {
       promptWords = (force != null) ? force : !promptWords;
-      const b = $('mtlPromptBtn'); if (b) b.textContent = '🅰 Prompter: ' + (promptWords ? 'On' : 'Off');
+      const b = $('previewPromptBtn'); if (b) { b.textContent = 'Teleprompter: ' + (promptWords ? 'On' : 'Off'); b.setAttribute('aria-pressed', String(promptWords)); b.classList.toggle('on', promptWords); }
       const p = $('prompter'); if (p) p.classList.toggle('hidden', !promptWords);
+      updatePreviewLayerButtons(); if (!recording && !rehearsing) renderIdlePreview();
+    }
+    function updatePreviewLayerButtons() {
+      const set = (id, label, active) => { const b = $(id); if (!b) return; b.textContent = label + ': ' + (active ? 'On' : 'Off'); b.setAttribute('aria-pressed', String(active)); b.classList.toggle('on', active); };
+      set('previewFaceBtn', 'Face', !!($('coachOn') && $('coachOn').checked));
+      set('previewMicBtn', 'Mic', !!($('optMic') && $('optMic').checked));
+      set('previewPromptBtn', 'Teleprompter', promptWords);
+      set('previewCameraBtn', 'Camera reference', previewCameraOn);
+    }
+    function previewSetBlank() {
+      const face = $('coachOn'), mic = $('optMic');
+      if (face) { face.checked = false; face.dispatchEvent(new Event('change', { bubbles: true })); }
+      if (mic) { mic.checked = false; mic.dispatchEvent(new Event('change', { bubbles: true })); }
+      previewCameraOn = false; mtlPromptToggle(false); updatePreviewLayerButtons(); renderIdlePreview();
     }
     // ── #9 Scene cutting: mark boundaries, jump, cut (close gap across all tracks), reorder blocks ──
     function mtlContentEnd() { return mtlClips.reduce((m, c) => Math.max(m, c.start + c.dur), 0); }
@@ -5201,8 +5716,41 @@
       if (Mb) Mb.start = a.start + bDur; if (Ma && Mb) { const t = Ma.name; Ma.name = Mb.name; Mb.name = t; }
       mtlScenes.sort((x, y) => x.start - y.start); mtlAfterEdit();
     }
-    function mtlSplitAtNeedle() { const t = mtlPlayhead / mtlFPS, add = []; let did = false; for (const c of mtlClips) if (t > c.start + 0.05 && t < c.start + c.dur - 0.05) { add.push({ id: mtlNextClip++, trackId: c.trackId, kind: c.kind, asset: c.asset, start: t, dur: c.start + c.dur - t }); c.dur = t - c.start; did = true; } if (did) { mtlClips.push(...add); mtlAfterEdit(); } }
-    function mtlCutRange() { if (mtlIn == null || mtlOut == null) { alert('Drag on a lane (or type In/Out frames) to select a range first.'); return; } const a = mtlIn / mtlFPS, b = mtlOut / mtlFPS; mtlClips = mtlClips.filter(c => !(c.start < b && c.start + c.dur > a)); mtlIn = mtlOut = null; if ($('mtlInF')) $('mtlInF').value = ''; if ($('mtlOutF')) $('mtlOutF').value = ''; mtlAfterEdit(); }
+    function mtlSliceClip(c, sourceStart, sourceEnd, newStart) {
+      const localStart = Math.max(0, Math.round((sourceStart - c.start) * mtlFPS)), dur = sourceEnd - sourceStart;
+      if (dur <= 1 / mtlFPS) return null;
+      const props = mtlEvalProperties(c, sourceStart), snapshot = {};
+      mtlKeyProperties(c).forEach(p => { snapshot[p] = props[p]; });
+      const n = Object.assign({}, c, { id: mtlNextClip++, start: newStart, dur, from: (c.from || 0) + (sourceStart - c.start), keys: [] });
+      for (const key of (c.keys || [])) if (key.f >= localStart && key.f <= Math.round((sourceEnd - c.start) * mtlFPS)) n.keys.push(Object.assign({}, key, { f: key.f - localStart }));
+      mtlUpsertKey(n, 0, snapshot);
+      return n;
+    }
+    function mtlSplitAtNeedle() {
+      const t = mtlPlayhead / mtlFPS, add = []; let did = false;
+      for (const c of mtlClips) if (t > c.start + 1 / mtlFPS && t < c.start + c.dur - 1 / mtlFPS) {
+        const oldEnd = c.start + c.dur, localFrame = Math.round((t - c.start) * mtlFPS), right = mtlSliceClip(c, t, oldEnd, t);
+        c.dur = t - c.start; c.keys = (c.keys || []).filter(k => k.f <= localFrame); if (right) add.push(right); did = true;
+      }
+      if (did) { mtlClips.push(...add); mtlAfterEdit(); }
+    }
+    function mtlCutRange() {
+      if (mtlIn == null || mtlOut == null || mtlIn === mtlOut) { alert('Drag on a lane (or type In/Out frames) to select a range first.'); return; }
+      const lo = Math.min(mtlIn, mtlOut), hi = Math.max(mtlIn, mtlOut), a = lo / mtlFPS, b = hi / mtlFPS, gap = b - a, out = [];
+      for (const c of mtlClips) {
+        const end = c.start + c.dur;
+        if (end <= a) { out.push(c); continue; }
+        if (c.start >= b) { c.start -= gap; out.push(c); continue; }
+        if (c.start < a) { const left = mtlSliceClip(c, c.start, a, c.start); if (left) { left.id = c.id; out.push(left); } }
+        if (end > b) { const right = mtlSliceClip(c, b, end, Math.max(0, c.start < b ? a : c.start - gap)); if (right) out.push(right); }
+      }
+      mtlClips = out;
+      mtlScenes = mtlScenes.filter(s => s.start < a || s.start >= b).map(s => s.start >= b ? { start: s.start - gap, name: s.name } : s);
+      mtlEnsureScene0();
+      if (!mtlClips.some(c => c.id === mtlSel)) mtlSel = mtlClips[0] ? mtlClips[0].id : null;
+      mtlIn = mtlOut = null; if ($('mtlInF')) $('mtlInF').value = ''; if ($('mtlOutF')) $('mtlOutF').value = '';
+      mtlPlayhead = Math.min(mtlPlayhead, Math.round(mtlDur * mtlFPS)); mtlAfterEdit(); mtlUpdateTime(); mtlPreviewFrame();
+    }
     function mtlBind() {
       const host = $('mtlTracks'); if (!host) return;
       host.querySelectorAll('.mtllane').forEach(lane => {
@@ -5211,7 +5759,10 @@
         lane.addEventListener('drop', e => { e.preventDefault(); lane.classList.remove('over'); let d; try { d = JSON.parse(e.dataTransfer.getData('text/plain')); } catch (_) { return; } const rect = lane.getBoundingClientRect(), at = (e.clientX - rect.left) / rect.width * mtlDur; if (d && d.fx) mtlAddFx(d.fx, { ch: d.ch, word: d.word }, +lane.dataset.track, at); else if (d && d.asset) mtlAddClipAt(+lane.dataset.track, d.asset, d.kind, at); });
         lane.addEventListener('pointerdown', e => { if (e.target === lane) mtlScrub(e, lane); });   // click/drag empty lane = scrub / range-select
       });
-      host.querySelectorAll('[data-deltrack]').forEach(b => b.addEventListener('click', () => { const id = +b.dataset.deltrack; mtlTracks = mtlTracks.filter(t => t.id !== id); mtlClips = mtlClips.filter(c => c.trackId !== id); if (!mtlTracks.length) mtlTracks = [{ id: mtlNextTrack++, name: 'Track 1' }]; mtlAfterEdit(); }));
+      host.querySelectorAll('[data-channel-upload]').forEach(b => b.addEventListener('click', () => host.querySelector('[data-channel-file="' + b.dataset.channelUpload + '"]')?.click()));
+      host.querySelectorAll('[data-channel-file]').forEach(input => input.addEventListener('change', mtlOnUpload));
+      host.querySelectorAll('[data-channel-direct]').forEach(input => input.addEventListener('change', () => { const id = +input.dataset.channelDirect; if (input.checked) mtlDirectTracks.add(id); else mtlDirectTracks.delete(id); }));
+      host.querySelectorAll('[data-deltrack]').forEach(b => b.addEventListener('click', () => { const id = +b.dataset.deltrack; mtlTracks = mtlTracks.filter(t => t.id !== id); mtlClips = mtlClips.filter(c => c.trackId !== id); mtlDirectTracks.delete(id); if (!mtlTracks.length) mtlTracks = [{ id: mtlNextTrack++, name: 'Track 1' }]; mtlAfterEdit(); }));
       host.querySelectorAll('[data-up]').forEach(b => b.addEventListener('click', () => mtlMoveTrack(+b.dataset.up, -1)));
       host.querySelectorAll('[data-down]').forEach(b => b.addEventListener('click', () => mtlMoveTrack(+b.dataset.down, 1)));
       host.querySelectorAll('.mtlclip').forEach(clip => {
@@ -5245,12 +5796,20 @@
     function mtlToCues() { return mtlClips.slice().sort((a, b) => a.start - b.start).map(c => {
       // text clips store their words (url-encoded, so | and } are safe) in the id field
       const idField = c.kind === 'text' ? encodeURIComponent(c.text || '') : c.kind === 'fx' ? c.fx : c.asset;
-      let s = '{media | ' + (mtlTrackIndex(c.trackId) + 1) + ' | ' + c.kind + ' | ' + idField + ' | @' + c.start.toFixed(2) + 's | +' + c.dur.toFixed(2) + 's';
+      let s = '{media | ' + (mtlTrackIndex(c.trackId) + 1) + ' | ' + c.kind + ' | ' + idField + ' | @' + c.start.toFixed(4) + 's | +' + c.dur.toFixed(4) + 's';
       if (c.opacity != null && c.opacity < 1) s += ' | o' + c.opacity.toFixed(2);
       if (c.scale != null && c.scale !== 1) s += ' | s' + c.scale.toFixed(2);
       if (c.tx) s += ' | x' + c.tx.toFixed(3); if (c.ty) s += ' | y' + c.ty.toFixed(3);
       if (c.fadeIn) s += ' | fi' + c.fadeIn.toFixed(2); if (c.fadeOut) s += ' | fo' + c.fadeOut.toFixed(2);
       if (c.trans && c.trans.type) s += ' | tr' + c.trans.type + ' | td' + (c.trans.dur || 0.6).toFixed(2);
+      if (c.trans && c.trans.in === false) s += ' | ti0'; if (c.trans && c.trans.out === false) s += ' | to0';
+      if (c.gain != null && c.gain !== 0) s += ' | gg' + c.gain.toFixed(2);
+      if (c.from) s += ' | fr' + c.from.toFixed(4);
+      if (c.rotation) s += ' | rt' + c.rotation.toFixed(2);
+      if (c.brightness != null && c.brightness !== 1) s += ' | br' + c.brightness.toFixed(2);
+      if (c.contrast != null && c.contrast !== 1) s += ' | ct' + c.contrast.toFixed(2);
+      if (c.saturation != null && c.saturation !== 1) s += ' | sa' + c.saturation.toFixed(2);
+      if (c.keys && c.keys.length) s += ' | kf' + encodeURIComponent(JSON.stringify(c.keys));
       if (c.kind === 'text') s += ' | ff' + encodeURIComponent(c.font || 'Arial, sans-serif') + ' | cc' + (c.color || '#ffffff') + ' | zz' + (c.size || 72) + ' | aa' + (c.align || 'center') + ' | bb' + (c.bold !== false ? '1' : '0') + (c.sub ? ' | sb1' : '');
       if (c.kind === 'fx') s += ' | T' + encodeURIComponent(c.text || '') + ' | cc' + (c.color || '#ffffff') + ' | zz' + (c.size || 100);
       if (c.kind === 'model') s += ' | sp' + (c.spin != null ? c.spin : 0.4) + ' | zz' + (c.size || 300);
@@ -5258,26 +5817,32 @@
     }); }
     // live preview of the composite at the needle (for context-menu edits)
     function mtlPreviewFrame() {
-      const prev = $('mtlPrev'); if (!prev) return; prev.width = 640; prev.height = 360; prev.style.display = 'block';
-      const g = prev.getContext('2d'); mtlComposeAt(mtlPlayhead / mtlFPS, g, prev);
-      if (mtlSel != null) { const c = mtlClips.find(x => x.id === mtlSel); if (c && (c.kind === 'image' || c.kind === 'video' || c.kind === 'text' || c.kind === 'fx' || c.kind === 'model')) {
-        const b = mtlClipBox(c, prev.width, prev.height, g); if (b.w > 0) {
-          g.save(); g.strokeStyle = '#7cf3ff'; g.lineWidth = 2; g.strokeRect(b.cx - b.w / 2, b.cy - b.h / 2, b.w, b.h);
-          g.fillStyle = '#7cf3ff'; [[b.cx - b.w / 2, b.cy - b.h / 2], [b.cx + b.w / 2, b.cy - b.h / 2], [b.cx - b.w / 2, b.cy + b.h / 2], [b.cx + b.w / 2, b.cy + b.h / 2]].forEach(p => g.fillRect(p[0] - 5, p[1] - 5, 10, 10)); g.restore();
-        }
-      } }
+      if (!recording && !rehearsing) renderIdlePreview();
     }
     function mtlSelectClip(id) { mtlSel = id; const c = mtlClips.find(x => x.id === id); if (c) { const ph = mtlPlayhead / mtlFPS; if (ph < c.start || ph >= c.start + c.dur) { mtlPlayhead = Math.round((c.start + c.dur / 2) * mtlFPS); mtlUpdateTime(); mtlUpdateNeedle(); } } mtlRender(); mtlPreviewFrame(); }
     // right-click a clip: opacity, size, position, transitions, duplicate, make asset, delete
+    function mtlEditClipProperty(c, prop, value) {
+      const sec = mtlPlayhead / mtlFPS, current = mtlEvalProperties(c, sec);
+      if (Array.isArray(c.keys) && c.keys.length && mtlKeyProperties(c).includes(prop) && sec >= c.start && sec <= c.start + c.dur) {
+        current[prop] = value; const snapshot = {}; mtlKeyProperties(c).forEach(p => { snapshot[p] = current[p]; });
+        mtlUpsertKey(c, mtlFrameInClip(c, mtlPlayhead), snapshot);
+      } else c[prop] = value;
+      return value;
+    }
     function mtlCtx(ev, c) {
       ev.preventDefault(); const old = document.getElementById('mtlMenu'); if (old) old.remove();
       const m = document.createElement('div'); m.id = 'mtlMenu'; m.className = 'mtlmenu';
       const row = (label, html) => '<div class="mr"><span>' + label + '</span>' + html + '</div>';
       const fld = 'background:#0e0a18;color:#fff;border:1px solid rgba(255,255,255,0.18);border-radius:6px;';
+      const editValues = mtlEvalProperties(c, mtlPlayhead / mtlFPS);
       const transform =
-        row('Opacity', '<input type="range" id="mcO" min="0" max="1" step="0.05" value="' + (c.opacity == null ? 1 : c.opacity) + '">') +
-        row('X', '<input type="range" id="mcX" min="-0.5" max="0.5" step="0.02" value="' + (c.tx || 0) + '">') +
-        row('Y', '<input type="range" id="mcY" min="-0.5" max="0.5" step="0.02" value="' + (c.ty || 0) + '">') +
+        row('Opacity', '<input type="range" id="mcO" min="0" max="1" step="0.05" value="' + editValues.opacity + '">') +
+        row('X', '<input type="range" id="mcX" min="-0.5" max="0.5" step="0.02" value="' + editValues.tx + '">') +
+        row('Y', '<input type="range" id="mcY" min="-0.5" max="0.5" step="0.02" value="' + editValues.ty + '">') +
+        row('Rotation', '<input type="range" id="mcRot" min="-180" max="180" step="1" value="' + editValues.rotation + '">') +
+        row('Brightness', '<input type="range" id="mcBright" min="0" max="200" step="5" value="' + Math.round(editValues.brightness * 100) + '">') +
+        row('Contrast', '<input type="range" id="mcContrast" min="0" max="200" step="5" value="' + Math.round(editValues.contrast * 100) + '">') +
+        row('Saturation', '<input type="range" id="mcSaturate" min="0" max="250" step="5" value="' + Math.round(editValues.saturation * 100) + '">') +
         row('Fade in', '<input type="range" id="mcFI" min="0" max="2" step="0.1" value="' + (c.fadeIn || 0) + '">') +
         row('Fade out', '<input type="range" id="mcFO" min="0" max="2" step="0.1" value="' + (c.fadeOut || 0) + '">');
       m.innerHTML =
@@ -5300,16 +5865,16 @@
           row('Spin', '<input type="range" id="mcSpin" min="-2" max="2" step="0.1" value="' + (c.spin != null ? c.spin : 0.4) + '">') +
           transform
         ) : c.kind !== 'audio' ? (
-          row('Size', '<input type="range" id="mcS" min="0.15" max="2" step="0.05" value="' + (c.scale || 1) + '">') + transform
+          row('Size', '<input type="range" id="mcS" min="0.15" max="2" step="0.05" value="' + editValues.scale + '">') + transform
         ) : (
-          row('Gain', '<input type="range" id="mcG" min="-40" max="12" step="1" value="' + (c.gain != null ? c.gain : 0) + '"><span class="db" style="color:#7cf3ff;font-size:11px;margin-left:6px;">' + (c.gain != null ? c.gain : 0) + ' dB</span>') +
+          row('Volume', '<input type="range" id="mcG" min="-40" max="12" step="1" value="' + editValues.gain + '"><span class="db" style="color:#7cf3ff;font-size:11px;margin-left:6px;">' + mtlDisplayKeyValue('gain', editValues.gain) + '</span>') +
           row('Fade in', '<input type="range" id="mcFI" min="0" max="3" step="0.1" value="' + (c.fadeIn || 0) + '">') +
           row('Fade out', '<input type="range" id="mcFO" min="0" max="3" step="0.1" value="' + (c.fadeOut || 0) + '">')
         )) +
         '<div class="mb"><button id="mcDup">Duplicate</button><button id="mcAsset">Make asset</button><button id="mcDel" class="danger">Delete</button></div>';
       document.body.appendChild(m);
       const vw = m.offsetWidth, vh = m.offsetHeight; m.style.left = Math.min(ev.clientX, innerWidth - vw - 8) + 'px'; m.style.top = Math.min(ev.clientY, innerHeight - vh - 8) + 'px';
-      const live = (prop, id, f) => { const el = m.querySelector('#' + id); if (el) el.addEventListener('input', () => { c[prop] = f ? f(parseFloat(el.value)) : parseFloat(el.value); mtlRender(); mtlPreviewFrame(); }); };
+      const live = (prop, id, f) => { const el = m.querySelector('#' + id); if (el) el.addEventListener('input', () => { mtlEditClipProperty(c, prop, f ? f(parseFloat(el.value)) : parseFloat(el.value)); mtlRender(); mtlPreviewFrame(); }); };
       if (c.kind === 'text') {
         const te = m.querySelector('#mcT'); if (te) te.addEventListener('input', () => { c.text = te.value; mtlRender(); mtlPreviewFrame(); });
         const fo = m.querySelector('#mcFont'); if (fo) fo.addEventListener('input', () => { c.font = fo.value; mtlRender(); mtlPreviewFrame(); });
@@ -5324,12 +5889,14 @@
         live('size', 'mcFsz');
       }
       if (c.kind === 'model') { live('size', 'mcMsz'); const sp = m.querySelector('#mcSpin'); if (sp) sp.addEventListener('input', () => { c.spin = parseFloat(sp.value); mtlRender(); mtlPreviewFrame(); }); }
-      if (c.kind === 'audio') { const gl = m.querySelector('#mcG'); if (gl) gl.addEventListener('input', () => { c.gain = parseFloat(gl.value); const sp = gl.parentElement.querySelector('.db'); if (sp) sp.textContent = c.gain + ' dB'; }); }
-      live('opacity', 'mcO'); live('scale', 'mcS'); live('tx', 'mcX'); live('ty', 'mcY'); live('fadeIn', 'mcFI'); live('fadeOut', 'mcFO');
+      if (c.kind === 'audio') { const gl = m.querySelector('#mcG'); if (gl) gl.addEventListener('input', () => { const value = parseFloat(gl.value); mtlEditClipProperty(c, 'gain', value); const sp = gl.parentElement.querySelector('.db'); if (sp) sp.textContent = mtlDisplayKeyValue('gain', value); mtlRender(); }); }
+      live('opacity', 'mcO'); live('scale', 'mcS'); live('tx', 'mcX'); live('ty', 'mcY'); live('rotation', 'mcRot');
+      live('brightness', 'mcBright', v => v / 100); live('contrast', 'mcContrast', v => v / 100); live('saturation', 'mcSaturate', v => v / 100);
+      live('fadeIn', 'mcFI'); live('fadeOut', 'mcFO');
       const close = () => { if (m.parentElement) m.remove(); mtlAfterEdit(); document.removeEventListener('pointerdown', outside, true); };
       const outside = e => { if (!m.contains(e.target)) close(); };
       m.querySelector('#mcDel').onclick = () => { mtlClips = mtlClips.filter(z => z.id !== c.id); if (m.parentElement) m.remove(); mtlAfterEdit(); };
-      m.querySelector('#mcDup').onclick = () => { const n = Object.assign({}, c, { id: mtlNextClip++, start: c.start + c.dur }); for (const o of mtlClips) if (o.trackId === n.trackId && o.start + o.dur > n.start + 1e-4) o.start += n.dur; mtlClips.push(n); if (m.parentElement) m.remove(); mtlAfterEdit(); };
+      m.querySelector('#mcDup').onclick = () => { const n = Object.assign({}, c, { id: mtlNextClip++, start: c.start + c.dur, keys: (c.keys || []).map(k => ({ ...k })) }); for (const o of mtlClips) if (o.trackId === n.trackId && o.start + o.dur > n.start + 1e-4) o.start += n.dur; mtlClips.push(n); if (m.parentElement) m.remove(); mtlAfterEdit(); };
       m.querySelector('#mcAsset').onclick = () => { if (c.kind === 'text') { alert('Text elements are edited inline — use Duplicate to reuse this styled text.'); } else if (!mediaAssets[c.asset] && !mtlAudio[c.asset]) { alert('Only media clips can be saved as assets yet.'); } else { alert(c.asset + ' is already in the assets table — reuse it by dragging from the bin.'); } if (m.parentElement) m.remove(); };
       setTimeout(() => document.addEventListener('pointerdown', outside, true), 0);
     }
@@ -5337,7 +5904,7 @@
       if (mtlSyncing) return;
       let s = ($('script').value || '').replace(/[ \t]*\{\s*media\b[^}]*\}[ \t]*\n?/gi, '').replace(/[ \t]*\{\s*scene\b[^}]*\}[ \t]*\n?/gi, '');
       const cues = mtlToCues();
-      const sceneCues = (mtlScenes.length > 1 ? mtlScenes : []).map(x => '{scene | ' + x.name + ' | @' + x.start.toFixed(2) + 's}');
+      const sceneCues = (mtlScenes.length > 1 ? mtlScenes : []).map(x => '{scene | ' + x.name + ' | @' + x.start.toFixed(4) + 's}');
       const extra = cues.concat(sceneCues); s = s.replace(/\s+$/, '') + (extra.length ? ('\n\n' + extra.join('\n')) : '');
       mtlSyncing = true; try { if (typeof setScript === 'function') setScript(s, 'Media timeline updated.'); else $('script').value = s; } finally { mtlSyncing = false; }
       mtlRender();
@@ -5352,12 +5919,15 @@
       if (_sc.length) mtlScenes = _sc.sort((a, b) => a.start - b.start);
       const s = $('script').value || '', re = /\{\s*media\s*\|([^}]*)\}/gi; let m, maxT = 0; const clips = [];
       while ((m = re.exec(s))) { const p = m[1].split('|').map(x => x.trim()); const ti = Math.max(1, parseInt(p[0], 10) || 1), kind = (p[1] || 'image').toLowerCase(), idField = p[2] || '', start = parseFloat((p[3] || '0').replace(/[@s ]/g, '')) || 0, dur = parseFloat((p[4] || '3').replace(/[+s ]/g, '')) || 3;
-        const extra = p.slice(5), g = pre => { const t = extra.find(z => z.toLowerCase().startsWith(pre)); return t === undefined ? undefined : parseFloat(t.slice(pre.length)); }, gs = pre => { const t = extra.find(z => z.startsWith(pre)); return t === undefined ? undefined : t.slice(pre.length); };
+        const extra = p.slice(5), g = pre => { const t = extra.find(z => z.toLowerCase().startsWith(pre.toLowerCase()) && /^[-+]?(?:\d+\.?\d*|\.\d+)$/.test(z.slice(pre.length))); return t === undefined ? undefined : parseFloat(t.slice(pre.length)); }, gs = pre => { const t = extra.find(z => z.startsWith(pre)); return t === undefined ? undefined : t.slice(pre.length); };
         const trT = (extra.find(z => z.toLowerCase().startsWith('tr')) || '').slice(2);
         const isText = kind === 'text', isFx = kind === 'fx', dec = v => { try { return decodeURIComponent(v); } catch (_) { return v; } };
+        let keys = []; try { const blob = gs('kf'); const parsed = blob ? JSON.parse(dec(blob)) : []; if (Array.isArray(parsed)) keys = parsed.filter(k => Number.isFinite(k.f)); } catch (_) {}
         clips.push({ ti, kind, asset: (isText || isFx) ? '' : idField, fx: isFx ? idField : undefined,
           text: isText ? dec(idField) : (isFx ? (gs('T') !== undefined ? dec(gs('T')) : '') : undefined),
-          start, dur, opacity: g('o'), scale: g('s'), tx: g('x'), ty: g('y'), fadeIn: g('fi'), fadeOut: g('fo'), trans: trT ? { type: trT, dur: g('td') || 0.6 } : undefined,
+          start, dur, opacity: g('o'), scale: g('s'), tx: g('x'), ty: g('y'), fadeIn: g('fi'), fadeOut: g('fo'),
+          gain: g('gg'), from: g('fr'), rotation: g('rt'), brightness: g('br'), contrast: g('ct'), saturation: g('sa'), keys,
+          trans: trT ? { type: trT, dur: g('td') || 0.6, in: g('ti') !== 0, out: g('to') !== 0 } : undefined,
           font: isText ? (gs('ff') !== undefined ? dec(gs('ff')) : 'Arial, sans-serif') : undefined,
           color: (isText || isFx) ? (gs('cc') || '#ffffff') : undefined,
           size: isText ? (g('zz') || 72) : (isFx ? (g('zz') || 100) : undefined),
@@ -5365,20 +5935,60 @@
           sub: isText ? (gs('sb') === '1') : undefined, box: isText ? (gs('sb') === '1') : undefined,
           spin: kind === 'model' ? (g('sp') != null ? g('sp') : 0.4) : undefined, size: isText ? (g('zz') || 72) : (isFx ? (g('zz') || 100) : (kind === 'model' ? (g('zz') || 300) : undefined)) }); maxT = Math.max(maxT, ti); }
       while (mtlTracks.length < Math.max(2, maxT)) mtlTracks.push({ id: mtlNextTrack++, name: 'Track ' + (mtlTracks.length + 1) });
-      mtlClips = clips.map(c => ({ id: mtlNextClip++, trackId: (mtlTracks[c.ti - 1] || mtlTracks[0]).id, kind: c.kind, asset: c.asset, fx: c.fx, spin: c.spin, text: c.text, font: c.font, color: c.color, size: c.size, align: c.align, bold: c.bold, sub: c.sub, box: c.box, start: c.start, dur: c.dur, opacity: c.opacity, scale: c.scale, tx: c.tx, ty: c.ty, fadeIn: c.fadeIn, fadeOut: c.fadeOut, trans: c.trans }));
+      mtlClips = clips.map(c => ({ id: mtlNextClip++, trackId: (mtlTracks[c.ti - 1] || mtlTracks[0]).id, kind: c.kind, asset: c.asset, fx: c.fx, spin: c.spin, text: c.text, font: c.font, color: c.color, size: c.size, align: c.align, bold: c.bold, sub: c.sub, box: c.box, start: c.start, dur: c.dur, opacity: c.opacity, scale: c.scale, tx: c.tx, ty: c.ty, fadeIn: c.fadeIn, fadeOut: c.fadeOut, gain: c.gain, from: c.from, rotation: c.rotation, brightness: c.brightness, contrast: c.contrast, saturation: c.saturation, keys: c.keys, trans: c.trans }));
       mtlRender();
     }
-    function mtlAfterEdit() { mtlRender(); mtlSyncToScript(); }
+    function mtlAfterEdit() {
+      for (const c of mtlClips) if (Array.isArray(c.keys)) c.keys = c.keys.filter(k => Number.isFinite(k.f) && k.f >= 0 && k.f <= Math.round(c.dur * mtlFPS));
+      mtlRender(); mtlSyncToScript();
+    }
+    function mtlKeyAddAtNeedle() {
+      const c = mtlSel == null ? null : mtlClips.find(x => x.id === mtlSel);
+      if (!c) { alert('Select an image, video, text, animation or audio clip first.'); return; }
+      const sec = mtlPlayhead / mtlFPS;
+      if (sec < c.start || sec > c.start + c.dur) { alert('Move the needle inside the selected clip before adding a keyframe.'); return; }
+      const frame = mtlFrameInClip(c, mtlPlayhead);
+      const values = mtlEvalProperties(c, mtlPlayhead / mtlFPS), snapshot = {};
+      mtlKeyProperties(c).forEach(p => { snapshot[p] = values[p]; });
+      mtlUpsertKey(c, frame, snapshot); mtlAfterEdit(); mtlPreviewFrame();
+    }
+    function mtlKeyDeleteAtNeedle() {
+      const c = mtlSel == null ? null : mtlClips.find(x => x.id === mtlSel); if (!c || !Array.isArray(c.keys)) return;
+      const frame = mtlFrameInClip(c, mtlPlayhead), before = c.keys.length;
+      c.keys = c.keys.filter(k => k.f !== frame);
+      if (c.keys.length !== before) { mtlAfterEdit(); mtlPreviewFrame(); }
+    }
+    function mtlKeySeek(dir) {
+      const c = mtlSel == null ? null : mtlClips.find(x => x.id === mtlSel); if (!c || !c.keys || !c.keys.length) return;
+      const now = mtlPlayhead, frames = c.keys.map(k => Math.round(c.start * mtlFPS) + k.f).sort((a, b) => a - b);
+      const target = dir < 0 ? frames.filter(f => f < now).pop() : frames.find(f => f > now);
+      if (target == null) return;
+      mtlPlayhead = target; mtlUpdateTime(); mtlUpdateNeedle(); mtlPreviewFrame();
+    }
+    function mtlApplyRangeTransition() {
+      if (mtlIn == null || mtlOut == null || mtlOut === mtlIn) { alert('Select a frame range first. Drag across empty channel space or enter different In and Out frame numbers.'); return; }
+      const lo = Math.min(mtlIn, mtlOut), hi = Math.max(mtlIn, mtlOut), type = $('mtlRangeTrType').value;
+      const span = Math.max(1, hi - lo) / mtlFPS; let count = 0;
+      for (const c of mtlClips) {
+        const start = Math.round(c.start * mtlFPS), end = Math.round((c.start + c.dur) * mtlFPS);
+        const enter = start >= lo && start <= hi, leave = end >= lo && end <= hi;
+        if (!enter && !leave) continue;
+        c.trans = { type, dur: Math.max(1 / mtlFPS, Math.min(span, c.dur / 2)), in: enter, out: leave };
+        count++;
+      }
+      if (!count) { alert('The selected frame range does not cross a clip start or end. Extend the range over a clip edge.'); return; }
+      mtlAfterEdit(); mtlPreviewFrame();
+    }
     function mtlInit() {
       if (!$('mtlTracks')) return;
-      // The studio's layout passes tuck the panel into hidden/aids containers; hoist the whole media timeline
-      // (bar + ruler + needle + channels) to the runtime zone, just under the cue timeline, so it stays visible.
-      try { const rz = document.getElementById('runtimeZone'), tl0 = document.getElementById('timeline'), m = document.getElementById('mediaTL'); if (rz && m) { if (tl0 && tl0.parentElement === rz) rz.insertBefore(m, tl0.nextSibling); else rz.appendChild(m); m.classList.remove('sp-hide'); } } catch (_) {}
+      // Put the media timeline below the preview/transport and before the older cue timeline.
+      try { const rz = document.getElementById('runtimeZone'), stage = document.getElementById('stage'), tl0 = document.getElementById('timeline'), m = document.getElementById('mediaTL'); if (rz && m) { if (tl0 && tl0.parentElement === rz) rz.insertBefore(m, tl0); else if (stage && stage.parentElement === rz) rz.insertBefore(m, stage.nextSibling); else rz.appendChild(m); m.classList.remove('sp-hide'); } } catch (_) {}
       if (!mtlTracks.length) { mtlTracks = [{ id: mtlNextTrack++, name: 'Track 1' }, { id: mtlNextTrack++, name: 'Track 2' }]; }
       const bind = (id, ev, fn) => { const el = $(id); if (el) el.addEventListener(ev, fn); };
       bind('mtlFile', 'change', mtlOnUpload);
       bind('mtlAddText', 'click', mtlAddText);
-      bind('mtlAddTrack', 'change', (e) => { const base = e.target.value; e.target.value = ''; if (!base) return; let name = base, k = 2; while (mtlTracks.some(t => t.name === name)) name = base + ' ' + (k++); mtlTracks.push({ id: mtlNextTrack++, name }); mtlRender(); });
+      bind('mtlAddTrack', 'click', () => { const dialog = $('mtlAddTrackDialog'); if (dialog && dialog.showModal) dialog.showModal(); });
+      bind('mtlAddTrackDialog', 'click', e => { const type = e.target.closest('[data-track-choice]')?.dataset.trackChoice; if (type) { let name = type, k = 2; while (mtlTracks.some(track => track.name === name)) name = type + ' ' + (k++); mtlTracks.push({ id: mtlNextTrack++, name }); e.currentTarget.close(); mtlAfterEdit(); } else if (e.target.closest('[data-track-cancel]')) e.currentTarget.close(); });
       bind('mtlMusicDaw', 'click', () => {
         const musicUrl = ['playbutterflyfx.com', 'www.playbutterflyfx.com'].includes(location.hostname)
           ? new URL('/music/', location.origin).href
@@ -5392,8 +6002,13 @@
       bind('mtlExpStems', 'click', mtlExportStems);
       bind('mtlScopeView', 'click', () => { mtlScopeBarrel = !mtlScopeBarrel; const b = $('mtlScopeView'); if (b) { b.classList.toggle('on', mtlScopeBarrel); b.textContent = mtlScopeBarrel ? '⟳ Helix' : '⟳ Barrel'; } });
       bind('mtlMonBtn', 'click', mtlMonToggle);
-      bind('mtlMonClose', 'click', () => mtlMonHide(true));
-      bind('mtlPromptBtn', 'click', () => mtlPromptToggle());
+      bind('mtlMonClose', 'click', mtlMonHide);
+      bind('previewFaceBtn', 'click', () => { const c = $('coachOn'); if (!c) return; c.checked = !c.checked; c.dispatchEvent(new Event('change', { bubbles: true })); updatePreviewLayerButtons(); renderIdlePreview(); });
+      bind('previewMicBtn', 'click', () => { const c = $('optMic'); if (!c) return; c.checked = !c.checked; c.dispatchEvent(new Event('change', { bubbles: true })); updatePreviewLayerButtons(); renderIdlePreview(); });
+      bind('previewPromptBtn', 'click', () => mtlPromptToggle());
+      bind('previewCameraBtn', 'click', () => { previewCameraOn = !previewCameraOn; updatePreviewLayerButtons(); renderIdlePreview(); });
+      bind('previewBlankBtn', 'click', previewSetBlank);
+      bind('optMic', 'change', updatePreviewLayerButtons);
       bind('mtlPubFill', 'click', mtlPubFill);
       bind('mtlPubGo', 'click', mtlPublish);
       bind('mtlAiGo', 'click', mtlAiProduce);
@@ -5405,18 +6020,27 @@
       // monitor: drag by header, resize by corner handle
       const mon = $('mtlMonitor'), hdr = $('mtlMonHdr'), rz = $('mtlMonResize'), monCv = $('mtlMonCv');
       if (hdr && mon) hdr.addEventListener('pointerdown', e => { if (e.target.id === 'mtlMonClose') return; const r = mon.getBoundingClientRect(), ox = e.clientX - r.left, oy = e.clientY - r.top;
-        const mv = ev => { mon.style.left = Math.max(0, Math.min(innerWidth - 60, ev.clientX - ox)) + 'px'; mon.style.top = Math.max(0, Math.min(innerHeight - 30, ev.clientY - oy)) + 'px'; mon.style.right = 'auto'; mon.style.bottom = 'auto'; };
+        const mv = ev => { mon.style.left = Math.max(0, Math.min(innerWidth - r.width, ev.clientX - ox)) + 'px'; mon.style.top = Math.max(0, Math.min(innerHeight - r.height, ev.clientY - oy)) + 'px'; mon.style.right = 'auto'; mon.style.bottom = 'auto'; };
         const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); }; addEventListener('pointermove', mv); addEventListener('pointerup', up); e.preventDefault(); });
       if (rz && mon && monCv) rz.addEventListener('pointerdown', e => { e.stopPropagation(); const r = mon.getBoundingClientRect();
-        const mv = ev => { const w = Math.max(240, Math.min(innerWidth - 20, ev.clientX - r.left)); mon.style.width = w + 'px'; monCv.width = Math.round(w); monCv.height = Math.round(w * 9 / 16); };
+        const mv = ev => { const maxW = Math.max(1, innerWidth - 24), minW = Math.min(240, maxW), w = Math.max(minW, Math.min(maxW, ev.clientX - r.left)); mon.style.width = w + 'px'; monCv.width = Math.round(w); monCv.height = Math.round(w * 9 / 16); };
         const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); }; addEventListener('pointermove', mv); addEventListener('pointerup', up); e.preventDefault(); });
       mtlFillInputs(); mtlStartScope();
+      updatePreviewLayerButtons();
       bind('mtlPlay', 'click', mtlPlay);
       bind('mtlRewind', 'click', () => { mtlPlayhead = 0; mtlIn = mtlOut = null; mtlUpdateTime(); mtlUpdateNeedle(); if (typeof mtlPreviewFrame === 'function') mtlPreviewFrame(); });
       bind('mtlRec', 'click', () => { const r = document.getElementById('recSceneTop') || document.getElementById('recBtn'); if (!r) return; if (r.disabled) { alert('Turn your camera on in the preview above first, then Record.'); return; } r.click(); });
       { const ruler = $('mtlRuler'); if (ruler) { ruler.style.cursor = 'ew-resize'; ruler.title = 'Click or drag to move the needle (scrub)'; ruler.addEventListener('pointerdown', e => { const fl = $('mtlTracks').querySelector('.mtllane'); if (fl) mtlRulerScrub(e, fl); }); } }
       bind('mtlSplit', 'click', mtlSplitAtNeedle);
       bind('mtlDelSel', 'click', mtlCutRange);
+      bind('mtlApplyRangeTr', 'click', mtlApplyRangeTransition);
+      bind('mtlAtF', 'input', () => { const v = $('mtlAtF').value; if (v === '') return; if (mtlPlaying) mtlStop(); mtlPlayhead = Math.max(0, Math.min(Math.round(mtlDur * mtlFPS), parseInt(v, 10) || 0)); mtlUpdateTime(); mtlUpdateNeedle(); mtlPreviewFrame(); });
+      bind('mtlPrevFrame', 'click', () => { mtlPlayhead = Math.max(0, mtlPlayhead - 1); mtlUpdateTime(); mtlUpdateNeedle(); mtlPreviewFrame(); });
+      bind('mtlNextFrame', 'click', () => { mtlPlayhead = Math.min(Math.round(mtlDur * mtlFPS), mtlPlayhead + 1); mtlUpdateTime(); mtlUpdateNeedle(); mtlPreviewFrame(); });
+      bind('mtlKeyAdd', 'click', mtlKeyAddAtNeedle);
+      bind('mtlKeyDelete', 'click', mtlKeyDeleteAtNeedle);
+      bind('mtlKeyPrev', 'click', () => mtlKeySeek(-1));
+      bind('mtlKeyNext', 'click', () => mtlKeySeek(1));
       bind('mtlSceneMark', 'click', mtlAddScene);
       bind('mtlInF', 'input', () => { mtlIn = $('mtlInF').value === '' ? null : Math.max(0, parseInt($('mtlInF').value, 10) || 0); mtlUpdateNeedle(); });
       bind('mtlOutF', 'input', () => { mtlOut = $('mtlOutF').value === '' ? null : Math.max(0, parseInt($('mtlOutF').value, 10) || 0); mtlUpdateNeedle(); });
@@ -5427,22 +6051,22 @@
         ch.addEventListener('click', () => { const p = payload(); mtlAddFx(p.fx, { ch: p.ch, word: p.word }); });
       });
       // on-stage transform gizmo: drag the selected clip on the preview to move it, drag its bottom-right handle to resize
-      const prev = $('mtlPrev'); let giz = null;
+      const prev = $('cv'); let giz = null;
       if (prev) {
         const pt = e => { const r = prev.getBoundingClientRect(); return [(e.clientX - r.left) * (prev.width / r.width), (e.clientY - r.top) * (prev.height / r.height)]; };
         prev.addEventListener('pointerdown', e => {
           if (mtlSel == null) return; const c = mtlClips.find(x => x.id === mtlSel); if (!c || !(c.kind === 'image' || c.kind === 'video' || c.kind === 'text' || c.kind === 'fx' || c.kind === 'model')) return;
           const cw = prev.width, ch = prev.height, b = mtlClipBox(c, cw, ch, prev.getContext('2d')); if (b.w <= 0) return;
           const [px, py] = pt(e);
-          if (Math.abs(px - (b.cx + b.w / 2)) < 18 && Math.abs(py - (b.cy + b.h / 2)) < 18) giz = { mode: 'resize', c, cw, ch, scale0: (c.scale || 1), hw0: Math.max(8, b.w / 2), cx: b.cx };
+          if (Math.abs(px - (b.cx + b.w / 2)) < 18 && Math.abs(py - (b.cy + b.h / 2)) < 18) giz = { mode: 'resize', c, cw, ch, scale0: mtlEvalProperties(c, mtlPlayhead / mtlFPS).scale, hw0: Math.max(8, b.w / 2), cx: b.cx };
           else if (px > b.cx - b.w / 2 && px < b.cx + b.w / 2 && py > b.cy - b.h / 2 && py < b.cy + b.h / 2) giz = { mode: 'move', c, cw, ch, offx: px - b.cx, offy: py - b.cy };
           else return;
           try { prev.setPointerCapture(e.pointerId); } catch (_) {} e.preventDefault();
         });
         prev.addEventListener('pointermove', e => {
           if (!giz) return; const [px, py] = pt(e), c = giz.c;
-          if (giz.mode === 'move') { c.tx = (px - giz.offx - giz.cw / 2) / giz.cw; c.ty = (py - giz.offy - giz.ch / 2) / giz.ch; }
-          else { const hw = Math.max(8, Math.abs(px - giz.cx)); c.scale = Math.max(0.1, giz.scale0 * hw / giz.hw0); }
+          if (giz.mode === 'move') { mtlEditClipProperty(c, 'tx', (px - giz.offx - giz.cw / 2) / giz.cw); mtlEditClipProperty(c, 'ty', (py - giz.offy - giz.ch / 2) / giz.ch); }
+          else { const hw = Math.max(8, Math.abs(px - giz.cx)); mtlEditClipProperty(c, 'scale', Math.max(0.1, giz.scale0 * hw / giz.hw0)); }
           mtlRender(); mtlPreviewFrame();
         });
         prev.addEventListener('pointerup', () => { if (giz) { giz = null; mtlAfterEdit(); } });
@@ -5846,14 +6470,14 @@
     })();
   </script>
 
-  <!-- Floating preview MONITOR: always-on playback screen, movable + dismissible (Ken 2026-11-24). -->
-  <div id="mtlMonitor" style="display:none;">
-    <div id="mtlMonHdr"><span>🖥</span><span style="flex:1;">Monitor</span><button id="mtlMonClose" title="Dismiss (reopen with the Monitor button)">✕</button></div>
-    <canvas id="mtlMonCv" width="480" height="270"></canvas>
+  <!-- Optional floating preview: show it from the toolbar, drag the header to move it, or dismiss it. -->
+  <div id="mtlMonitor" role="region" aria-label="Floating preview monitor" style="display:none;">
+    <div id="mtlMonHdr"><span>🖥</span><span style="flex:1;">Monitor · drag here to move</span><button id="mtlMonClose" title="Hide the floating monitor">✕</button></div>
+    <canvas id="mtlMonCv" width="480" height="270" aria-label="Live timeline preview"></canvas>
     <div class="mtlmonresize" id="mtlMonResize"></div>
   </div>
   <style>
-    #mtlMonitor{position:fixed;right:20px;bottom:20px;width:480px;z-index:5000;border-radius:10px;overflow:hidden;
+    #mtlMonitor{position:fixed;right:12px;bottom:12px;width:min(480px,calc(100vw - 24px));max-width:calc(100vw - 24px);z-index:5000;border-radius:10px;overflow:hidden;
       background:linear-gradient(160deg,#0f2238,#0a1526);border:1px solid #1d4467;
       box-shadow:inset 0 1px 0 rgba(160,220,255,0.18),0 14px 40px rgba(0,0,0,0.6);}
     #mtlMonHdr{display:flex;align-items:center;gap:7px;padding:5px 9px;cursor:move;user-select:none;font-size:12px;font-weight:700;color:#cfe6ff;
@@ -5952,7 +6576,8 @@
     input[type=range]{ accent-color:#39a0ff; }
     select, input[type=number], input[type=text], textarea{ background:#0a1526 !important; border:1px solid #1f4870 !important; color:#eaf5ff !important; box-shadow:inset 0 1px 3px rgba(0,0,0,0.5) !important; }
     /* stage / preview get a chrome frame */
-    #stage, #mtlPrev, #preview, video{ border-radius:10px; box-shadow: 0 0 0 1px #1d4467, 0 10px 30px rgba(0,0,0,0.6), inset 0 0 40px rgba(10,30,60,0.35); }
+    #stage, #preview, video{ border-radius:10px; box-shadow: 0 0 0 1px #1d4467, 0 10px 30px rgba(0,0,0,0.6), inset 0 0 40px rgba(10,30,60,0.35); }
   </style>
+  <script src="production-wizard.js"></script>
 </body>
 </html>

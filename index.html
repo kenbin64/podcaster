@@ -57,6 +57,7 @@ button.up{border-color:var(--green);color:var(--green);background:rgba(95,227,15
 .ok{color:var(--green)} .warn{color:var(--gold)}
 .status{font-size:.84rem;color:var(--mut);margin-top:.5rem;min-height:1.2em}
 </style>
+<link rel="stylesheet" href="recording-setup.css">
 </head>
 <body>
 <canvas id="spiral-bg"></canvas>
@@ -75,14 +76,56 @@ button.up{border-color:var(--green);color:var(--green);background:rgba(95,227,15
     <div class="step">Step 1</div>
     <h2>Record your voice</h2>
     <div class="row">
-      <button id="armBtn" class="primary">Enable microphone</button>
-      <button id="recBtn" class="rec" disabled>Record</button>
+      <button id="armBtn" class="primary">🎙 Set up audio</button>
+      <button id="recBtn" class="rec" disabled>● Record now</button>
       <span class="time" id="recTime">00:00</span>
       <div class="meter"><i id="recLevel"></i></div>
     </div>
+    <div class="recording-input-row">
+      <span class="muted" id="recordingInputSummary">Choose your microphone or audio interface before recording.</span>
+    </div>
     <audio id="rawPlay" controls hidden></audio>
-    <div class="status" id="recStatus">Click "Enable microphone" to begin. Sing, talk, riff - whatever is on your mind.</div>
+    <div class="status" id="recStatus">Set up your audio, check the level, then press Record when you are ready.</div>
   </section>
+
+  <dialog id="podcastSetup" aria-labelledby="podcastSetupTitle">
+    <div class="podcast-setup-shell">
+      <div class="podcast-setup-header">
+        <div><p class="podcast-setup-kicker">QUICK AUDIO SETUP</p><h2 id="podcastSetupTitle">Let's get your sound ready</h2></div>
+        <button type="button" class="podcast-setup-close" id="podcastSetupClose" aria-label="Close setup">×</button>
+      </div>
+      <p class="podcast-setup-lead">Three quick steps: tell us what is plugged in, check the level, and start recording when you are ready.</p>
+      <div class="podcast-setup-step" data-podcast-step="source">
+        <h3>What are you recording with?</h3>
+        <div class="podcast-source-grid">
+          <button type="button" class="podcast-source-card" data-podcast-source="usb-mic"><span>🎙️</span><strong>USB microphone</strong><small>Plugged directly into the computer</small></button>
+          <button type="button" class="podcast-source-card" data-podcast-source="interface-mic"><span>🎚️</span><strong>Mic through an interface</strong><small>For example, an XLR mic connected to Focusrite</small></button>
+          <button type="button" class="podcast-source-card" data-podcast-source="line"><span>🎸</span><strong>Instrument or line input</strong><small>Keep the interface sound natural</small></button>
+        </div>
+        <p class="podcast-setup-note">If you have a Focusrite, connect the microphone to it with the right cable, then connect Focusrite USB to the computer. Choose its audio input next. “Focusrite USB MIDI” sends notes; it does not record sound.</p>
+      </div>
+      <div class="podcast-setup-step" data-podcast-step="input" hidden>
+        <button type="button" class="podcast-setup-back" data-podcast-back="source">← Back</button>
+        <h3>Choose your audio input</h3>
+        <label class="podcast-device-label" for="podcastAudioInput">Record from</label>
+        <div class="podcast-device-row"><select id="podcastAudioInput" aria-label="Recording audio input"></select><button type="button" id="podcastRefreshInputs">Refresh</button></div>
+        <p class="podcast-setup-note" id="podcastInputHelp">Choose the device your microphone is plugged into. If prompted, allow audio access for the selected device.</p>
+        <div class="podcast-test-row"><button type="button" class="primary" id="podcastTestInput">Test this input</button><button type="button" id="podcastStopTest" hidden>Stop test</button><span id="podcastTestLevel">Not tested yet</span></div>
+        <div class="podcast-setup-meter" id="podcastSetupMeter" role="meter" aria-label="Live recording input level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="podcastSetupMeterFill"></i></div>
+        <p class="podcast-setup-status" id="podcastInputStatus" role="status" aria-live="polite">Select your input, then test it while speaking or playing.</p>
+        <div class="podcast-setup-troubleshoot" id="podcastTroubleshoot" hidden></div>
+        <button type="button" class="primary podcast-setup-next" id="podcastInputNext" disabled>Continue</button>
+      </div>
+      <div class="podcast-setup-step" data-podcast-step="ready" hidden>
+        <button type="button" class="podcast-setup-back" data-podcast-back="input">← Back</button>
+        <div class="podcast-ready-icon">✓</div><h3>Your input is ready</h3>
+        <p id="podcastReadySummary" class="podcast-setup-lead"></p>
+        <p class="podcast-setup-note">Press Start recording when you're ready. The live level stays on so you can tell the input is working. Press Stop to finish your take.</p>
+        <button type="button" class="primary podcast-setup-next" id="podcastStartRecording">● Start recording</button>
+      </div>
+      <p class="podcast-setup-foot">The browser may call this “microphone access,” even when you select an audio interface. Only the input you choose here is recorded.</p>
+    </div>
+  </dialog>
 
   <!-- 2. CLEAN -->
   <section class="panel">
@@ -213,31 +256,39 @@ button.up{border-color:var(--green);color:var(--green);background:rgba(95,227,15
   var stream = null, recorder = null, chunks = [];
   var rawBuffer = null, cleanBuffer = null;   // AudioBuffers
   var music = { intro: null, outro: null, bed: null, ad: null };
-  var recStart = 0, recTimer = null, meterRAF = null;
+  var recStart = 0, recTimer = null, meterRAF = null, meterSource = null, meterAnalyser = null;
 
   function setStatus(el, msg, cls) { var n = $(el); n.textContent = msg; n.className = 'status' + (cls ? ' ' + cls : ''); }
   function fmt(t) { var s = Math.floor(t), m = Math.floor(s / 60); return (m < 10 ? '0' : '') + m + ':' + ((s % 60) < 10 ? '0' : '') + (s % 60); }
 
-  // ---- Step 1: microphone + recording -------------------------------------
-  $('armBtn').addEventListener('click', async function () {
-    try {
-      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
-      await ctx.resume();
-      stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
-      $('recBtn').disabled = false;
-      $('armBtn').textContent = 'Microphone ready';
-      $('armBtn').disabled = true;
-      setStatus('recStatus', 'Microphone ready. Press Record when you are.', 'ok');
-      startMeter();
-    } catch (e) {
-      setStatus('recStatus', 'Could not access the microphone: ' + e.message, 'warn');
-    }
+  // ---- Step 1: choose and test the exact input before recording ------------
+  $('armBtn').addEventListener('click', function () {
+    if (recorder && recorder.state === 'recording') return;
+    if (window.PodcastSetup) window.PodcastSetup.open();
   });
 
+  function useInput(nextStream, label) {
+    if (stream && stream !== nextStream) stream.getTracks().forEach(function (track) { track.stop(); });
+    stream = nextStream;
+    ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+    ctx.resume();
+    $('recBtn').disabled = false;
+    $('armBtn').textContent = 'Change audio setup';
+    $('armBtn').disabled = false;
+    $('recordingInputSummary').textContent = 'Ready: ' + label;
+    setStatus('recStatus', 'Input is ready. Speak or play a little and check the level, then press Record when you are.', 'ok');
+    startMeter();
+  }
+
   function startMeter() {
+    if (meterRAF) cancelAnimationFrame(meterRAF);
+    if (meterSource) { try { meterSource.disconnect(); } catch (_) {} }
+    if (meterAnalyser) { try { meterAnalyser.disconnect(); } catch (_) {} }
+    if (!stream) return;
     var src = ctx.createMediaStreamSource(stream);
     var an = ctx.createAnalyser(); an.fftSize = 512;
     src.connect(an);
+    meterSource = src; meterAnalyser = an;
     var data = new Uint8Array(an.fftSize);
     (function loop() {
       an.getByteTimeDomainData(data);
@@ -247,22 +298,29 @@ button.up{border-color:var(--green);color:var(--green);background:rgba(95,227,15
     })();
   }
 
-  $('recBtn').addEventListener('click', function () {
+  function startRecording() {
     if (recorder && recorder.state === 'recording') { recorder.stop(); return; }
+    if (!stream) {
+      setStatus('recStatus', 'Set up your microphone or audio interface first.', 'warn');
+      return;
+    }
     chunks = [];
-    recorder = new MediaRecorder(stream);
+    try { recorder = new MediaRecorder(stream); }
+    catch (e) { setStatus('recStatus', 'This browser cannot record this input: ' + e.message, 'warn'); return; }
     recorder.ondataavailable = function (e) { if (e.data.size) chunks.push(e.data); };
     recorder.onstop = onRecStop;
     recorder.start();
     recStart = performance.now();
     recTimer = setInterval(function () { $('recTime').textContent = fmt((performance.now() - recStart) / 1000); }, 200);
-    $('recBtn').textContent = 'Stop'; $('recBtn').classList.add('on');
+    $('recBtn').textContent = '■ Stop recording'; $('recBtn').classList.add('on');
     setStatus('recStatus', 'Recording...', 'warn');
-  });
+  }
+  $('recBtn').addEventListener('click', startRecording);
+  window.PodcastRecorder = { useInput: useInput, startRecording: startRecording, isRecording: function () { return !!(recorder && recorder.state === 'recording'); } };
 
   async function onRecStop() {
     clearInterval(recTimer);
-    $('recBtn').textContent = 'Record'; $('recBtn').classList.remove('on');
+    $('recBtn').textContent = '● Record again'; $('recBtn').classList.remove('on');
     var blob = new Blob(chunks, { type: chunks[0] ? chunks[0].type : 'audio/webm' });
     $('rawPlay').src = URL.createObjectURL(blob); $('rawPlay').hidden = false;
     var buf = await ctx.decodeAudioData(await blob.arrayBuffer());
@@ -637,5 +695,6 @@ button.up{border-color:var(--green);color:var(--green);background:rgba(95,227,15
   }
 })();
 </script>
+<script src="recording-setup.js"></script>
 </body>
 </html>
