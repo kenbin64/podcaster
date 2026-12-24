@@ -47,7 +47,7 @@
       this.cancel();const s={ctx:null,frames:0,ready:false,strength,report};this.current=s;
       try{
         if(!stream?.getAudioTracks().length)throw Error('No microphone');
-        const ctx=s.ctx=new (root.AudioContext||root.webkitAudioContext)();
+        const AC=root.AudioContext||root.webkitAudioContext;let ctx;try{ctx=new AC({sinkId:{type:'none'}});}catch(_){ctx=new AC();}s.ctx=ctx;
         await ctx.resume(); await ctx.audioWorklet.addModule(new URL('ambient-noise.js',document.baseURI));
         if(this.current!==s){await ctx.close();return;}
         const node=s.node=new AudioWorkletNode(ctx,'bfx-sampled-ambient',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[1],channelCount:1});

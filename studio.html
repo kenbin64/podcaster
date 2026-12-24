@@ -1188,7 +1188,25 @@
     function pumpEncode() { if (encoding) { try { encCtx.drawImage(cv, 0, 0, encCv.width, encCv.height); _encFrames++; if (_encTrack && _encTrack.requestFrame) _encTrack.requestFrame(); } catch (_) {} } }   // hand-push each drawn frame to the recorder
     const vid = document.createElement('video'); vid.muted = true; vid.playsInline = true;
 
-    let micOnly = false, micStarting = false;
+    let micOnly = false, micStarting = false, micRequestGeneration=0,micIdleTimer=null;
+    function cancelMicIdleTimer(){if(micIdleTimer)clearTimeout(micIdleTimer);micIdleTimer=null;}
+    function releaseCaptureDevices(message){
+      cancelMicIdleTimer();monitorGeneration++;analyser=null;timeA=null;
+      if(monCtx){monCtx.close().catch(()=>{});monCtx=null;}
+      if(camStream){camStream.getAudioTracks().forEach(t=>t.stop());if(micOnly){camStream.getTracks().forEach(t=>t.stop());camStream=null;}}
+      stopVoice();mtlStopInput();updateDeviceMeter(0);
+      if(message){audioDeviceStatus(message);showTransportStatus(message);}
+    }
+    function armMicIdleRelease(){
+      cancelMicIdleTimer();micIdleTimer=setTimeout(()=>{
+        if(!recording&&!slateActive&&!captureStarting&&!_recordCountdownTimer)releaseCaptureDevices('Mic test finished. Input released; Record reconnects it.');
+      },12000);
+    }
+    function releasePreviewAudio(){
+      if(window.__fxAc){window.__fxAc.close().catch(()=>{});window.__fxAc=null;}
+      if(typeof Score!=='undefined'&&Score.release)Score.release();
+      if(typeof mtlStopInput==='function')mtlStopInput();
+    }
     let selectedMicChanged=false, lastCapturedBlob=null, lastCapturedRange=null, takePlayback=null;
     function setTakeNeedle(seconds){
       mtlPlayhead=Math.round(Math.max(0,seconds)*mtlFPS);
@@ -1264,7 +1282,7 @@
       audioDeviceStatus('Checking recorded audio...');
       let ac;
       try{
-        ac=new (window.AudioContext||window.webkitAudioContext)();
+        ac=new OfflineAudioContext(1,1,48000);
         const b=await ac.decodeAudioData(await blob.arrayBuffer());let peak=0;
         for(let ch=0;ch<b.numberOfChannels;ch++){const v=b.getChannelData(ch);for(let i=0;i<v.length;i++)peak=Math.max(peak,Math.abs(v[i]));}
         if(attempt?.assetKey)mtlAudioBuf[attempt.assetKey]=b;
@@ -1277,7 +1295,7 @@
         if(attempt)attempt.audioVerified=peak>0.001;
         audioDeviceStatus(peak>0.001?'Audio verified: '+b.duration.toFixed(1)+' seconds. Replay or download.':'Warning: no audible signal. Check your microphone and retry.');
       }catch(e){if(attempt)attempt.audioVerified=false;audioDeviceStatus('Could not verify audio. Replay or download to check the take.');}
-      finally{if(ac)ac.close().catch(()=>{});}
+      finally{if(ac&&typeof ac.close==='function')ac.close().catch(()=>{});}
     }
     let camStream = null, recorder = null, chunks = [], recording = false, _recErr = '', _daCount = 0, _daBytes = 0;
     let _delayChunkBuffer = [], liveDelayActive = false;
@@ -1372,7 +1390,7 @@
         await vid.play();
         await listDevices(); // now that we have permission, labels populate
         $('recBtn').disabled = false; $('ppBtn').disabled = false; $('resetBtn').disabled = false; $('rehBtn').disabled = false;
-        selectedMicChanged=false;$('camStatus').textContent = 'Camera ready.';audioDeviceStatus('Connected: '+(camStream.getAudioTracks()[0]?.label||'No audio input'));
+        selectedMicChanged=false;$('camStatus').textContent = 'Camera ready.';audioDeviceStatus('Connected: '+(camStream.getAudioTracks()[0]?.label||'No audio input'));armMicIdleRelease();
         $('status').textContent = 'Camera live. Set your studio look + script, then Record.';
         startMonitor();
       } catch (e) {
@@ -1382,14 +1400,21 @@
     $('startCam').addEventListener('click', startCamera);
     async function enableMicOnly() {
       if (recording || rehearsing || slateActive || micStarting) return;
-      micStarting = true; $('startMicOnly').disabled = true;
+      const request=++micRequestGeneration;micStarting = true; $('startMicOnly').disabled = true;syncRecordingTransport();pausePrompter();audioDeviceStatus('Connecting selected microphone...');showTransportStatus('Connecting microphone. Allow access if prompted.');
       try {
         const micId = $('micSel').value;
         const audio = { echoCancellation: true, noiseSuppression: true, autoGainControl: true };
         if (micId) audio.deviceId = { exact: micId };
         // Only a deliberate click requests a device, and this path NEVER requests video.
+        // Reuse the selected live input and release an old USB input before switching devices.
+        if(micOnly&&inputReady()&&!selectedMicChanged){
+          startMonitor();
+          audioDeviceStatus('Connected: '+(camStream.getAudioTracks()[0].label||'Microphone')+'. Speak to check the level.');
+          showTransportStatus('Microphone ready. Record when ready.');armMicIdleRelease();return;
+        }
+        if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null;}
         const stream = await navigator.mediaDevices.getUserMedia({audio, video:false});
-        if (camStream) camStream.getTracks().forEach(t => t.stop());
+        if(request!==micRequestGeneration){stream.getTracks().forEach(t=>t.stop());return;}
         camStream = stream; micOnly = true; prerecorded = false;selectedMicChanged=false;audioDeviceStatus('Connected: '+(stream.getAudioTracks()[0]?.label||'Microphone')+'. Speak to check the level.');
         vid.pause(); vid.onended = null; vid.srcObject = null; vid.removeAttribute('src'); vid.load();
         previewCameraOn = false; $('introOn').checked = false; $('endOn').checked = false;
@@ -1397,16 +1422,18 @@
         window.setPrompterStyle('marquee'); window.applyPrompterPosition('center');
         if (typeof updatePreviewLayerButtons === 'function') updatePreviewLayerButtons();
         $('camStatus').textContent = 'Microphone ready. Camera OFF. Only script visuals and narration will be recorded.';
-        $('status').textContent = 'Microphone-only: choose Voice-advance to follow your speech, then Record. Right Arrow advances manually.';
+        showTransportStatus('Microphone ready. Speak to check the level, then Record.');armMicIdleRelease();
         startMonitor();
         await listDevices();
-      } catch (e) { $('camStatus').textContent = 'Microphone could not start: ' + e.message; }
-      finally { micStarting = false; $('startMicOnly').disabled = false; }
+        if(!inputReady()){await new Promise(resolve=>{const t=camStream?.getAudioTracks()[0];const timeout=setTimeout(resolve,1800);t?.addEventListener('unmute',()=>{clearTimeout(timeout);resolve();},{once:true});});}
+        if(request===micRequestGeneration&&!inputReady()){audioDeviceStatus('Microphone is connected but not delivering input. Check Windows audio input.');showTransportStatus('Microphone input not ready.');}
+      } catch(e){if(request===micRequestGeneration){const msg='Microphone could not start: '+e.message;$('camStatus').textContent=msg;audioDeviceStatus(msg);showTransportStatus(msg);updateDeviceMeter(0);}}
+      finally{if(request===micRequestGeneration){micStarting=false;$('startMicOnly').disabled=false;syncRecordingTransport();}}
     }
     function disconnectMicOnly() {
       if (!micOnly || recording || rehearsing || slateActive) return;
       if (camStream) camStream.getTracks().forEach(t => t.stop());
-      camStream = null;updateDeviceMeter(0);audioDeviceStatus('Microphone disconnected.');stopVoice(); // preserve microphone-only selection; never fall back to camera
+      camStream = null;monitorGeneration++;updateDeviceMeter(0);audioDeviceStatus('Microphone disconnected.');stopVoice(); // preserve microphone-only selection; never fall back to camera
       if (monCtx) { monCtx.close().catch(() => {}); monCtx = null; } analyser = null;
       $('stopMicOnly').disabled = true; $('recBtn').disabled = true; $('rehBtn').disabled = true;
       $('camStatus').textContent = 'Microphone disconnected. Camera OFF.';
@@ -1736,11 +1763,12 @@
         b.dataset.phase = phase; b.innerHTML = '<span class="record-dot" aria-hidden="true">&#9679;</span> ' + (active ? 'Recording' : phase === 'countdown' ? 'Countdown' : phase === 'preparing' ? 'Preparing' : 'Record');
         b.setAttribute('aria-pressed', String(active));
       }
-      b.disabled = phase === 'preparing';
+      document.body.classList.toggle('recording-dock-active',phase!=='idle');b.disabled = phase === 'preparing';
       for (const id of ['transportRewind','transportBack','transportForward','transportPlay','transportSeekGo','transportCellGo']) {const e=$(id);if(e)e.disabled=phase!=='idle';}
       for(const id of ['transportMic','transportTestMic','transportSpeaker','transportOpenTake'])if($(id))$(id).disabled=phase!=='idle';
       const x=$('transportCell'); if(x&&document.activeElement!==x)x.value=mtlPlayhead;
     }
+    document.addEventListener('visibilitychange',()=>{if(document.hidden&&!recording&&!captureStarting&&!slateActive&&!mtlPlaying){releaseCaptureDevices();releasePreviewAudio();}});
     function displayCaptureCountdown(n) {
       const el=$('count'); if(!el)return;
       el.style.display='flex';el.textContent=String(Math.max(1,n));
@@ -2259,7 +2287,7 @@
     if ($('prompterPositionSelect')) $('prompterPositionSelect').addEventListener('change', (e) => window.applyPrompterPosition(e.target.value));
     function prompterStep(dt) {
       coachIntensity *= 0.985;            // intensity eases back unless a direction tops it up
-      if (pWords.length && promptOn) {
+      if (pWords.length && promptOn && (recording||(!slateActive&&!_recordCountdownTimer&&!captureStarting&&!micStarting))) {
         const now = performance.now() / 1000;
         if (now >= pauseUntil && !vadOn) {          // timed advance (suspended in voice-advance mode, where your speech moves it)
           const secPerWord = 60 / (Number($('speed').value) * tempoMul);
@@ -2287,7 +2315,7 @@
         if (ro) ro.textContent = (_tlVMode ? '' : 'word ' + pIndex + '  ·  ') + Math.floor(playT / 60) + ':' + String(Math.floor(playT % 60)).padStart(2, '0') + '  ·  frame ' + Math.round(playT * FPS);
       }
     }
-    function startPrompter() { if (!promptOn) { promptOn = true; $('ppBtn').textContent = 'Prompter: Pause'; } }
+    function startPrompter() { if(!recording&&(micStarting||slateActive||_recordCountdownTimer||captureStarting))return; if (!promptOn) { promptOn = true; $('ppBtn').textContent = 'Prompter: Pause'; } }
     function pausePrompter() { promptOn = false; $('ppBtn').textContent = 'Prompter: Start'; }
     // Reached the last word: stop the take (or roll the end screen), shared by the timer and voice-advance.
     function _promptReachedEnd() { pausePrompter(); if ((takeMode || micOnly) && recording && recorder && recorder.state === 'recording') { recorder.stop(); } else if ((recording || rehearsing) && $('endOn') && $('endOn').checked && !endActive) { endActive = true; endStart = performance.now(); startEndScreen(); } }
@@ -2433,7 +2461,7 @@
       if (c.type === 'text') { textOv[c.pos] = { text: c.text, t0: now }; return; }
       if (c.type === 'blurp') { textOv[c.pos] = { text: c.text, t0: now, bubble: true }; return; }
       if (c.type === 'dir') { applyDir(c); return; }
-      if (c.type === 'fx') { if (typeof fireEffect === 'function') fireEffect(c.name); return; }
+      if (c.type === 'fx') { if ((recording||rehearsing||promptOn) && typeof fireEffect === 'function') fireEffect(c.name); return; }
       if (c.type === 'emoji') { emojiOv.push({ text: c.text, pos: c.pos || 'ur', t0: performance.now() / 1000, dur: 3.6 }); return; }
       if (c.type === 'asset') {
         const key = resolveMediaAssetName(c.asset) || c.asset, img = mediaAssets[key] || null;
@@ -2441,7 +2469,7 @@
          scriptAssetOverlays.push({ name: key, img, text: mtlTextAssets[key] ? mtlTextAssets[key].text : null, label: c.label || c.asset, css: c.css || '', pos: c.pos || '', padding: c.padding || '', channel: mtlScriptAssetChannel(c, key), timeStart: c.timeStart, timeEnd: c.timeEnd, wordStart: c.anchor || 0, order: scriptAssetOverlays.length });
         return;
       }
-      if (c.type === 'music') { if (scoreFollowing()) { if (c.mood === 'off' || c.mood === 'stop') Score.stop(); else { Score.setMood(c.mood, c.seed); if (!Score.isOn()) Score.start(c.mood, c.seed); } } return; }
+      if (c.type === 'music') { if ((recording||rehearsing||promptOn) && scoreFollowing()) { if (c.mood === 'off' || c.mood === 'stop') Score.stop(); else { Score.setMood(c.mood, c.seed); if (!Score.isOn()) Score.start(c.mood, c.seed); } } return; }
       if (c.type === 'theme') { if (scoreFollowing()) Score.setMotif(motifFromName(c.name)); return; }
       if (c.type === 'section') { sectionActive = true; sectionStart = performance.now(); sectionCfg = { title: c.title, sub: c.sub, idx: c.secIdx || 1, total: c.secTotal || 1, style: c.style || ($('transStyle') ? $('transStyle').value : 'wipe') }; pauseUntil = now + SECTION_DUR; if (typeof Score !== 'undefined' && scoreFollowing()) Score.bump(); return; }
       mediaHold = (mediaOv && mediaOv.kind === 'full') ? mediaOv : null;   // keep showing it until the new one has a frame
@@ -3189,6 +3217,7 @@
         beat = (beat + 1) % 4; if (beat === 0) bar++; nextT += spb; } }
       return {
         start(m, seed) { pick(m, seed); const a = ctx(); on = true; bar = 0; beat = 0; mphase = 0; phrase = []; nextT = a.currentTime + 0.1; if (!timer) timer = setInterval(tick, 60); },
+        release(){on=false;if(timer){clearInterval(timer);timer=null;}if(sdest)sdest.stream.getTracks().forEach(t=>t.stop());sdest=null;if(ac){ac.close().catch(()=>{});ac=null;}master=null;},
         stop() { on = false; if (timer) { clearInterval(timer); timer = null; } if (ac && master) { const t = ac.currentTime; master.gain.cancelScheduledValues(t); master.gain.setValueAtTime(master.gain.value, t); master.gain.linearRampToValueAtTime(0.0001, t + 0.4); setTimeout(() => { try { master.gain.value = 0.45; } catch (_) {} }, 480); } },
         // {music | finish}: a custom song ends properly (Ken, 2026-11-21: "come to some conclusion at the end, with the
         // credits"): the beats stop at the next bar line, the song's finale plays (a slowing V bar, then I held and
@@ -3881,9 +3910,9 @@
       else { console.warn('[rec] probe found no working format; using defaults with hand-fed frames'); }
       return { mime: _recMime, videoOnly: _recVideoOnly };
     }
-    setTimeout(() => { try { probeRecConfig(); } catch (_) {} }, 800);   // run once shortly after load
+    // Codec tests are opt-in. Opening the app must never reserve an audio device.
     function startRecording() {
-      if(recording || captureStarting)return;
+      if(recording || captureStarting)return;cancelMicIdleTimer();
       hideCaptureCountdown();
       captureStarting=true;syncRecordingTransport();
       if (!camStream && !prerecorded) { captureStarting=false;takeMode = false; liveCaptureMode = false; slateActive = false; if (slateTimer) clearTimeout(slateTimer); slateTimer = null; mtlSyncTakeControls(); if ($('status')) $('status').textContent = 'No recording source ready. Enable camera or microphone only, then record.'; return; }
@@ -3950,7 +3979,8 @@
       const wasLiveCapture = liveCaptureMode, hadDelay = liveDelayActive, needsAudio=micOnly||!!recorder?.stream.getAudioTracks().length;
       if (liveDelayActive) _delayChunkBuffer.forEach(item => chunks.push(item.blob));
       _delayChunkBuffer = []; liveDelayActive = false; liveCaptureMode = false;
-      recording = false; encoding = false; _encTrack = null; pausePrompter();showTransportStatus("Recording stopped."); stopSource(); vid.onended = null;
+      recording = false; encoding = false; _encTrack = null; pausePrompter();showTransportStatus("Recording stopped. Audio devices released."); stopSource(); vid.onended = null;
+      recorder?.stream.getTracks().forEach(t=>t.stop());releaseCaptureDevices();releasePreviewAudio();
       if (manifoldMusic) { try { manifoldMusic.stop(); } catch (_) {} manifoldMusic = null; }
       if (audioCtx) { try { audioCtx.close(); } catch (_) {} audioCtx = null; }
       $('fadeNow').disabled = true;
@@ -4005,7 +4035,7 @@
       }
       window.__lastBlob = blob;offerCapturedTake(blob,null,needsAudio);
       if (typeof window.simpleSceneRecorded === 'function' && window.simpleSceneRecorded(blob)) return;   // simple mode keeps it on its scene
-      showClip(URL.createObjectURL(blob), { label: 'Your recording', blob: blob });
+      // Capture stops without starting playback or reserving the speakers. Use Replay take.
       $('status').textContent=(wasLiveCapture?'Continuous feed captured':'Recorded')+' '+_encFrames+' frames.';saveCapturedTake(blob,'oneshot',1,Date.now(),null);
     }
     // ===== Takes: shoot point by point. Each take feeds the prompter just its chunk, a clapperboard
@@ -4321,11 +4351,11 @@
       if (dump) dump.disabled = !(recording && liveCaptureMode && liveDelayActive && _delayChunkBuffer.length);
     }
     function mtlCutCurrent() {
-      if (_recordCountdownTimer && !recording) {cancelRecordCountdown();showTransportStatus('Countdown canceled. No take was recorded.');syncRecordingTransport();return;}
+      if (_recordCountdownTimer && !recording) {cancelRecordCountdown();releaseCaptureDevices();releasePreviewAudio();showTransportStatus('Countdown canceled. No take was recorded.');syncRecordingTransport();return;}
       if (slateActive && !recording) {
         if (slateTimer) clearTimeout(slateTimer);
         slateTimer = null; slateActive = false; hideCaptureCountdown(); cancelAmbientSample(); takeMode = false; liveCaptureMode = false; curTake = -1; _takeText = null;
-        buildPrompter(); mtlSyncTakeControls();
+        buildPrompter();releaseCaptureDevices();releasePreviewAudio();mtlSyncTakeControls();
         showTransportStatus('Countdown canceled. No take was recorded.');
         return;
       }
@@ -4344,6 +4374,7 @@
       slateTimer = setTimeout(() => { slateTimer = null; slateActive = false; if (liveCaptureMode && !recording) startRecording(); mtlSyncTakeControls(); }, SLATE_DUR * 1000);
     }
     async function mtlStartAction() {
+      cancelMicIdleTimer();
       if (recording || slateActive || _recordCountdownTimer) { mtlCutCurrent(); return; }
       if (captureStarting || micStarting) return;
       const selectedMode=$('mtlCaptureMode')?.value || 'script';
@@ -4358,7 +4389,7 @@
         const pending=camStream?.getVideoTracks().some(t=>t.readyState==='live')?startCamera():enableMicOnly();syncRecordingTransport();await pending;syncRecordingTransport();
         if (!inputReady() || selectedMicChanged) {showTransportStatus($('camStatus').textContent || 'Microphone is not ready.');return;}
       }
-      const mode = $('mtlCaptureMode') && $('mtlCaptureMode').value || 'script';
+      cancelMicIdleTimer();const mode = $('mtlCaptureMode') && $('mtlCaptureMode').value || 'script';
       if (mode === 'live') { mtlStartContinuousFeed(); return; }
       if (mode === 'unscripted') {
         const idx = takes.length;
@@ -4706,7 +4737,7 @@
       $('status').textContent = 'Rehearsing — nothing is saved. Run it as many times as you like, then Record.';
     }
     function stopRehearsal() {
-      rehearsing = false; pausePrompter(); introActive = false; stopSource();
+      rehearsing = false; pausePrompter(); introActive = false; stopSource();releaseCaptureDevices();releasePreviewAudio();
       if (manifoldMusic) { try { manifoldMusic.stop(); } catch (_) {} manifoldMusic = null; }
       if (audioCtx) { try { audioCtx.close(); } catch (_) {} audioCtx = null; }
       $('rehBtn').textContent = '▷ Rehearse (nothing saved)'; $('vmcue').classList.remove('warn'); $('vmcue').textContent = 'listening…';
@@ -4866,14 +4897,24 @@
     // master clock so it stays in lockstep with everything else). Not recorded. ─
     let monCtx = null, analyser = null, timeA = null, levelEMA = 0, lastLvl = 0;
     const levelBuf = [], onsetTimes = [];
-    function startMonitor() {
-      try { if (monCtx) monCtx.close(); monCtx = new (window.AudioContext || window.webkitAudioContext)(); }
-      catch (e) { return; }
-      if (monCtx.state === 'suspended') { monCtx.resume().catch(() => {}); }   // Electron starts a new context SUSPENDED; without this the analyser reads only silence and calibration never hears you
-      const src = monCtx.createMediaStreamSource(camStream);
-      analyser = monCtx.createAnalyser(); analyser.fftSize = 1024; analyser.smoothingTimeConstant = 0.6;
-      src.connect(analyser);                 // analyser only — never to speakers (no feedback)
-      timeA = new Uint8Array(analyser.fftSize);
+    let monitorGeneration=0;
+    function startMonitor(){
+      const generation=++monitorGeneration;
+      try{
+        if(monCtx)monCtx.close().catch(()=>{});
+        const AC=window.AudioContext||window.webkitAudioContext;
+        // A silent analysis sink avoids opening the speakers or producing microphone feedback.
+        try{monCtx=new AC({sinkId:{type:'none'}});}catch(_){monCtx=new AC();}
+        const src=monCtx.createMediaStreamSource(camStream);
+        analyser=monCtx.createAnalyser();analyser.fftSize=1024;analyser.smoothingTimeConstant=.6;
+        const mute=monCtx.createGain();mute.gain.value=0;src.connect(analyser);analyser.connect(mute);mute.connect(monCtx.destination);
+        timeA=new Uint8Array(analyser.fftSize);monCtx.resume().catch(e=>audioDeviceStatus('Input meter could not start: '+e.message));
+        let first=performance.now(),heard=false;
+        const tick=()=>{if(generation!==monitorGeneration||!analyser||!camStream)return;
+          try{monitorStep();if(lastVm.lvl>.001){if(!heard&&!recording){heard=true;audioDeviceStatus('Microphone signal detected. Ready to record.');}}else if(!heard&&!recording&&performance.now()-first>2500){audioDeviceStatus('Microphone connected, but no signal detected. Speak or check the selected input.');heard=true;}}catch(e){audioDeviceStatus('Input monitor error: '+e.message);return;}
+          requestAnimationFrame(tick);
+        };requestAnimationFrame(tick);
+      }catch(e){analyser=null;audioDeviceStatus('Input monitor unavailable: '+e.message);}
     }
     let voiceBaseline = null, roomNoise = null, lastVm = { lvl: 0, pace: 0, dyn: 0, speaking: false }, calibrating = false;
     function monitorStep() {
@@ -4962,7 +5003,6 @@
         mtlUpdateTime();mtlUpdateNeedle();syncRecordingTransport();
       }
       if (coachStep) coachStep(dt, ts);
-      monitorStep();
       if (directorOn) directorTick(dt);
       updateMicGate();
       if (introActive) {
@@ -4992,7 +5032,7 @@
         if (slateActive) {
           const st = (performance.now() - slateStart) / 1000;
           drawClapper(ctx, st, SLATE_DUR, slateCfg || {});
-          if (st >= SLATE_DUR) slateActive = false;
+          // Only the countdown timer ends the countdown, not the rendering loop.
         }
         if (vFade > 0) { ctx.fillStyle = 'rgba(0,0,0,' + Math.min(1, vFade).toFixed(3) + ')'; ctx.fillRect(0, 0, cv.width, cv.height); }   // soft-cut dip between clips
       }
@@ -5060,8 +5100,8 @@
         const aids = []; for (let n = stage.nextElementSibling; n && n.id !== 'timeline'; ) { const next = n.nextElementSibling; if (n !== previewControls) aids.push(n); n = next; }
 
         // The transport sits between the viewer and the media timeline and drives its shared playhead.
-        const transport = mk('div'); transport.id = 'transportRow';
-        const tbtn = (label, cls, fn) => { const b = mk('button', cls, label); b.addEventListener('click', fn); transport.appendChild(b); return b; };
+        const transport = mk('div'); transport.id = 'transportRow';const core=mk('div','transport-core');transport.appendChild(core);
+        const tbtn = (label, cls, fn) => { const b = mk('button', cls, label); b.addEventListener('click', fn); core.appendChild(b); return b; };
         const transportRecord=tbtn('Record', 'rec primary', () => mtlStartAction());transportRecord.id='transportRecord';transportRecord.title='Start five-second countdown or stop recording';
         const seekTimeline = (seconds) => {
           if(recording||slateActive||captureStarting)return;
@@ -5075,7 +5115,7 @@
         const transportPlay = tbtn('▶ Play', '', () => lastCapturedRange&&!document.documentElement.classList.contains('tl')?playCapturedTake():mtlPlay()); transportPlay.id = 'transportPlay'; transportPlay.title = 'Play or pause the media timeline';
         const transportForward=tbtn('5s ▶', '', () => seekTimeline(mtlPlayhead / mtlFPS + 5));transportForward.id='transportForward';transportForward.title = 'Move the timeline needle forward five seconds';
         const seek = mk('label', 'transport-seek', 'Go to <input id="transportSeekTime" type="text" inputmode="decimal" value="0:00" aria-label="Go to timeline time"><button type="button" id="transportSeekGo">Go</button>');
-        transport.appendChild(seek);
+        core.appendChild(seek);
         const doSeek = () => {
           const field = transport.querySelector('#transportSeekTime'), sec = typeof mtlParseClock === 'function' ? mtlParseClock(field && field.value) : NaN;
           if (!Number.isFinite(sec) || sec < 0) { if (field) field.setAttribute('aria-invalid', 'true'); return; }
@@ -5085,18 +5125,18 @@
         transport.querySelector('#transportSeekGo').addEventListener('click', doSeek);
         transport.querySelector('#transportSeekTime').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); doSeek(); } });
         const cell=mk('label','transport-seek','Cell / frame <input id="transportCell" type="number" min="0" step="1" value="0" aria-label="Go to timeline cell"><button type="button" id="transportCellGo">Go</button>');
-        transport.appendChild(cell);
+        core.appendChild(cell);
         const goCell=()=>{const f=transport.querySelector('#transportCell');const v=Number(f.value);if(!f.value||!Number.isInteger(v)||v<0){f.setAttribute('aria-invalid','true');return;}f.removeAttribute('aria-invalid');seekTimeline(v/mtlFPS);};
         cell.querySelector('#transportCellGo').addEventListener('click',goCell);
         cell.querySelector('#transportCell').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();goCell();}});
-        const stop=tbtn('&#9632; Stop','',()=>{if(mtlPlaying)mtlStop();if(recording||slateActive||_recordCountdownTimer)mtlCutCurrent();const tp=byId('takePlayer');if(tp&&!tp.paused)tp.pause();pausePrompter();syncRecordingTransport();});
-        stop.id='transportStop';stop.title='Stop playback, cancel countdown, or finish recording';
+        const stop=tbtn('&#9632; Stop','',()=>{if(micStarting){micRequestGeneration++;micStarting=false;$('startMicOnly').disabled=false;showTransportStatus('Microphone request canceled.');}if(mtlPlaying)mtlStop();if(recording||slateActive||_recordCountdownTimer)mtlCutCurrent();const tp=byId('takePlayer');if(tp&&!tp.paused)tp.pause();pausePrompter();if(!recording&&!slateActive){releaseCaptureDevices();releasePreviewAudio();}syncRecordingTransport();});
+        stop.id='transportStop';stop.title='Stop playback, cancel countdown, or finish recording';core.insertBefore(stop,transportRecord.nextSibling);
         const transportStatus=mk('div','transport-status','Ready.');transportStatus.id='transportStatus';transportStatus.setAttribute('role','status');transport.appendChild(transportStatus);
         const devices=mk('div','transport-audio');
         devices.innerHTML='<label>Microphone <select id="transportMic" aria-label="Recording microphone"></select></label><button type="button" id="transportTestMic">Test mic</button><meter id="transportMicLevel" min="0" max="100" low="15" high="90" optimum="55" value="0" aria-label="Microphone level"></meter><label>Speakers <select id="transportSpeaker" aria-label="Playback speakers"><option value="default">System default</option></select></label><button type="button" id="transportReplay" disabled>Replay take</button><button type="button" id="transportDownload" disabled>Download take</button><button type="button" id="transportOpenTake">Open take</button><input type="file" id="transportTakeFile" accept="video/webm,video/mp4,audio/webm,audio/wav,audio/mpeg" hidden><div id="transportAudioStatus" role="status">Choose your microphone and click Test mic before recording.</div><div id="transportSaveStatus" role="status"></div>';
         transport.appendChild(devices);
         devices.querySelector('#transportMic').addEventListener('change',()=>micSelected($('transportMic').value));
-        devices.querySelector('#transportTestMic').addEventListener('click',async()=>{if(recording||slateActive||captureStarting)return;await enableMicOnly();});
+        devices.querySelector('#transportTestMic').addEventListener('click',async()=>{if(recording||slateActive||captureStarting)return;if(mtlPlaying)mtlStop();await enableMicOnly();});
         devices.querySelector('#transportSpeaker').addEventListener('change',()=>{routeSpeaker($('takePlayer'));routeSpeaker(mtlAC);});
         devices.querySelector('#transportReplay').addEventListener('click',()=>{if(lastCapturedBlob)playCapturedTake(true);});
         devices.querySelector('#transportOpenTake').addEventListener('click',()=>{if(!recording&&!slateActive)$('transportTakeFile').click();});
@@ -5120,7 +5160,12 @@
         const runtime = mk('div'); runtime.id = 'runtimeZone';
         runtime.append(marquee, stage);
         if (previewControls) runtime.append(previewControls);
-        runtime.append(transport, timeline, visibleAids, more);
+        runtime.append(timeline, visibleAids, more);
+        document.body.appendChild(transport);
+        // Keep the single transport dock outside rebuildable workspaces.
+        const reserveTransportSpace=()=>{const f=$('footerTabs'),fh=f&&getComputedStyle(f).display!=='none'?f.getBoundingClientRect().height:0;transport.style.bottom=fh+'px';document.body.style.setProperty('--recording-dock-space',(transport.getBoundingClientRect().height+fh+8)+'px');};
+        const dockObserver=new ResizeObserver(reserveTransportSpace);dockObserver.observe(transport);
+        queueMicrotask(()=>{const f=$('footerTabs');if(f)dockObserver.observe(f);reserveTransportSpace();});
 
         // FOOTER tabs: every non-runtime panel, grouped, one click away
         const tabDeck = mk('div'); tabDeck.id = 'tabDeck';
@@ -6307,7 +6352,7 @@
       const loop = () => { if (!mtlPlaying) return; const cur = startSec + (performance.now() / 1000 - t0); if (cur >= endSec) { mtlStop(); return; } mtlPlayhead = Math.round(cur * mtlFPS); mtlUpdateTime(); mtlUpdateNeedle(); requestAnimationFrame(loop); };
       requestAnimationFrame(loop);
     }
-    function mtlStop() { if(takePlayback){takePlayback.v.pause();takePlayback=null;} mtlPlaying = false; if ($('mtlPlay')) $('mtlPlay').textContent = '▶ Play'; if ($('transportPlay')) $('transportPlay').textContent = '▶ Play'; if (mtlAC) { try { mtlAC.close(); } catch (_) {} mtlAC = null; } mtlScopeAnalyser = mtlInAnalyser || null; mtlUpdateTime(); mtlUpdateNeedle(); if (typeof mtlPreviewFrame === 'function') mtlPreviewFrame(); }
+    function mtlStop() { if(takePlayback){takePlayback.v.pause();takePlayback.v.removeAttribute('src');takePlayback.v.load();takePlayback=null;} mtlPlaying = false; if ($('mtlPlay')) $('mtlPlay').textContent = '▶ Play'; if ($('transportPlay')) $('transportPlay').textContent = '▶ Play'; if (mtlAC) { try { mtlAC.close(); } catch (_) {} mtlAC = null; } mtlScopeAnalyser = mtlInAnalyser || null; mtlUpdateTime(); mtlUpdateNeedle(); if (typeof mtlPreviewFrame === 'function') mtlPreviewFrame(); }
 
     // ── DAW-level audio: per-channel gain/mute/solo, master, live input meter, WAV stems ──
     function mtlDb2lin(db) { return Math.pow(10, (db || 0) / 20); }
@@ -6960,7 +7005,7 @@
       move($('copyAiDirective'), scriptPane.querySelector('.tlScriptHead'));
       runtime.insertBefore(media, top.nextSibling);
       // Compact mode rebuilds the viewer row after mtlInit; restore transport below that row.
-      if (transport) runtime.insertBefore(transport, media);
+      // The transport dock stays outside the compact workspace.
       runtime.insertBefore(assets, media.nextSibling);
       if (cueTimeline) { move(cueTimeline, runtime); runtime.insertBefore(cueTimeline, assets); }
       runtime.insertBefore(scriptPane, assets.nextSibling);
@@ -6994,7 +7039,7 @@
           else rz.appendChild(m);
           m.classList.remove('sp-hide');
           // Keep transport as its own row between the viewer and the entire timeline panel.
-          if (transport) rz.insertBefore(transport, m);
+          // The transport dock stays outside the workspace.
         }
       } catch (_) {}
       if (!mtlTracks.length) { mtlTracks = [{ id: mtlNextTrack++, name: 'Track 1' }, { id: mtlNextTrack++, name: 'Track 2' }]; }
@@ -7394,7 +7439,7 @@
         document.querySelectorAll('.sp-hide').forEach((e) => e.classList.remove('sp-hide'));
         for (let node = panel; node && node !== wrap && node.parentElement; node = node.parentElement) {
           for (const sib of node.parentElement.children) {
-            if (sib === node || sib === stage || sib === panel || sib.id === 'mediaTL' || /^(SCRIPT|STYLE)$/.test(sib.tagName)) continue;
+            if (sib === node || sib === stage || sib === panel || sib.id === 'transportRow' || sib.id === 'mediaTL' || /^(SCRIPT|STYLE)$/.test(sib.tagName)) continue;
             sib.classList.add('sp-hide');
           }
         }
@@ -7823,7 +7868,14 @@
     #transportStatus {flex:1 0 100%;text-align:center;color:#c8e6f4;font-size:13px;min-height:18px;}
     .transport-audio{flex:1 0 100%;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;font-size:12px}.transport-audio label{display:flex;align-items:center;gap:6px;margin:0}.transport-audio select{max-width:230px;width:auto}.transport-audio meter{width:100px}.transport-audio #transportAudioStatus,.transport-audio #transportSaveStatus{flex:1 0 100%;text-align:center;color:#a8e7d0;min-height:17px}
     #transportCell {width:80px;}
-    #transportRow {flex-wrap:wrap!important;}
+    body{padding-bottom:var(--recording-dock-space,120px)!important;}
+    #transportRow{display:flex!important;position:fixed!important;left:0;right:0;bottom:0;z-index:4999!important;width:100%!important;box-sizing:border-box;margin:0!important;padding:4px 8px!important;flex-direction:column;flex-wrap:nowrap!important;max-height:min(38dvh,240px);overflow:auto;gap:4px!important;background:#091321!important;}
+    #transportRow .transport-core{display:flex;position:sticky;top:0;z-index:1;background:#091321;flex-wrap:wrap;gap:4px;justify-content:center;align-items:center;width:100%;flex:0 0 auto;}
+    #transportRow .transport-audio,#transportRow #transportStatus{flex:0 0 auto;width:100%;box-sizing:border-box;}
+    body.sectioned:not([data-section="podcast"]):not(.recording-dock-active) #transportRow{display:none!important;}
+    body.recording-dock-active #transportRow{display:flex!important;}
+    #transportRow #transportRecord,#transportRow #transportStop{min-width:85px;}
+    @media(max-height:620px){#transportRow{max-height:43dvh;}}
     #count { flex-direction: column; font-size: clamp(80px, 19vw, 290px); background:rgba(6,16,25,.94); z-index:100; }
     #count::after { content:attr(data-note); display:block; font-size:clamp(12px,2vw,28px); text-align:center; color:#fff; }
     html.tl:not(.phone) #tlPrimaryRow {height:min(68dvh,540px);min-height:240px;}
