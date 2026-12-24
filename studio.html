@@ -225,6 +225,11 @@
       <div id="pwStepTwo" class="pw-step" hidden>
         <div class="pw-section-label">CHOOSE HOW TO START</div>
         <div class="pw-grid pw-start-grid" id="pwStartChoices"></div>
+        <div id="pwScriptWrap" class="pw-topic" hidden>
+          <label for="pwScriptFile">Choose your script</label>
+          <input type="file" id="pwScriptFile" accept=".txt,.md,.markdown,.docx,.html,.htm,.bfxproj,.json" aria-describedby="pwScriptStatus">
+          <p id="pwScriptStatus" class="pw-note" role="status">Select a local script. The original stays unchanged.</p>
+        </div>
         <div id="pwTopicWrap" class="pw-topic" hidden>
           <label for="pwTopic">What is it about?</label>
           <input id="pwTopic" type="text" maxlength="500" placeholder="Add a topic or a short brief">
@@ -970,7 +975,7 @@
         <div class="range"><input type="range" id="size" min="28" max="120" value="60"></div>
         <label>Pace <span id="spVal">145</span> words/min</label>
         <div class="range"><input type="range" id="speed" min="60" max="300" value="150"></div>
-        <div class="hint">The line glides so the word you are speaking stays dead-center under the camera, with the next words visible so your phrasing stays natural. Lower the word size to see more words at once. Record auto-starts it after the countdown. Space pauses or resumes.</div>
+        <div class="hint">The line glides so the word you are speaking stays dead-center under the camera, with the next words visible so your phrasing stays natural. Lower the word size to see more words at once. Record auto-starts it after the countdown. Voice-advance follows speech where browser recognition is available. A scripted take records two extra seconds after the last word. Space pauses or resumes.</div>
         <details style="margin-top:8px;"><summary class="hint" style="cursor:pointer;">▸ Bracket directives (smart prompter cues, never recorded, never spoken)</summary>
           <div class="hint" style="margin-top:6px;line-height:1.6;">Anything in <b>[ brackets ]</b> is a cue for you, stripped from the line you read.<br>
           <b>[to camera]</b> or <b>[eyes up]</b> — the lens label flashes <b>● EYES TO CAMERA ●</b> and the dot glows, so you lift to the lens for that beat.<br>
@@ -2164,7 +2169,7 @@
     // Marquee teleprompter: the whole line is visible and glides left so the CURRENT word stays
     // dead-center under the lens, with the next words to the right, so phrasing reads naturally while
     // your eyes stay near the camera. Pace is in words per minute; the current word also drives the coach.
-    let promptOn = false, pWords = [], pIndex = 0, pAccum = 0, promptCurrentText = '', _promptX = null, _promptY = null, vadOn = false;
+    let promptOn = false, pWords = [], pIndex = 0, pAccum = 0, promptCurrentText = '', _promptX = null, _promptY = null, vadOn = false, voiceFollowRequested = false, voiceFollowConsent = false;
     // Takes: record point by point. _takeText feeds the prompter just the current take; a clapperboard
     // slate (title/scene/take) drops in before each take records. State declared here so buildPrompter
     // (called early) can read _takeText without a temporal-dead-zone error.
@@ -2315,10 +2320,30 @@
         if (ro) ro.textContent = (_tlVMode ? '' : 'word ' + pIndex + '  ·  ') + Math.floor(playT / 60) + ':' + String(Math.floor(playT % 60)).padStart(2, '0') + '  ·  frame ' + Math.round(playT * FPS);
       }
     }
-    function startPrompter() { if(!recording&&(micStarting||slateActive||_recordCountdownTimer||captureStarting))return; if (!promptOn) { promptOn = true; $('ppBtn').textContent = 'Prompter: Pause'; } }
+    function startPrompter() { if(promptLeadOutTimer!==null||(!recording&&(micStarting||slateActive||_recordCountdownTimer||captureStarting)))return; if (!promptOn) { promptOn = true; $('ppBtn').textContent = 'Prompter: Pause'; } }
     function pausePrompter() { promptOn = false; $('ppBtn').textContent = 'Prompter: Start'; }
-    // Reached the last word: stop the take (or roll the end screen), shared by the timer and voice-advance.
-    function _promptReachedEnd() { pausePrompter(); if ((takeMode || micOnly) && recording && recorder && recorder.state === 'recording') { recorder.stop(); } else if ((recording || rehearsing) && $('endOn') && $('endOn').checked && !endActive) { endActive = true; endStart = performance.now(); startEndScreen(); } }
+    // Keep the actual capture alive after the final word, whether the timer or speech advances it.
+    // Bind the timer to this recorder so that a manual Stop cannot later stop a different take.
+    const PROMPT_LEAD_OUT_MS = 2000;
+    let promptLeadOutTimer = null;
+    function cancelPromptLeadOut() {
+      if (promptLeadOutTimer !== null) clearTimeout(promptLeadOutTimer);
+      promptLeadOutTimer = null;
+    }
+    function schedulePromptLeadOut() {
+      if (promptLeadOutTimer !== null || !recording || recorder?.state !== 'recording') return;
+      const currentRecorder = recorder;
+      showTransportStatus('Finishing narration: recording two seconds of lead-out.');
+      promptLeadOutTimer = setTimeout(() => {
+        promptLeadOutTimer = null;
+        if (recording && recorder === currentRecorder && currentRecorder.state === 'recording') currentRecorder.stop();
+      }, PROMPT_LEAD_OUT_MS);
+    }
+    function _promptReachedEnd() {
+      pausePrompter();
+      if ((takeMode || micOnly) && recording && recorder?.state === 'recording') schedulePromptLeadOut();
+      else if ((recording || rehearsing) && $('endOn') && $('endOn').checked && !endActive) { endActive = true; endStart = performance.now(); startEndScreen(); }
+    }
     function resetPrompter() { pausePrompter(); buildPrompter(); }
     $('ppBtn').addEventListener('click', () => promptOn ? pausePrompter() : startPrompter());
     $('resetBtn').addEventListener('click', resetPrompter);
@@ -3961,7 +3986,8 @@
       scheduleMtlAudio();                                // mix the media-timeline audio clips into this recording
       if (takeMode && takes[curTake] && typeof dirSay === 'function') dirSay('● Recording scene ' + takes[curTake].scene + '… perform it.');
       if (takeMode) ['recScene', 'recSceneTop'].forEach((id) => { const b = $(id); if (b) { b.textContent = '■ Stop recording'; b.classList.remove('rec'); } });
-      resetPrompter(); if (!introActive && pWords.length) {mtlPromptToggle(true);startPrompter();}
+      resetPrompter(); speechTempo.reset(); if (!introActive && pWords.length) {mtlPromptToggle(true);startPrompter();}
+      if (voiceFollowRequested) beginVoiceFollow();
       if (prerecorded) { vid.onended = () => { if (recording) recorder.stop(); }; if (!introActive) startSource(); }
       showTransportStatus('RECORDING - press Stop to finish.');
       };
@@ -3975,6 +4001,7 @@
       if (audioCtx && audioCtx.state !== 'running' && audioCtx.resume) { audioCtx.resume().then(_startRec, _startRec); } else { _startRec(); }
     }
     function onRecStop() {
+      cancelPromptLeadOut();
       captureStarting=false;cancelAmbientSample();
       const wasLiveCapture = liveCaptureMode, hadDelay = liveDelayActive, needsAudio=micOnly||!!recorder?.stream.getAudioTracks().length;
       if (liveDelayActive) _delayChunkBuffer.forEach(item => chunks.push(item.blob));
@@ -4660,8 +4687,9 @@
       voiceRec.continuous = true; voiceRec.interimResults = true; voiceRec.lang = 'en-US';
       voiceRec.onresult = (e) => { const last = e.results[e.results.length - 1]; const t = (last[0].transcript || ''), isFinal = last.isFinal === true; if (!handleVoiceCmd(t, isFinal)) voiceAdvance(t, isFinal); };
       voiceRec.onerror = (e) => {
-        if (e.error === 'not-allowed' || e.error === 'service-not-allowed' || e.error === 'language-not-supported') {
-          voiceOn = false; vadOn = false; _setVoiceBtn(); _setVadBtn();
+        if (['not-allowed','service-not-allowed','language-not-supported','network','audio-capture'].includes(e.error)) {
+          voiceOn = false; vadOn = false; voiceFollowRequested=false; _setVoiceBtn(); _setVadBtn();
+          pausePrompter();showTransportStatus('Voice recognition unavailable ('+e.error+'). Prompter paused; restart for fixed-speed reading.');
           dirSay(e.error === 'language-not-supported' ? 'This browser has no speech model for the selected language.' : 'Speech recognition was blocked in this browser.');
         }
       };
@@ -4671,6 +4699,46 @@
     }
     function stopVoice() { voiceOn = false; if (vadOn) { vadOn = false; _setVadBtn(); } if (voiceRec) { try { voiceRec.stop(); } catch (_) {} } _setVoiceBtn(); }
     if ($('voiceBtn')) $('voiceBtn').addEventListener('click', () => voiceOn ? stopVoice() : startVoice());
+    // Measure recognized script words over a six-second window, not microphone volume or configured WPM.
+    class SpeechTempoMeter {
+      constructor() { this.reset(); }
+      reset(now=performance.now()) { this.started=now; this.matches=[]; this.seen=new Set(); }
+      note(indices, now=performance.now()) {
+        for (const index of indices) if (!this.seen.has(index)) { this.seen.add(index); this.matches.push(now); }
+        this.matches=this.matches.filter(t=>now-t<=6000);
+      }
+      read(now=performance.now()) {
+        const recent=this.matches.filter(t=>now-t<=6000);
+        if (!recent.length) return {wpm:0,state:this.seen.size?'Paused':'Listening'};
+        if (now-recent[recent.length-1]>2000) return {wpm:0,state:'Paused'};
+        if (recent.length<2) return {wpm:0,state:'Listening'};
+        const elapsed=Math.max(1000,Math.min(6000,now-this.started));
+        return {wpm:Math.round(recent.length*60000/elapsed),state:'Speaking'};
+      }
+    }
+    const speechTempo=new SpeechTempoMeter();
+    let lastSpeechMeterDraw=0;
+    function updateSpeechTempo(now=performance.now()) {
+      const bar=$('transportSpeechMeter'), label=$('transportSpeechRate');if(!bar||!label)return;
+      const pace=vadOn?speechTempo.read(now):{wpm:0,state:voiceFollowRequested?'Ready':'Off'};
+      bar.value=Math.min(Number(bar.max),pace.wpm);
+      label.textContent=pace.state==='Speaking'?'~'+pace.wpm+' WPM':pace.state;
+      bar.setAttribute('aria-valuetext',label.textContent);
+    }
+    function beginVoiceFollow() {
+      if (!voiceOn && !startVoice()) { voiceFollowRequested=false; _setVadBtn(); pausePrompter();showTransportStatus('Speech recognition unavailable. Click Prompter: Start for fixed-speed reading.');return; }
+      vadOn=true; speechTempo.reset();_setVadBtn();
+    }
+    function toggleVoiceFollow() {
+      if (voiceFollowRequested || vadOn) {voiceFollowRequested=false;stopVoice();_setVadBtn();return;}
+      if (!voiceFollowConsent) {
+        if (!window.confirm('Voice-advance uses browser speech recognition, which may send speech to an online service. Enable it?')) return;
+        voiceFollowConsent=true;
+      }
+      voiceFollowRequested=true;
+      if (recording || rehearsing) beginVoiceFollow();
+      else { _setVadBtn(); showTransportStatus('Voice-advance ready. Listening starts when recording begins.'); }
+    }
     // Voice-advance the marquee: it follows your speech word by word, so YOU set the pace. Say each word
     // and it moves to the next; pause and it holds; linger to emphasize. Uses the same speech recognition.
     const _normW = (s) => (s || '').toLowerCase().replace(/[^a-z0-9']/g, '');
@@ -4679,11 +4747,12 @@
       let heard = (transcript || '').toLowerCase().trim().split(/\s+/).map(_normW).filter(Boolean);
       if (!heard.length) return;
       const finalIndex = pWords.length - 1, currentWord = _normW(pWords[pIndex]);
-      if (pIndex === finalIndex && currentWord && heard.indexOf(currentWord) >= 0) { if (isFinal) _promptReachedEnd(); return; }
+      if (pIndex === finalIndex && currentWord && heard.indexOf(currentWord) >= 0) { speechTempo.note([pIndex]);updateSpeechTempo();if (isFinal) _promptReachedEnd(); return; }
       // Recognition often repeats the word already under the lens. Consume that copy first so a
       // repeated phrase such as "very, very" does not advance on its first occurrence.
-      if (currentWord && heard[0] === currentWord) heard = heard.slice(1);
-      if (!heard.length) return;
+      const matched=[];
+      if (currentWord && heard[0] === currentWord) {matched.push(pIndex);heard = heard.slice(1);}
+      if (!heard.length) {speechTempo.note(matched);updateSpeechTempo();return;}
       // Walk heard words in order and match only exact normalized words. Interim transcripts may be
       // revised, so a partial prefix or a common word farther ahead must not skip the script.
       let next = pIndex + 1, target = pIndex;
@@ -4691,19 +4760,15 @@
       for (const word of heard) {
         for (let j = next; j <= limit; j++) {
           const expected = _normW(pWords[j]);
-          if (expected && expected === word) { target = j; next = j + 1; break; }
+          if (expected && expected === word) { target = j; next = j + 1; matched.push(j); break; }
         }
       }
+      speechTempo.note(matched);updateSpeechTempo();
       if (target > pIndex) { pIndex = target; renderWord(); fireCuesUpTo(pIndex); layoutMarquee(false); }
       if (pIndex >= finalIndex && target === finalIndex && isFinal) _promptReachedEnd();
     }
-    function _setVadBtn() { const b = $('vadBtn'); if (b) { b.textContent = vadOn ? '🎤 Voice-advance: on' : '🎤 Voice-advance: off'; b.classList.toggle('rec', vadOn); } }
-    if ($('vadBtn')) $('vadBtn').addEventListener('click', () => {
-      if (!vadOn && !voiceOn && !startVoice()) return;
-      vadOn = !vadOn; _setVadBtn();
-      if (vadOn) { dirSay('Voice-advance on. It matches words in order, holds during pauses, and advances when it hears the next script word.'); }
-      else dirSay('Voice-advance off. The marquee scrolls on the timer again.');
-    });
+    function _setVadBtn() { const enabled=vadOn||voiceFollowRequested;const dock = $('transportVoiceAdvance'); if (dock) {dock.textContent = 'Voice-advance: '+(vadOn?'on':voiceFollowRequested?'ready':'off');dock.setAttribute('aria-pressed',String(enabled));dock.classList.toggle('rec',enabled);} updateSpeechTempo(); const b = $('vadBtn'); if (b) { b.textContent = vadOn ? '🎤 Voice-advance: on' : '🎤 Voice-advance: off'; b.classList.toggle('rec', enabled); if(voiceFollowRequested&&!vadOn)b.textContent='Voice-advance: ready'; } }
+    if ($('vadBtn')) $('vadBtn').addEventListener('click', toggleVoiceFollow);
 
     if ($('chunkTakes')) $('chunkTakes').addEventListener('click', () => { if (takes.some((t) => t.attempts.length) && !confirm('Re-chunking clears recorded takes. Continue?')) return; buildTakes(); });
     if ($('takeAllAtOnce')) $('takeAllAtOnce').addEventListener('click', () => { if ($('recBtn')) $('recBtn').click(); });
@@ -5002,6 +5067,7 @@
         if(mtlPlayhead>=mtlDur*mtlFPS){mtlDur=Math.ceil(mtlPlayhead/mtlFPS)+15;mtlRender();}
         mtlUpdateTime();mtlUpdateNeedle();syncRecordingTransport();
       }
+      if (ts-lastSpeechMeterDraw>=250) {lastSpeechMeterDraw=ts;updateSpeechTempo();}
       if (coachStep) coachStep(dt, ts);
       if (directorOn) directorTick(dt);
       updateMicGate();
@@ -5110,6 +5176,9 @@
           mtlIn = mtlOut = null;
           mtlUpdateTime(); mtlUpdateNeedle(); if (typeof mtlPreviewFrame === 'function') mtlPreviewFrame();syncRecordingTransport();
         };
+        const followVoice = tbtn('Voice-advance: off', '', () => $('vadBtn')?.click());
+        followVoice.id='transportVoiceAdvance';followVoice.title='Follow your spoken words instead of timed scrolling. Uses browser speech recognition, which may use an online service.';followVoice.setAttribute('aria-pressed',String(vadOn));
+        const speechRate=mk('div','speech-pace');speechRate.innerHTML='<label for="transportSpeechMeter">Speech pace</label> <meter id="transportSpeechMeter" min="0" max="300" low="80" high="220" optimum="150" value="0" aria-label="Estimated speaking pace in words per minute"></meter> <span id="transportSpeechRate">Off</span>';speechRate.title='Approximate WPM from recognized script words; pauses show Paused.';core.appendChild(speechRate);
         const transportRewind=tbtn('⏮ Rewind', '', () => seekTimeline(0));transportRewind.id='transportRewind';transportRewind.title = 'Return the timeline needle to the beginning';
         const transportBack=tbtn('◀ 5s', '', () => seekTimeline(mtlPlayhead / mtlFPS - 5));transportBack.id='transportBack';transportBack.title = 'Move the timeline needle back five seconds';
         const transportPlay = tbtn('▶ Play', '', () => lastCapturedRange&&!document.documentElement.classList.contains('tl')?playCapturedTake():mtlPlay()); transportPlay.id = 'transportPlay'; transportPlay.title = 'Play or pause the media timeline';
@@ -7399,11 +7468,10 @@
       };
       // And it stops by itself: a moment after the last word, so the last caption is seen.
       let simpleRec = null;
-      const SIMPLE_TAIL_MS = 1500;
       const origReachedEnd = _promptReachedEnd;
       _promptReachedEnd = function () {
         const r = origReachedEnd.apply(this, arguments);
-        if (simpleRec && recording) setTimeout(() => { if (simpleRec && recording && recorder && recorder.state === 'recording') recorder.stop(); }, SIMPLE_TAIL_MS);
+        if (simpleRec && recording) schedulePromptLeadOut();
         return r;
       };
       // Put the intro and end-screen ticks back once the recording has ended (or never started within 20 s).
@@ -7868,6 +7936,7 @@
     #transportStatus {flex:1 0 100%;text-align:center;color:#c8e6f4;font-size:13px;min-height:18px;}
     .transport-audio{flex:1 0 100%;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;font-size:12px}.transport-audio label{display:flex;align-items:center;gap:6px;margin:0}.transport-audio select{max-width:230px;width:auto}.transport-audio meter{width:100px}.transport-audio #transportAudioStatus,.transport-audio #transportSaveStatus{flex:1 0 100%;text-align:center;color:#a8e7d0;min-height:17px}
     #transportCell {width:80px;}
+    .speech-pace{display:flex;align-items:center;gap:5px;font-size:12px;white-space:nowrap}.speech-pace meter{width:78px}.speech-pace #transportSpeechRate{min-width:66px;color:#ffd166;font-variant-numeric:tabular-nums;font-weight:600;}
     body{padding-bottom:var(--recording-dock-space,120px)!important;}
     #transportRow{display:flex!important;position:fixed!important;left:0;right:0;bottom:0;z-index:4999!important;width:100%!important;box-sizing:border-box;margin:0!important;padding:4px 8px!important;flex-direction:column;flex-wrap:nowrap!important;max-height:min(38dvh,240px);overflow:auto;gap:4px!important;background:#091321!important;}
     #transportRow .transport-core{display:flex;position:sticky;top:0;z-index:1;background:#091321;flex-wrap:wrap;gap:4px;justify-content:center;align-items:center;width:100%;flex:0 0 auto;}
@@ -7882,6 +7951,6 @@
     html.tl:not(.phone) #tlMonitorPane #stage {width:min(100%,calc((min(68dvh,540px) - 70px) * 16 / 9));max-height:calc(min(68dvh,540px) - 70px);}
   </style>
   <script src="ambient-noise.js"></script>
-  <script src="production-wizard.js?v=20261213"></script>
+  <script src="production-wizard.js?v=20261224"></script>
 </body>
 </html>

@@ -68,6 +68,10 @@
   let mode = 'project';
   let selectedFeatures = new Set();
   let lastFocus = null;
+  let importedScript = null, scriptReadVersion = 0, importingScript = false;
+  const importChoice = {id:'import-script',icon:'📄',title:'Import my script',detail:'Select a TXT, Markdown, Word, HTML or saved Podcaster script.'};
+  function projectStarts(){const p=activeProject();return p?.prompter?[importChoice,...p.starts]:p?.starts||[];}
+  function scriptReady(){return startKey!=='import-script'||(!!importedScript&&!importingScript);}
 
   const toolFeatures = [
     { id: 'files', title: 'Files', detail: 'Open, save and organize projects.' },
@@ -81,7 +85,7 @@
   ];
 
   function activeProject() { return projects[projectKey]; }
-  function activeStart() { return (activeProject()?.starts || []).find((s) => s.id === startKey); }
+  function activeStart() { return projectStarts().find((s) => s.id === startKey); }
 
   function open(nextMode = 'project') {
     try { localStorage.setItem('bfx_production_wizard_seen', '1'); } catch (_) {}
@@ -90,6 +94,7 @@
     step = mode === 'admin' ? 3 : 1;
     projectKey = '';
     startKey = '';
+    importedScript=null;scriptReadVersion++;importingScript=false;$('pwScriptFile').value='';$('pwScriptStatus').textContent='Select a local script. The original stays unchanged.';
     selectedFeatures = new Set(mode === 'admin' && typeof window.getWorkspaceFeatures === 'function' ? window.getWorkspaceFeatures() : []);
     wizard.classList.add('open');
     wizard.setAttribute('aria-hidden', 'false');
@@ -100,6 +105,7 @@
   }
 
   function close() {
+    scriptReadVersion++;importingScript=false;
     wizard.classList.remove('open');
     wizard.setAttribute('aria-hidden', 'true');
     document.body.classList.remove('pw-open');
@@ -120,7 +126,7 @@
     $('pwStart').textContent = mode === 'admin' ? 'Save workspace' : 'Open this workspace →';
     $('pwTitle').textContent = mode === 'admin' ? 'Workspace tools' : step === 1 ? 'What are you making?' : step === 2 ? 'Choose how to start' : 'Choose your tools';
     $('pwSubTitle').textContent = mode === 'admin' ? 'Show only the tools that fit your workflow. You can change this any time.' : step === 1 ? 'Pick a starting point. You can change direction any time.' : step === 2 ? 'The studio will recommend tools for this job. You can adjust them next.' : 'Choose which tool groups to show in this workspace.';
-    $('pwNext').disabled = step === 1 ? !projectKey : !startKey;
+    $('pwNext').disabled = step === 1 ? !projectKey : !startKey || !scriptReady();
     $('pwStart').disabled = mode !== 'admin' && !startKey;
     document.querySelectorAll('#pwTypeChoices [data-project]').forEach((b) => {
       b.classList.toggle('selected', b.dataset.project === projectKey);
@@ -137,7 +143,7 @@
     const p = activeProject();
     const list = $('pwStartChoices');
     list.replaceChildren();
-    (p?.starts || []).forEach((choice) => {
+    projectStarts().forEach((choice) => {
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'pw-choice';
@@ -152,6 +158,7 @@
       list.appendChild(b);
     });
     const selected = activeStart();
+    $('pwScriptWrap').hidden = selected?.id!=='import-script';
     $('pwTopicWrap').hidden = !selected?.topic;
     $('pwTopic').placeholder = selected?.id?.includes('image') ? 'Describe the image' : selected?.id?.includes('video') ? 'Describe the clip' : 'Add a topic or a short brief';
     $('pwPrompterWrap').hidden = !p?.prompter;
@@ -258,7 +265,8 @@
     }
     const p = activeProject();
     const s = activeStart();
-    if (!p || !s) return;
+    if (!p || !s || !scriptReady()) return;
+    if (s.id==='import-script' && (typeof takes!=='undefined'&&takes.some(t=>t.attempts?.length)) && !window.confirm('Replace the current script? Existing takes may need to be saved first.')) return;
     const topic = $('pwTopic').value.trim();
     if (s.topic && !topic) {
       $('pwTopic').focus();
@@ -276,6 +284,7 @@
       window.setTimeout(() => $('epPick')?.querySelector('button')?.click(), 220);
       return;
     }
+    if (s.id === 'import-script') { $('script').value=importedScript.text;buildPrompter();focusAfterOpen('script');return; }
     if (s.id === 'manual') { focusAfterOpen('script'); return; }
     if (s.id === 'record') { focusAfterOpen('startCam'); return; }
     if (s.id === 'director') { focusAfterOpen('directorBtn'); return; }
@@ -307,12 +316,27 @@
       $('pwStartChoices').querySelector('button')?.focus();
       return;
     }
-    if (step === 2 && startKey) {
+    if (step === 2 && startKey && scriptReady()) {
       selectedFeatures = new Set(suggestedFeatures(projectKey, startKey));
       step = 3;
       render();
       $('pwFeatureChoices').querySelector('input')?.focus();
     }
+  });
+  $('pwScriptFile')?.addEventListener('change', async e=>{
+    const file=e.target.files[0];if(!file)return;
+    const version=++scriptReadVersion;importedScript=null;importingScript=true;render();$('pwScriptStatus').textContent='Reading '+file.name+'…';
+    try {
+      let text;
+      if (/\.(bfxproj|json)$/i.test(file.name)) {
+        const project=JSON.parse(await file.text());text=project.apps?.podcaster?.settings?.script ?? project.settings?.script;
+        if(typeof text!=='string')throw Error('This saved project does not contain a script.');
+      } else text=await readScriptFileText(file);
+      if(version!==scriptReadVersion)return;
+      if(!text?.trim())throw Error('The script is empty.');
+      importedScript={name:file.name,text};$('pwScriptStatus').textContent='Loaded: '+file.name+' ('+parseScript(text).words.length+' spoken words). Ready to open.';
+    }catch(error){if(version===scriptReadVersion)$('pwScriptStatus').textContent='Could not load script: '+error.message;}
+    finally{if(version===scriptReadVersion){importingScript=false;render();}e.target.value='';}
   });
   $('pwStart')?.addEventListener('click', launch);
   $('pwTypeChoices')?.addEventListener('click', (e) => {
