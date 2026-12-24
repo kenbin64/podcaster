@@ -57,7 +57,7 @@
         node.port.onmessage=e=>{if(this.current===s&&e.data.frames){s.frames=e.data.frames;s.ready=s.frames>=100;report('Sampling room noise. Stay silent.');}};
       }catch(e){if(this.current===s){this.cancel();report('Noise profile unavailable. Recording will use the original microphone.');}}
     }
-    finish(){const s=this.current;if(!s?.ready||s.ctx.state!=='running'){this.cancel();return null;}
+    finish(){const s=this.current;if(!s?.ready||s.ctx.state!=='running'){this.cancel();if(s)s.report('Room profile not ready. Recording uses the original microphone.');return null;}
       s.node.port.postMessage({type:'finish',strength:s.strength});s.report('Room noise profile applied.');return s.dest.stream.getAudioTracks()[0]||null;
     }
     cancel(){const s=this.current;this.current=null;if(!s)return;try{s.dest?.stream.getTracks().forEach(t=>t.stop());s.source?.disconnect();s.node?.disconnect();s.ctx?.close().catch(()=>{});}catch(_){} }

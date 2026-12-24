@@ -1189,14 +1189,55 @@
     const vid = document.createElement('video'); vid.muted = true; vid.playsInline = true;
 
     let micOnly = false, micStarting = false;
-    let selectedMicChanged=false, lastCapturedBlob=null;
+    let selectedMicChanged=false, lastCapturedBlob=null, lastCapturedRange=null, takePlayback=null;
+    function setTakeNeedle(seconds){
+      mtlPlayhead=Math.round(Math.max(0,seconds)*mtlFPS);
+      mtlUpdateTime();mtlUpdateNeedle();syncRecordingTransport();
+    }
+    // Recording-lane playback uses the recorded media element's clock, not a second wall clock.
+    // A paused or blocked audio device cannot advance that clock silently.
+    async function playCapturedTake(rewind=false){
+      if(!lastCapturedBlob||!lastCapturedRange)return mtlPlay();
+      if(recording||slateActive||captureStarting)return;
+      if(mtlPlaying&&!rewind){mtlStop();return;}
+      if(mtlPlaying)mtlStop();
+      const range=lastCapturedRange, v=$('takePlayer');
+      if(!v)return;
+      if(v.src!==range.url)v.src=range.url;
+      v.muted=false;v.playsInline=true;
+      v.style.display='block';if($('takePlayerBar'))$('takePlayerBar').style.display='flex';
+      if($('takePlayerLbl'))$('takePlayerLbl').textContent='Last recording';
+      _playerBlob=lastCapturedBlob;_playing=null;
+      if($('keepTake'))$('keepTake').style.display='none';
+      const relative=mtlPlayhead/mtlFPS-range.start;
+      const offset=rewind||relative<0||relative>=range.duration-0.05?0:relative;
+      const token={v,range};takePlayback=token;mtlPlaying=true;
+      $('transportPlay').textContent='Pause';if($('mtlPlay'))$('mtlPlay').textContent='Pause';
+      try{v.currentTime=offset;}catch(_){}
+      setTakeNeedle(range.start+offset);
+      const routed=await routeSpeaker(v);
+      if(takePlayback!==token||!mtlPlaying)return;
+      if(routed===false){mtlStop();showTransportStatus('Select an available speaker, then press Play.');return;}
+      let lastPosition=offset,lastAdvance=performance.now();
+      const tick=()=>{
+        if(takePlayback!==token||!mtlPlaying)return;
+        const position=v.currentTime||0;
+        setTakeNeedle(range.start+Math.min(range.duration,position));
+        if(position>lastPosition+.005){lastPosition=position;lastAdvance=performance.now();}
+        if(!v.ended&&performance.now()-lastAdvance>2500){mtlStop();showTransportStatus('Speaker playback stalled. Select another speaker or Windows default, then Play.');return;}
+        if(v.ended){mtlStop();showTransportStatus('Playback complete.');return;}
+        requestAnimationFrame(tick);
+      };
+      v.play().then(()=>{if(takePlayback!==token)return;showTransportStatus('Playing recording.');requestAnimationFrame(tick);},e=>{if(takePlayback!==token)return;mtlStop();showTransportStatus('Playback could not start: '+e.message);});
+    }
     function inputReady(){const t=camStream?.getAudioTracks()[0];return !!t&&t.enabled&&t.readyState==='live'&&!t.muted;}
     function audioDeviceStatus(message){if($('transportAudioStatus'))$('transportAudioStatus').textContent=message;}
     function micSelected(value){$('micSel').value=value;if($('transportMic'))$('transportMic').value=value;selectedMicChanged=true;audioDeviceStatus('Microphone changed. Test mic or Record to connect.');}
     async function routeSpeaker(target){
       if(!target)return; const id=$('transportSpeaker')?.value||'default';
-      if(typeof target.setSinkId!=='function'){if(id!=='default')audioDeviceStatus('Choose your speaker in Windows sound settings.');return;}
-      try{await target.setSinkId(id==='default'?'':id);}catch(e){audioDeviceStatus('Speaker selection failed: '+e.message);}
+      if(typeof target.setSinkId!=='function'){if(id!=='default')audioDeviceStatus('Choose your speaker in Windows sound settings.');return id==='default';}
+      const sink=id==='default'?'':id;
+      try{if(target.sinkId!==sink)await target.setSinkId(sink);return true;}catch(e){audioDeviceStatus('Speaker selection failed: '+e.message);return false;}
     }
     function updateDeviceMeter(rms){const e=$('transportMicLevel');if(e){e.value=Math.max(0,Math.min(100,(20*Math.log10(Math.max(rms,0.00001))+60)/60*100));e.title=inputReady()?'Live input: '+Math.round(20*Math.log10(Math.max(rms,0.00001)))+' dBFS':'No input';}}
     function recordingSaveStatus(text){if($('transportSaveStatus'))$('transportSaveStatus').textContent=text;}
@@ -1215,7 +1256,10 @@
     }
     // Decode the actual captured file, not just its size. A video-only file is not proof of narration.
     async function offerCapturedTake(blob,attempt,needsAudio){
-      lastCapturedBlob=blob;for(const id of ['transportReplay','transportDownload'])if($(id))$(id).disabled=false;
+      lastCapturedBlob=blob;
+      lastCapturedRange={start:attempt?.timelineStart??takeStartAtSec??0,duration:attempt?.duration||Math.max(.1,(performance.now()-recStart)/1000),url:attempt?.url||URL.createObjectURL(blob)};
+      setTakeNeedle(lastCapturedRange.start);
+      for(const id of ['transportReplay','transportDownload'])if($(id))$(id).disabled=false;
       if(!needsAudio){audioDeviceStatus('Video captured. Replay or download.');return;}
       audioDeviceStatus('Checking recorded audio...');
       let ac;
@@ -1224,6 +1268,12 @@
         const b=await ac.decodeAudioData(await blob.arrayBuffer());let peak=0;
         for(let ch=0;ch<b.numberOfChannels;ch++){const v=b.getChannelData(ch);for(let i=0;i<v.length;i++)peak=Math.max(peak,Math.abs(v[i]));}
         if(attempt?.assetKey)mtlAudioBuf[attempt.assetKey]=b;
+        if(lastCapturedBlob===blob&&lastCapturedRange){
+          lastCapturedRange.duration=b.duration;
+          const data=b.getChannelData(0),bins=Math.min(1000,data.length),waveform=new Array(bins);
+          for(let i=0;i<bins;i++){let sum=0;const start=Math.floor(i*data.length/bins),end=Math.floor((i+1)*data.length/bins);for(let j=start;j<end;j++)sum+=data[j]*data[j];waveform[i]=Math.sqrt(sum/Math.max(1,end-start));}
+          lastCapturedRange.waveform=waveform;
+        }
         if(attempt)attempt.audioVerified=peak>0.001;
         audioDeviceStatus(peak>0.001?'Audio verified: '+b.duration.toFixed(1)+' seconds. Replay or download.':'Warning: no audible signal. Check your microphone and retry.');
       }catch(e){if(attempt)attempt.audioVerified=false;audioDeviceStatus('Could not verify audio. Replay or download to check the take.');}
@@ -1688,7 +1738,7 @@
       }
       b.disabled = phase === 'preparing';
       for (const id of ['transportRewind','transportBack','transportForward','transportPlay','transportSeekGo','transportCellGo']) {const e=$(id);if(e)e.disabled=phase!=='idle';}
-      for(const id of ['transportMic','transportTestMic','transportSpeaker'])if($(id))$(id).disabled=phase!=='idle';
+      for(const id of ['transportMic','transportTestMic','transportSpeaker','transportOpenTake'])if($(id))$(id).disabled=phase!=='idle';
       const x=$('transportCell'); if(x&&document.activeElement!==x)x.value=mtlPlayhead;
     }
     function displayCaptureCountdown(n) {
@@ -5022,7 +5072,7 @@
         };
         const transportRewind=tbtn('⏮ Rewind', '', () => seekTimeline(0));transportRewind.id='transportRewind';transportRewind.title = 'Return the timeline needle to the beginning';
         const transportBack=tbtn('◀ 5s', '', () => seekTimeline(mtlPlayhead / mtlFPS - 5));transportBack.id='transportBack';transportBack.title = 'Move the timeline needle back five seconds';
-        const transportPlay = tbtn('▶ Play', '', () => mtlPlay()); transportPlay.id = 'transportPlay'; transportPlay.title = 'Play or pause the media timeline';
+        const transportPlay = tbtn('▶ Play', '', () => lastCapturedRange&&!document.documentElement.classList.contains('tl')?playCapturedTake():mtlPlay()); transportPlay.id = 'transportPlay'; transportPlay.title = 'Play or pause the media timeline';
         const transportForward=tbtn('5s ▶', '', () => seekTimeline(mtlPlayhead / mtlFPS + 5));transportForward.id='transportForward';transportForward.title = 'Move the timeline needle forward five seconds';
         const seek = mk('label', 'transport-seek', 'Go to <input id="transportSeekTime" type="text" inputmode="decimal" value="0:00" aria-label="Go to timeline time"><button type="button" id="transportSeekGo">Go</button>');
         transport.appendChild(seek);
@@ -5043,12 +5093,14 @@
         stop.id='transportStop';stop.title='Stop playback, cancel countdown, or finish recording';
         const transportStatus=mk('div','transport-status','Ready.');transportStatus.id='transportStatus';transportStatus.setAttribute('role','status');transport.appendChild(transportStatus);
         const devices=mk('div','transport-audio');
-        devices.innerHTML='<label>Microphone <select id="transportMic" aria-label="Recording microphone"></select></label><button type="button" id="transportTestMic">Test mic</button><meter id="transportMicLevel" min="0" max="100" low="15" high="90" optimum="55" value="0" aria-label="Microphone level"></meter><label>Speakers <select id="transportSpeaker" aria-label="Playback speakers"><option value="default">System default</option></select></label><button type="button" id="transportReplay" disabled>Replay take</button><button type="button" id="transportDownload" disabled>Download take</button><div id="transportAudioStatus" role="status">Choose your microphone and click Test mic before recording.</div><div id="transportSaveStatus" role="status"></div>';
+        devices.innerHTML='<label>Microphone <select id="transportMic" aria-label="Recording microphone"></select></label><button type="button" id="transportTestMic">Test mic</button><meter id="transportMicLevel" min="0" max="100" low="15" high="90" optimum="55" value="0" aria-label="Microphone level"></meter><label>Speakers <select id="transportSpeaker" aria-label="Playback speakers"><option value="default">System default</option></select></label><button type="button" id="transportReplay" disabled>Replay take</button><button type="button" id="transportDownload" disabled>Download take</button><button type="button" id="transportOpenTake">Open take</button><input type="file" id="transportTakeFile" accept="video/webm,video/mp4,audio/webm,audio/wav,audio/mpeg" hidden><div id="transportAudioStatus" role="status">Choose your microphone and click Test mic before recording.</div><div id="transportSaveStatus" role="status"></div>';
         transport.appendChild(devices);
         devices.querySelector('#transportMic').addEventListener('change',()=>micSelected($('transportMic').value));
         devices.querySelector('#transportTestMic').addEventListener('click',async()=>{if(recording||slateActive||captureStarting)return;await enableMicOnly();});
         devices.querySelector('#transportSpeaker').addEventListener('change',()=>{routeSpeaker($('takePlayer'));routeSpeaker(mtlAC);});
-        devices.querySelector('#transportReplay').addEventListener('click',()=>{if(lastCapturedBlob)showClip(URL.createObjectURL(lastCapturedBlob),{blob:lastCapturedBlob,label:'Last recording'});});
+        devices.querySelector('#transportReplay').addEventListener('click',()=>{if(lastCapturedBlob)playCapturedTake(true);});
+        devices.querySelector('#transportOpenTake').addEventListener('click',()=>{if(!recording&&!slateActive)$('transportTakeFile').click();});
+        devices.querySelector('#transportTakeFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;if(mtlPlaying)mtlStop();await offerCapturedTake(f,{timelineStart:0,duration:.1,url:URL.createObjectURL(f)},true);recordingSaveStatus('Opened local take: '+f.name);e.target.value='';});
         devices.querySelector('#transportDownload').addEventListener('click',()=>{if(!lastCapturedBlob)return;const a=document.createElement('a');a.href=URL.createObjectURL(lastCapturedBlob);a.download='podcaster-take-'+Date.now()+'.webm';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);});
         queueMicrotask(()=>{listDevices();syncRecordingTransport();});
 
@@ -5403,19 +5455,21 @@
         const c2 = document.createElement('canvas'); c2.width = 1000; c2.height = 72; c2.style.cssText = 'width:100%;height:72px;display:block;background:#06090f;border-radius:5px;';
         box.append(head, c2); tl.parentNode.insertBefore(box, tl);
         const cx = c2.getContext('2d');
-        let buf = [], wasRec = false, t0 = 0;
+        let buf = [], wasRec = false, t0 = 0, lastDrawFrame=-1,lastDrawRange=null;
+        c2.id='recordingWaveform';c2.setAttribute('aria-label','Recorded waveform. Click to seek.');c2.style.cursor='pointer';
+        c2.addEventListener('click',e=>{if(recording||!lastCapturedRange)return;if(mtlPlaying)mtlStop();const f=Math.max(0,Math.min(1,(e.clientX-c2.getBoundingClientRect().left)/c2.clientWidth));setTakeNeedle(lastCapturedRange.start+lastCapturedRange.duration*f);});
         function draw(running) {
           const W = c2.width, H = c2.height; cx.clearRect(0, 0, W, H); cx.fillStyle = '#06090f'; cx.fillRect(0, 0, W, H);
-          const n = buf.length;
+          const waveform=(!running&&lastCapturedRange?.waveform)||buf;const n=waveform.length;
           if (!n && !running) { cx.fillStyle = '#33424f'; cx.font = '12px sans-serif'; cx.fillText('Recording lane: the blue video bar and the live waveform appear here as you record.', 12, H / 2 + 4); return; }
-          const start = Math.max(0, n - W), vis = n - start, barW = Math.min(W, n);
+          const start=0,vis=n,barW=running?Math.min(W,n):W;
           cx.fillStyle = 'rgba(47,109,176,0.30)'; cx.fillRect(0, 0, barW, H);                 // blue = the video being recorded
           cx.strokeStyle = '#3a5d82'; cx.strokeRect(0.5, 0.5, Math.max(1, barW - 1), H - 1);
           cx.strokeStyle = '#7fd4ff'; cx.lineWidth = 1; cx.beginPath();
-          for (let i = 0; i < vis; i++) { const v = Math.min(1, (buf[start + i] || 0) * 4), y = (H / 2 - 2) * v; cx.moveTo(i, H / 2 - y); cx.lineTo(i, H / 2 + y); }   // mirrored waveform
+          for(let x=0;x<barW;x++){const i=Math.min(vis-1,Math.floor(x/Math.max(1,barW)*vis));const v=Math.min(1,(waveform[start+i]||0)*4),y=(H/2-2)*v;cx.moveTo(x,H/2-y);cx.lineTo(x,H/2+y);}   // mirrored waveform
           cx.stroke();
-          cx.strokeStyle = '#ff5a5a'; cx.beginPath(); cx.moveTo(Math.max(1, barW) - 1, 0); cx.lineTo(Math.max(1, barW) - 1, H); cx.stroke();   // needle at the growing edge
-          const elapsed = running ? (performance.now() - t0) / 1000 : n / 60;
+          const pos=running?barW:W*Math.max(0,Math.min(1,(mtlPlayhead/mtlFPS-(lastCapturedRange?.start||0))/Math.max(.001,lastCapturedRange?.duration||1))); c2.dataset.playhead=String(pos);cx.strokeStyle='#ff5a5a';cx.beginPath();cx.moveTo(pos,0);cx.lineTo(pos,H);cx.stroke();   // needle at the growing edge
+          const elapsed=running?(performance.now()-t0)/1000:Math.max(0,Math.min(lastCapturedRange?.duration||0,mtlPlayhead/mtlFPS-(lastCapturedRange?.start||0)));
           tm.textContent = (running ? '● REC   ' : '') + elapsed.toFixed(1) + 's   ' + (typeof _encFrames !== 'undefined' ? _encFrames : 0) + ' frames';
         }
         function tick() {
@@ -5423,7 +5477,7 @@
           const rec = (typeof recording !== 'undefined') && recording;
           if (rec && !wasRec) { wasRec = true; buf = []; t0 = performance.now(); }
           if (!rec && wasRec) { wasRec = false; draw(false); return; }
-          if (rec) { buf.push((typeof lastVm !== 'undefined' && lastVm) ? (lastVm.lvl || 0) : 0); if (buf.length > 4000) buf.shift(); draw(true); }
+          if (rec) { buf.push((typeof lastVm !== 'undefined' && lastVm) ? (lastVm.lvl || 0) : 0); if (buf.length > 4000) buf.shift(); draw(true); } else if((buf.length||lastCapturedRange?.waveform?.length)&&(lastDrawFrame!==mtlPlayhead||lastDrawRange!==lastCapturedRange?.waveform)){lastDrawFrame=mtlPlayhead;lastDrawRange=lastCapturedRange?.waveform;draw(false);}
         }
         requestAnimationFrame(tick); draw(false);
         console.log('Recording lane installed (BUILD 16).');
@@ -6253,7 +6307,7 @@
       const loop = () => { if (!mtlPlaying) return; const cur = startSec + (performance.now() / 1000 - t0); if (cur >= endSec) { mtlStop(); return; } mtlPlayhead = Math.round(cur * mtlFPS); mtlUpdateTime(); mtlUpdateNeedle(); requestAnimationFrame(loop); };
       requestAnimationFrame(loop);
     }
-    function mtlStop() { mtlPlaying = false; if ($('mtlPlay')) $('mtlPlay').textContent = '▶ Play'; if ($('transportPlay')) $('transportPlay').textContent = '▶ Play'; if (mtlAC) { try { mtlAC.close(); } catch (_) {} mtlAC = null; } mtlScopeAnalyser = mtlInAnalyser || null; mtlUpdateTime(); mtlUpdateNeedle(); if (typeof mtlPreviewFrame === 'function') mtlPreviewFrame(); }
+    function mtlStop() { if(takePlayback){takePlayback.v.pause();takePlayback=null;} mtlPlaying = false; if ($('mtlPlay')) $('mtlPlay').textContent = '▶ Play'; if ($('transportPlay')) $('transportPlay').textContent = '▶ Play'; if (mtlAC) { try { mtlAC.close(); } catch (_) {} mtlAC = null; } mtlScopeAnalyser = mtlInAnalyser || null; mtlUpdateTime(); mtlUpdateNeedle(); if (typeof mtlPreviewFrame === 'function') mtlPreviewFrame(); }
 
     // ── DAW-level audio: per-channel gain/mute/solo, master, live input meter, WAV stems ──
     function mtlDb2lin(db) { return Math.pow(10, (db || 0) / 20); }
