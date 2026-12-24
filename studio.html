@@ -1189,6 +1189,46 @@
     const vid = document.createElement('video'); vid.muted = true; vid.playsInline = true;
 
     let micOnly = false, micStarting = false;
+    let selectedMicChanged=false, lastCapturedBlob=null;
+    function inputReady(){const t=camStream?.getAudioTracks()[0];return !!t&&t.enabled&&t.readyState==='live'&&!t.muted;}
+    function audioDeviceStatus(message){if($('transportAudioStatus'))$('transportAudioStatus').textContent=message;}
+    function micSelected(value){$('micSel').value=value;if($('transportMic'))$('transportMic').value=value;selectedMicChanged=true;audioDeviceStatus('Microphone changed. Test mic or Record to connect.');}
+    async function routeSpeaker(target){
+      if(!target)return; const id=$('transportSpeaker')?.value||'default';
+      if(typeof target.setSinkId!=='function'){if(id!=='default')audioDeviceStatus('Choose your speaker in Windows sound settings.');return;}
+      try{await target.setSinkId(id==='default'?'':id);}catch(e){audioDeviceStatus('Speaker selection failed: '+e.message);}
+    }
+    function updateDeviceMeter(rms){const e=$('transportMicLevel');if(e){e.value=Math.max(0,Math.min(100,(20*Math.log10(Math.max(rms,0.00001))+60)/60*100));e.title=inputReady()?'Live input: '+Math.round(20*Math.log10(Math.max(rms,0.00001)))+' dBFS':'No input';}}
+    function recordingSaveStatus(text){if($('transportSaveStatus'))$('transportSaveStatus').textContent=text;}
+    async function saveCapturedTake(blob, slug, scene, number, attempt){
+      // Shared/cloud mode never silently uploads personal voice recordings; download remains available.
+      if(!['127.0.0.1','localhost'].includes(location.hostname)){recordingSaveStatus('Take held in this tab. Download to save your copy.');return;}
+      recordingSaveStatus('Saving a local copy...');
+      try{
+        const q=new URLSearchParams({slug,scene,take:number});
+        const response=await fetch('/savescene?'+q,{method:'POST',body:blob});
+        if(!response.ok)throw Error('Save returned '+response.status);
+        const result=await response.json();if(!result.path)throw Error('Missing save confirmation');
+        if(attempt){attempt.savedPath=result.path;renderTakesPanel();}
+        recordingSaveStatus('Saved locally: '+result.path.split(/[\\/]/).pop());
+      }catch(e){recordingSaveStatus('Local save unavailable. Use Download take before closing this tab.');}
+    }
+    // Decode the actual captured file, not just its size. A video-only file is not proof of narration.
+    async function offerCapturedTake(blob,attempt,needsAudio){
+      lastCapturedBlob=blob;for(const id of ['transportReplay','transportDownload'])if($(id))$(id).disabled=false;
+      if(!needsAudio){audioDeviceStatus('Video captured. Replay or download.');return;}
+      audioDeviceStatus('Checking recorded audio...');
+      let ac;
+      try{
+        ac=new (window.AudioContext||window.webkitAudioContext)();
+        const b=await ac.decodeAudioData(await blob.arrayBuffer());let peak=0;
+        for(let ch=0;ch<b.numberOfChannels;ch++){const v=b.getChannelData(ch);for(let i=0;i<v.length;i++)peak=Math.max(peak,Math.abs(v[i]));}
+        if(attempt?.assetKey)mtlAudioBuf[attempt.assetKey]=b;
+        if(attempt)attempt.audioVerified=peak>0.001;
+        audioDeviceStatus(peak>0.001?'Audio verified: '+b.duration.toFixed(1)+' seconds. Replay or download.':'Warning: no audible signal. Check your microphone and retry.');
+      }catch(e){if(attempt)attempt.audioVerified=false;audioDeviceStatus('Could not verify audio. Replay or download to check the take.');}
+      finally{if(ac)ac.close().catch(()=>{});}
+    }
     let camStream = null, recorder = null, chunks = [], recording = false, _recErr = '', _daCount = 0, _daBytes = 0;
     let _delayChunkBuffer = [], liveDelayActive = false;
     let prerecorded = false, _vidLoaded = false;   // when true, the source is a loaded video clip, not the live camera
@@ -1218,13 +1258,16 @@
         const devs = await navigator.mediaDevices.enumerateDevices();
         const cams = devs.filter(d => d.kind === 'videoinput');
         const mics = devs.filter(d => d.kind === 'audioinput');
+        const speakers = devs.filter(d => d.kind === 'audiooutput');
         const fill = (sel, list, label) => {
           const prev = sel.value;
           sel.innerHTML = '';
           list.forEach((d, i) => { const o = document.createElement('option'); o.value = d.deviceId; o.textContent = d.label || (label + ' ' + (i + 1)); sel.appendChild(o); });
-          if (prev) sel.value = prev;
+          if (prev && Array.from(sel.options).some(o=>o.value===prev)) sel.value = prev;
         };
         fill($('camSel'), cams, 'Camera'); fill($('micSel'), mics, 'Microphone');
+        if ($('transportMic')) { fill($('transportMic'), mics, 'Microphone'); $('transportMic').value=$('micSel').value; }
+        if ($('transportSpeaker')) { fill($('transportSpeaker'),speakers,'Speaker'); if(!speakers.some(d=>d.deviceId==='default')) $('transportSpeaker').add(new Option('System default','default'),0); }
         $('camCount').textContent = '(' + cams.length + ' found)';
         const phone = cams.find(d => looksLikePhone(d.label));
         if (phone) {
@@ -1279,7 +1322,7 @@
         await vid.play();
         await listDevices(); // now that we have permission, labels populate
         $('recBtn').disabled = false; $('ppBtn').disabled = false; $('resetBtn').disabled = false; $('rehBtn').disabled = false;
-        $('camStatus').textContent = 'Camera ready.';
+        selectedMicChanged=false;$('camStatus').textContent = 'Camera ready.';audioDeviceStatus('Connected: '+(camStream.getAudioTracks()[0]?.label||'No audio input'));
         $('status').textContent = 'Camera live. Set your studio look + script, then Record.';
         startMonitor();
       } catch (e) {
@@ -1297,7 +1340,7 @@
         // Only a deliberate click requests a device, and this path NEVER requests video.
         const stream = await navigator.mediaDevices.getUserMedia({audio, video:false});
         if (camStream) camStream.getTracks().forEach(t => t.stop());
-        camStream = stream; micOnly = true; prerecorded = false;
+        camStream = stream; micOnly = true; prerecorded = false;selectedMicChanged=false;audioDeviceStatus('Connected: '+(stream.getAudioTracks()[0]?.label||'Microphone')+'. Speak to check the level.');
         vid.pause(); vid.onended = null; vid.srcObject = null; vid.removeAttribute('src'); vid.load();
         previewCameraOn = false; $('introOn').checked = false; $('endOn').checked = false;
         ['recBtn','ppBtn','resetBtn','rehBtn','stopMicOnly'].forEach(id => { $(id).disabled = false; });
@@ -1313,13 +1356,13 @@
     function disconnectMicOnly() {
       if (!micOnly || recording || rehearsing || slateActive) return;
       if (camStream) camStream.getTracks().forEach(t => t.stop());
-      camStream = null; stopVoice(); // preserve microphone-only selection; never fall back to camera
+      camStream = null;updateDeviceMeter(0);audioDeviceStatus('Microphone disconnected.');stopVoice(); // preserve microphone-only selection; never fall back to camera
       if (monCtx) { monCtx.close().catch(() => {}); monCtx = null; } analyser = null;
       $('stopMicOnly').disabled = true; $('recBtn').disabled = true; $('rehBtn').disabled = true;
       $('camStatus').textContent = 'Microphone disconnected. Camera OFF.';
       $('status').textContent = 'Enable microphone only again when ready.';
     }
-    $('startMicOnly').addEventListener('click', enableMicOnly);
+    $('startMicOnly').addEventListener('click', enableMicOnly);$('micSel').addEventListener('change',()=>micSelected($('micSel').value));
     $('stopMicOnly').addEventListener('click', disconnectMicOnly);
     document.addEventListener('keydown', e => {
       if (!micOnly || !promptOn || e.key !== 'ArrowRight' || /^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(e.target.tagName) || e.target.isContentEditable) return;
@@ -1645,6 +1688,7 @@
       }
       b.disabled = phase === 'preparing';
       for (const id of ['transportRewind','transportBack','transportForward','transportPlay','transportSeekGo','transportCellGo']) {const e=$(id);if(e)e.disabled=phase!=='idle';}
+      for(const id of ['transportMic','transportTestMic','transportSpeaker'])if($(id))$(id).disabled=phase!=='idle';
       const x=$('transportCell'); if(x&&document.activeElement!==x)x.value=mtlPlayhead;
     }
     function displayCaptureCountdown(n) {
@@ -3798,6 +3842,7 @@
       // Automatic 30fps capture gives the recorder properly TIMED frames. Manual requestFrame produced a
       // video the track reported at frameRate 0, which muxed to a file that plays as a single frame.
       const canvasStream = encCv.captureStream(30);
+      if(micOnly&&!inputReady()){canvasStream.getTracks().forEach(t=>t.stop());captureStarting=false;encoding=false;takeMode=false;liveCaptureMode=false;cancelAmbientSample();showTransportStatus('Microphone disconnected. No recording started.');syncRecordingTransport();return;}
       _encTrack = null;
       // Audio source. A TAKE skips the intro music (set below), so it needs no mixing: use the RAW live mic
       // track, which delivers samples immediately and cannot stall the WebM muxer. Only the intro / score
@@ -3852,7 +3897,7 @@
     }
     function onRecStop() {
       captureStarting=false;cancelAmbientSample();
-      const wasLiveCapture = liveCaptureMode, hadDelay = liveDelayActive;
+      const wasLiveCapture = liveCaptureMode, hadDelay = liveDelayActive, needsAudio=micOnly||!!recorder?.stream.getAudioTracks().length;
       if (liveDelayActive) _delayChunkBuffer.forEach(item => chunks.push(item.blob));
       _delayChunkBuffer = []; liveDelayActive = false; liveCaptureMode = false;
       recording = false; encoding = false; _encTrack = null; pausePrompter();showTransportStatus("Recording stopped."); stopSource(); vid.onended = null;
@@ -3870,7 +3915,7 @@
           : _encFrames < 5 ? ('the stage never reached the encoder, only ' + _encFrames + ' frames, the encode loop was blocked')
           : _daCount === 0 ? ('the recorder emitted no data at all, the muxer stalled on a track (usually audio)')
           : ('the recorder fired ' + _daCount + ' data events but all were empty, the video encoder produced nothing (codec problem)');
-        console.warn('[rec] EMPTY: ' + why);
+        console.warn('[rec] EMPTY: ' + why);audioDeviceStatus('No recording captured. '+why);
         if (takeMode) {                                 // STILL acknowledge the scene on the timeline, marked empty, so the app never feels dead
           const tk = takes[curTake], ri = curTake, sc = tk ? tk.scene : '?';
           if (tk) { tk.attempts.push({ blob, url: URL.createObjectURL(blob), empty: true, why: why, visible: true }); if (tk.chosen == null) tk.chosen = tk.attempts.length - 1; }
@@ -3893,9 +3938,9 @@
         if (tk) {
           const attempt = { blob, url, timelineStart: takeStartAtSec, duration: Math.max(0.5, (performance.now() - recStart) / 1000), visible: true };
           tk.attempts.push(attempt); tk.chosen = tk.attempts.length - 1;
-          mtlAddTakeTrack(curTake, tk.attempts.length - 1, attempt);
+          mtlAddTakeTrack(curTake, tk.attempts.length - 1, attempt);offerCapturedTake(blob,attempt,needsAudio);
           const _tn = tk.attempts.length;   // write this take to disk: recordings/<slug>/scene-NN/take-M.webm
-          try { fetch('/savescene?slug=' + encodeURIComponent(_epSlug()) + '&scene=' + tk.scene + '&take=' + _tn, { method: 'POST', body: blob }).then((r) => r.json()).then((j) => { if (j && j.path && tk.attempts[_tn - 1]) { tk.attempts[_tn - 1].savedPath = j.path; if (typeof renderTakesPanel === 'function') renderTakesPanel(); if (typeof dirSay === 'function') dirSay('Saved scene ' + tk.scene + ', take ' + _tn + ' to its folder on disk.'); } }).catch(() => {}); } catch (_) {}
+          saveCapturedTake(blob,_epSlug(),tk.scene,_tn,attempt);
         }
         const ri = curTake; takeMode = false; curTake = -1; directorReadyMs = 0; if (typeof renderTakesPanel === 'function') renderTakesPanel();
         const rtk = takes[ri];
@@ -3908,10 +3953,10 @@
         }
         return;
       }
-      window.__lastBlob = blob;
+      window.__lastBlob = blob;offerCapturedTake(blob,null,needsAudio);
       if (typeof window.simpleSceneRecorded === 'function' && window.simpleSceneRecorded(blob)) return;   // simple mode keeps it on its scene
       showClip(URL.createObjectURL(blob), { label: 'Your recording', blob: blob });
-      $('status').textContent = (wasLiveCapture ? 'Continuous feed captured' : 'Recorded') + ' ' + _encFrames + ' frames, ' + (blob.size / 1048576).toFixed(1) + ' MB' + (hadDelay ? ' with five-second local delay buffering.' : '.') + ' Saving a copy to disk...'; try { fetch('/savescene?slug=oneshot&scene=1&take=' + Date.now(), { method: 'POST', body: blob }).then((r) => r.json()).then((j) => { if (j && j.path && $('status')) $('status').textContent = 'Recorded ' + _encFrames + ' frames, ' + (blob.size / 1048576).toFixed(1) + ' MB. Frames saved to: ' + j.path; }).catch(() => {}); } catch (_) {}
+      $('status').textContent=(wasLiveCapture?'Continuous feed captured':'Recorded')+' '+_encFrames+' frames.';saveCapturedTake(blob,'oneshot',1,Date.now(),null);
     }
     // ===== Takes: shoot point by point. Each take feeds the prompter just its chunk, a clapperboard
     //       slates it, and you keep the best attempt. Chunked by {section} and {take} markers. =====
@@ -4164,7 +4209,7 @@
       const v = $('takePlayer'); if (!v || !url) return;
       _playerBlob = opts.blob || null;
       if (!opts.keepable) _playing = null;
-      v.src = url; v.style.display = 'block';
+      v.src = url; v.style.display = 'block';v.muted=false;routeSpeaker(v);
       if ($('takePlayerBar')) $('takePlayerBar').style.display = 'flex';
       if ($('takePlayerLbl')) $('takePlayerLbl').textContent = opts.label || '';
       if ($('keepTake')) $('keepTake').style.display = opts.keepable ? '' : 'none';
@@ -4258,10 +4303,10 @@
       if (mtlPlaying) mtlStop();
       pausePrompter();
       // A deliberate Record click can request the microphone, never the camera.
-      if (!camStream && !prerecorded) {
+      if (!prerecorded && (!inputReady() || selectedMicChanged)) {
         showTransportStatus('Allow microphone access to start the countdown.');
-        const pending=enableMicOnly();syncRecordingTransport();await pending;syncRecordingTransport();
-        if (!camStream) {showTransportStatus($('camStatus').textContent || 'Microphone is not ready.');return;}
+        const pending=camStream?.getVideoTracks().some(t=>t.readyState==='live')?startCamera():enableMicOnly();syncRecordingTransport();await pending;syncRecordingTransport();
+        if (!inputReady() || selectedMicChanged) {showTransportStatus($('camStatus').textContent || 'Microphone is not ready.');return;}
       }
       const mode = $('mtlCaptureMode') && $('mtlCaptureMode').value || 'script';
       if (mode === 'live') { mtlStartContinuousFeed(); return; }
@@ -4786,7 +4831,7 @@
       const ts = performance.now();
       analyser.getByteTimeDomainData(timeA);
       let sum = 0; for (let i = 0; i < timeA.length; i++) { const v = (timeA[i] - 128) / 128; sum += v * v; }
-      const rms = Math.sqrt(sum / timeA.length);
+      const rms = Math.sqrt(sum / timeA.length);updateDeviceMeter(rms);
       levelEMA = levelEMA * 0.8 + rms * 0.2;
       levelBuf.push(levelEMA); if (levelBuf.length > 180) levelBuf.shift();
       const TH = 0.06; if (lastLvl < TH && levelEMA >= TH) onsetTimes.push(ts); lastLvl = levelEMA;
@@ -4997,7 +5042,15 @@
         const stop=tbtn('&#9632; Stop','',()=>{if(mtlPlaying)mtlStop();if(recording||slateActive||_recordCountdownTimer)mtlCutCurrent();const tp=byId('takePlayer');if(tp&&!tp.paused)tp.pause();pausePrompter();syncRecordingTransport();});
         stop.id='transportStop';stop.title='Stop playback, cancel countdown, or finish recording';
         const transportStatus=mk('div','transport-status','Ready.');transportStatus.id='transportStatus';transportStatus.setAttribute('role','status');transport.appendChild(transportStatus);
-        queueMicrotask(syncRecordingTransport);
+        const devices=mk('div','transport-audio');
+        devices.innerHTML='<label>Microphone <select id="transportMic" aria-label="Recording microphone"></select></label><button type="button" id="transportTestMic">Test mic</button><meter id="transportMicLevel" min="0" max="100" low="15" high="90" optimum="55" value="0" aria-label="Microphone level"></meter><label>Speakers <select id="transportSpeaker" aria-label="Playback speakers"><option value="default">System default</option></select></label><button type="button" id="transportReplay" disabled>Replay take</button><button type="button" id="transportDownload" disabled>Download take</button><div id="transportAudioStatus" role="status">Choose your microphone and click Test mic before recording.</div><div id="transportSaveStatus" role="status"></div>';
+        transport.appendChild(devices);
+        devices.querySelector('#transportMic').addEventListener('change',()=>micSelected($('transportMic').value));
+        devices.querySelector('#transportTestMic').addEventListener('click',async()=>{if(recording||slateActive||captureStarting)return;await enableMicOnly();});
+        devices.querySelector('#transportSpeaker').addEventListener('change',()=>{routeSpeaker($('takePlayer'));routeSpeaker(mtlAC);});
+        devices.querySelector('#transportReplay').addEventListener('click',()=>{if(lastCapturedBlob)showClip(URL.createObjectURL(lastCapturedBlob),{blob:lastCapturedBlob,label:'Last recording'});});
+        devices.querySelector('#transportDownload').addEventListener('click',()=>{if(!lastCapturedBlob)return;const a=document.createElement('a');a.href=URL.createObjectURL(lastCapturedBlob);a.download='podcaster-take-'+Date.now()+'.webm';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);});
+        queueMicrotask(()=>{listDevices();syncRecordingTransport();});
 
         // Camera mount marker at the very top of the working area; the monitor sits immediately below it.
         const marquee = mk('div'); marquee.id = 'topMarquee'; marquee.className = 'camera-guide'; marquee.setAttribute('role', 'group'); marquee.setAttribute('aria-label', 'Camera placement guide');
@@ -6189,9 +6242,10 @@
       mtlPlayhead = inF; mtlUpdateTime(); mtlUpdateNeedle();
       let ac = null, pmaster = null; try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (_) {}
       if (ac) { pmaster = ac.createGain(); pmaster.connect(ac.destination); const an = ac.createAnalyser(); an.fftSize = 1024; pmaster.connect(an); mtlScopeAnalyser = an; mtlStartScope(); }
-      if (ac) for (const c of mtlClips) { if (c.kind === 'audio' && mtlAudioBuf[c.asset] && c.start + c.dur > startSec && c.start < endSec) {
+      if(ac)routeSpeaker(ac);
+      if (ac) for (const c of mtlClips) { if ((c.kind === 'audio'||c.kind==='video') && mtlAudioBuf[c.asset] && c.start + c.dur > startSec && c.start < endSec) {
         const when = Math.max(0, c.start - startSec), off = Math.max(0, startSec - c.start), dur = Math.min(c.dur - off, endSec - Math.max(c.start, startSec));
-        const eff = mtlClipLin(c) * mtlTrackLin(c.trackId, false) * mtlMasterLin();
+        const eff = mtlClipLin(c) * mtlTrackLin(c.trackId, false) * mtlMasterLin()*(mtlTracks.find(t=>t.id===c.trackId)?.visible===false?0:1);
         mtlSchedClip(ac, [pmaster], c, when, off, dur, eff);
       } }
       mtlAC = ac; mtlPlaying = true; if ($('mtlPlay')) $('mtlPlay').textContent = '❚❚ Pause'; if ($('transportPlay')) $('transportPlay').textContent = '❚❚ Pause';
@@ -7713,6 +7767,7 @@
     #transportRecord[data-phase="recording"] .record-dot {color:#ff2020;text-shadow:0 0 9px #ff2020;}
     #transportRecord[data-phase="recording"] {border-color:#ff4545;}
     #transportStatus {flex:1 0 100%;text-align:center;color:#c8e6f4;font-size:13px;min-height:18px;}
+    .transport-audio{flex:1 0 100%;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;font-size:12px}.transport-audio label{display:flex;align-items:center;gap:6px;margin:0}.transport-audio select{max-width:230px;width:auto}.transport-audio meter{width:100px}.transport-audio #transportAudioStatus,.transport-audio #transportSaveStatus{flex:1 0 100%;text-align:center;color:#a8e7d0;min-height:17px}
     #transportCell {width:80px;}
     #transportRow {flex-wrap:wrap!important;}
     #count { flex-direction: column; font-size: clamp(80px, 19vw, 290px); background:rgba(6,16,25,.94); z-index:100; }
