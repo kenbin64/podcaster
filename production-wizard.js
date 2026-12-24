@@ -10,7 +10,6 @@
       section: 'podcast', prompter: true,
       starts: [
         { id: 'manual', icon: '📝', title: 'Write or paste a script', detail: 'Open the script editor and teleprompter.' },
-        { id: 'ai-script', icon: '✨', title: 'Draft with local AI', detail: 'Give it a topic; review and edit the draft.', topic: true, note: 'Script AI uses Ollama running on this computer. No camera starts until you enable it.' },
         { id: 'prepared', icon: '📚', title: 'Use a prepared script + assets', detail: 'Load the demo episode with its graphics already connected.' },
         { id: 'record', icon: '●', title: 'Record without a script', detail: 'Open camera controls and record a free-form take.' }
       ]
@@ -28,8 +27,6 @@
       section: 'podcast', prompter: true,
       starts: [
         { id: 'manual', icon: '✍️', title: 'Write it myself', detail: 'Open the script editor. Current text stays in place.' },
-        { id: 'ai-script', icon: '✨', title: 'AI-assisted first draft', detail: 'Describe the topic and get an editable script.', topic: true, note: 'Script AI uses Ollama running on this computer.' },
-        { id: 'hybrid-script', icon: '🧩', title: 'Develop my notes with AI', detail: 'Turn your outline into a timed script.', topic: true, note: 'Add a topic or notes. This uses Ollama running on this computer.' },
         { id: 'prepared', icon: '📚', title: 'Load a script with assets', detail: 'Open the prepared episode and its bundled graphics.' }
       ]
     },
@@ -38,15 +35,13 @@
       starts: [
         { id: 'director', icon: '🎬', title: 'Film scene by scene', detail: 'Use Director to record multiple takes for each scene.' },
         { id: 'street', icon: '🎤', title: 'Man-on-the-street interview', detail: 'Record each answer as a separate scene or take.' },
-        { id: 'manual', icon: '📝', title: 'Prepare a script first', detail: 'Write the questions or scene outline.' },
-        { id: 'ai-script', icon: '✨', title: 'Draft questions with local AI', detail: 'Describe the interview and review the draft.', topic: true, note: 'Script AI uses Ollama running on this computer.' }
+        { id: 'manual', icon: '📝', title: 'Prepare a script first', detail: 'Write the questions or scene outline.' }
       ]
     },
     video: {
       section: 'video',
       starts: [
         { id: 'add-assets', icon: '📦', title: 'Add clips, images or audio', detail: 'Open the asset picker for the editing timeline.' },
-        { id: 'ai-production', icon: '🤖', title: 'Plan a video with AI', detail: 'Draft a script, scenes and title cards from a brief.', topic: true, note: 'Uses a local model when available; without one, the app builds an editable scene scaffold.' },
         { id: 'music-mix', icon: '🎵', title: 'Add a Music Maker mix', detail: 'Open Music Studio, export a mix, then import the WAV here.' },
         { id: 'open-folder', icon: '📁', title: 'Open an existing project', detail: 'Load the whole folder, including its scripts and assets.' }
       ]
@@ -55,8 +50,6 @@
       section: 'animation',
       starts: [
         { id: 'add-assets', icon: '🖼️', title: 'Animate my assets', detail: 'Add images, video, text and effects to the timeline.' },
-        { id: 'ai-image', icon: '🎨', title: 'Make an AI image', detail: 'Describe a visual to generate locally.', topic: true, note: 'Image generation needs Automatic1111 or Forge running locally.' },
-        { id: 'ai-video', icon: '🎞️', title: 'Make an AI video clip', detail: 'Create a Blender animation locally or use an optional hosted video model.', topic: true, note: 'Blender renders stay on this PC. A local image model can create artwork first. Runway needs a key and confirms the estimated cost before sending.' },
         { id: 'prepared', icon: '📚', title: 'Explore a prepared project', detail: 'Load the example script and visual assets.' }
       ]
     },
@@ -72,22 +65,38 @@
   let projectKey = '';
   let startKey = '';
   let step = 1;
+  let mode = 'project';
+  let selectedFeatures = new Set();
   let lastFocus = null;
+
+  const toolFeatures = [
+    { id: 'files', title: 'Files', detail: 'Open, save and organize projects.' },
+    { id: 'script', title: 'Script & Prompter', detail: 'Write a script and read it on camera.' },
+    { id: 'camera', title: 'Camera & Voice', detail: 'Record from a camera and monitor voice.' },
+    { id: 'look', title: 'Studio look', detail: 'Set the visual style, lights and intro.' },
+    { id: 'director', title: 'Director & Scenes', detail: 'Manage scenes, takes and delivery.' },
+    { id: 'edit', title: 'Editing', detail: 'Trim and arrange recorded media.' },
+    { id: 'assets', title: 'Assets', detail: 'Bring in pictures, clips and narration.' },
+    { id: 'music', title: 'Music & Score', detail: 'Create music, scores and intro audio.' }
+  ];
 
   function activeProject() { return projects[projectKey]; }
   function activeStart() { return (activeProject()?.starts || []).find((s) => s.id === startKey); }
 
-  function open() {
+  function open(nextMode = 'project') {
     try { localStorage.setItem('bfx_production_wizard_seen', '1'); } catch (_) {}
     lastFocus = document.activeElement;
-    step = 1;
+    mode = nextMode;
+    step = mode === 'admin' ? 3 : 1;
     projectKey = '';
     startKey = '';
+    selectedFeatures = new Set(mode === 'admin' && typeof window.getWorkspaceFeatures === 'function' ? window.getWorkspaceFeatures() : []);
     wizard.classList.add('open');
     wizard.setAttribute('aria-hidden', 'false');
     document.body.classList.add('pw-open');
     render();
-    $('pwTypeChoices').querySelector('button')?.focus();
+    if (mode === 'admin') $('pwFeatureChoices').querySelector('input')?.focus();
+    else $('pwTypeChoices').querySelector('button')?.focus();
   }
 
   function close() {
@@ -98,28 +107,31 @@
   }
 
   function render() {
-    const one = $('pwStepOne'), two = $('pwStepTwo');
+    const one = $('pwStepOne'), two = $('pwStepTwo'), three = $('pwStepThree');
     one.hidden = step !== 1;
     two.hidden = step !== 2;
-    $('pwProgressFill').style.width = step === 1 ? '50%' : '100%';
-    $('pwStepLabel').textContent = `Step ${step} of 2`;
-    $('pwBack').hidden = step === 1;
-    $('pwNext').hidden = step !== 1;
-    $('pwStart').hidden = step !== 2;
-    $('pwTitle').textContent = step === 1 ? 'What are you making?' : 'Choose how to start';
-    $('pwSubTitle').textContent = step === 1 ? 'Pick a starting point. You can change direction any time.' : 'The studio will open the tools for this job.';
-    $('pwNext').disabled = !projectKey;
-    $('pwStart').disabled = !startKey;
+    three.hidden = step !== 3;
+    $('pwProgressFill').style.width = `${step * 100 / 3}%`;
+    $('pwStepLabel').textContent = mode === 'admin' ? 'Admin settings' : `Step ${step} of 3`;
+    $('pwBack').hidden = step === 1 || mode === 'admin';
+    $('pwNext').hidden = step === 3 || mode === 'admin';
+    $('pwStart').hidden = step !== 3;
+    $('pwNext').textContent = step === 1 ? 'Continue →' : 'Choose tools →';
+    $('pwStart').textContent = mode === 'admin' ? 'Save workspace' : 'Open this workspace →';
+    $('pwTitle').textContent = mode === 'admin' ? 'Workspace tools' : step === 1 ? 'What are you making?' : step === 2 ? 'Choose how to start' : 'Choose your tools';
+    $('pwSubTitle').textContent = mode === 'admin' ? 'Show only the tools that fit your workflow. You can change this any time.' : step === 1 ? 'Pick a starting point. You can change direction any time.' : step === 2 ? 'The studio will recommend tools for this job. You can adjust them next.' : 'Choose which tool groups to show in this workspace.';
+    $('pwNext').disabled = step === 1 ? !projectKey : !startKey;
+    $('pwStart').disabled = mode !== 'admin' && !startKey;
     document.querySelectorAll('#pwTypeChoices [data-project]').forEach((b) => {
       b.classList.toggle('selected', b.dataset.project === projectKey);
       b.setAttribute('aria-pressed', b.dataset.project === projectKey ? 'true' : 'false');
     });
     const phone = !!window.PHONE_MODE || window.matchMedia('(max-width: 760px)').matches;
     $('pwDeviceNote').hidden = !phone;
-    document.querySelectorAll('#pwTypeChoices [data-project="animation"], #pwTypeChoices [data-project="3d"]').forEach((b) => {
-      b.disabled = phone;
-      b.title = phone ? 'Open the desktop studio to use animation and 3D editing.' : '';
-    });
+    if (step === 3) {
+      renderFeatureChoices();
+      return;
+    }
     if (step !== 2) return;
 
     const p = activeProject();
@@ -149,6 +161,45 @@
     let style = 'marquee';
     try { style = localStorage.getItem('bfx_prompter_style') || 'marquee'; } catch (_) {}
     document.querySelectorAll('[data-prompter]').forEach((b) => b.classList.toggle('selected', b.dataset.prompter === style));
+  }
+
+  function renderFeatureChoices() {
+    const list = $('pwFeatureChoices');
+    list.replaceChildren();
+    toolFeatures.forEach((feature) => {
+      const label = document.createElement('label');
+      label.className = 'pw-feature-option';
+      const input = document.createElement('input');
+      input.type = 'checkbox';
+      input.checked = selectedFeatures.has(feature.id);
+      input.addEventListener('change', () => {
+        if (input.checked) selectedFeatures.add(feature.id);
+        else selectedFeatures.delete(feature.id);
+      });
+      const copy = document.createElement('span');
+      copy.className = 'pw-feature-copy';
+      const title = document.createElement('b');
+      title.textContent = feature.title;
+      const detail = document.createElement('small');
+      detail.textContent = feature.detail;
+      copy.append(title, detail);
+      label.append(input, copy);
+      list.appendChild(label);
+    });
+  }
+
+  function suggestedFeatures(projectId, startId) {
+    const suggestions = {
+      podcast: ['files', 'script', 'camera', 'look'],
+      prerecorded: ['files', 'edit', 'assets'],
+      script: ['files', 'script', 'assets'],
+      movie: ['files', 'script', 'camera', 'director', 'edit', 'assets']
+    };
+    const result = new Set(suggestions[projectId] || ['files', 'assets']);
+    if (startId === 'prepared') { result.add('script'); result.add('assets'); }
+    if (startId === 'music-mix') result.add('music');
+    if (startId === 'add-audio') { result.add('assets'); result.add('edit'); }
+    return [...result];
   }
 
   function capabilityFor(id) {
@@ -200,6 +251,11 @@
   }
 
   function launch() {
+    if (mode === 'admin') {
+      if (typeof window.applyWorkspaceFeatures === 'function') window.applyWorkspaceFeatures([...selectedFeatures]);
+      close();
+      return;
+    }
     const p = activeProject();
     const s = activeStart();
     if (!p || !s) return;
@@ -210,29 +266,10 @@
       return;
     }
     applyPrompterChoice();
+    if (typeof window.applyWorkspaceFeatures === 'function') window.applyWorkspaceFeatures([...selectedFeatures]);
     showSection(s.id === 'add-audio' ? 'video' : p.section);
     close();
 
-    if (['ai-script', 'hybrid-script'].includes(s.id)) {
-      if ($('scriptTopic')) $('scriptTopic').value = topic;
-      focusAfterOpen(s.id === 'ai-script' ? 'genAI' : 'genHybrid');
-      return;
-    }
-    if (s.id === 'ai-production') {
-      $('mtlAiBrief').value = topic;
-      focusAfterOpen('mtlAiGo');
-      return;
-    }
-    if (s.id === 'ai-image') {
-      $('imgPrompt').value = topic;
-      focusAfterOpen('imgGen');
-      return;
-    }
-    if (s.id === 'ai-video') {
-      $('vidPrompt').value = topic;
-      focusAfterOpen('vidGen');
-      return;
-    }
     if (s.id === 'prepared') {
       if (($('script')?.value || '').trim() && !window.confirm('Load the prepared example? This replaces the current script and timeline.')) return;
       reveal('epPick');
@@ -251,9 +288,32 @@
   }
 
   $('newProjectBtn')?.addEventListener('click', open);
+  $('workspaceAdminBtn')?.addEventListener('click', () => open('admin'));
   $('pwClose')?.addEventListener('click', close);
-  $('pwBack')?.addEventListener('click', () => { step = 1; render(); $('pwTypeChoices').querySelector(`[data-project="${projectKey}"]`)?.focus(); });
-  $('pwNext')?.addEventListener('click', () => { if (!projectKey) return; step = 2; startKey = ''; render(); $('pwStartChoices').querySelector('button')?.focus(); });
+  $('pwBack')?.addEventListener('click', () => {
+    if (mode === 'admin') return;
+    if (step === 3) step = 2;
+    else if (step === 2) step = 1;
+    render();
+    if (step === 1) $('pwTypeChoices').querySelector(`[data-project="${projectKey}"]`)?.focus();
+    else $('pwStartChoices').querySelector(`[data-start="${startKey}"]`)?.focus();
+  });
+  $('pwNext')?.addEventListener('click', () => {
+    if (step === 1) {
+      if (!projectKey) return;
+      step = 2;
+      startKey = '';
+      render();
+      $('pwStartChoices').querySelector('button')?.focus();
+      return;
+    }
+    if (step === 2 && startKey) {
+      selectedFeatures = new Set(suggestedFeatures(projectKey, startKey));
+      step = 3;
+      render();
+      $('pwFeatureChoices').querySelector('input')?.focus();
+    }
+  });
   $('pwStart')?.addEventListener('click', launch);
   $('pwTypeChoices')?.addEventListener('click', (e) => {
     const button = e.target.closest('[data-project]');

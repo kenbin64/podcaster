@@ -57,6 +57,16 @@ body.pw-open { overflow: hidden; }
 .pw-toggle button { flex: 1; min-height: 40px; }
 .pw-prompter p, .pw-note { margin: 9px 0 0; color: #a9bed2; font-size: 12px; line-height: 1.55; }
 .pw-note { min-height: 18px; }
+.pw-tools-intro { margin: 8px 0 14px; color: #a9bed2; font-size: 13px; line-height: 1.5; }
+.pw-feature-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+.pw-feature-option { display: flex; align-items: flex-start; gap: 11px; min-height: 66px; padding: 12px; border: 1px solid #294969; border-radius: 11px; background: rgba(9, 22, 38, .82); cursor: pointer; }
+.pw-feature-option:focus-within { outline: 2px solid #7cf3ff; outline-offset: 2px; }
+.pw-feature-option input { flex: 0 0 auto; width: 18px; height: 18px; margin: 2px 0 0; accent-color: #43bdf2; }
+.pw-feature-copy { display: grid; gap: 3px; }
+.pw-feature-copy b { color: #eaf5ff; font-size: 13px; }
+.pw-feature-copy small { color: #a9bed2; font-size: 11px; line-height: 1.4; }
+#workspaceAdminBtn { background: #16202c; border: 1px solid #2a3b4d; color: #b8d2e9; border-radius: 7px; padding: 6px 10px; font-size: 12px; cursor: pointer; }
+#workspaceAdminBtn:hover { border-color: #7cf3ff; color: #eaf5ff; }
 .pw-foot { display: flex; align-items: center; gap: 10px; margin-top: 20px; padding-top: 14px; border-top: 1px solid rgba(124,243,255,.13); }
 .pw-foot #pwStepLabel { flex: 1; color: #91aac2; text-align: center; font-size: 12px; }
 .pw-foot button[disabled] { opacity: .45; cursor: not-allowed; }
@@ -68,6 +78,7 @@ body.pw-open { overflow: hidden; }
   .pw-overlay { padding: 9px; }
   .pw-dialog { max-height: calc(100dvh - 18px); padding: 17px; border-radius: 14px; }
   .pw-grid { grid-template-columns: 1fr; gap: 7px; }
+  .pw-feature-grid { grid-template-columns: 1fr; gap: 7px; }
   .pw-choice { min-height: 72px; padding: 11px; }
   .pw-toggle { flex-direction: column; }
   .pw-foot { flex-wrap: wrap; }
