@@ -1269,11 +1269,11 @@
       if(!['127.0.0.1','localhost'].includes(location.hostname)){recordingSaveStatus('Take held in this tab. Download to save your copy.');return;}
       recordingSaveStatus('Saving a local copy...');
       try{
-        const q=new URLSearchParams({slug,scene,take:number});
+        const q=new URLSearchParams({slug,scene,take:number,media:micOnly?'audio':'video'});
         const response=await fetch('/savescene?'+q,{method:'POST',body:blob});
         if(!response.ok)throw Error('Save returned '+response.status);
         const result=await response.json();if(!result.path)throw Error('Missing save confirmation');
-        if(attempt){attempt.savedPath=result.path;renderTakesPanel();}
+        if(result.project)localStorage.setItem('bfx_active_media_project',result.project);if(attempt){attempt.savedPath=result.path;renderTakesPanel();}
         recordingSaveStatus('Saved locally: '+result.path.split(/[\\/]/).pop());
       }catch(e){recordingSaveStatus('Local save unavailable. Use Download take before closing this tab.');}
     }
@@ -4063,7 +4063,7 @@
       window.__lastBlob = blob;offerCapturedTake(blob,null,needsAudio);
       if (typeof window.simpleSceneRecorded === 'function' && window.simpleSceneRecorded(blob)) return;   // simple mode keeps it on its scene
       // Capture stops without starting playback or reserving the speakers. Use Replay take.
-      $('status').textContent=(wasLiveCapture?'Continuous feed captured':'Recorded')+' '+_encFrames+' frames.';saveCapturedTake(blob,'oneshot',1,Date.now(),null);
+      $('status').textContent=(wasLiveCapture?'Continuous feed captured':'Recorded')+' '+_encFrames+' frames.';saveCapturedTake(blob,_epSlug(),1,Date.now(),null);
     }
     // ===== Takes: shoot point by point. Each take feeds the prompter just its chunk, a clapperboard
     //       slates it, and you keep the best attempt. Chunked by {section} and {take} markers. =====
@@ -7952,5 +7952,5 @@
   </style>
   <script src="ambient-noise.js"></script>
   <script src="production-wizard.js?v=20261224"></script>
-</body>
+<script defer src="/project-library.js?v=20261224"></script></body>
 </html>

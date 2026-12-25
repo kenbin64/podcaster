@@ -1,0 +1,11 @@
+# Local project library
+
+Use the integrated local preview server (for example http://127.0.0.1:8996/studio.html). This is not a public file service. The server only listens on loopback. The project directory defaults to Documents/ButterflyFX Media Projects; set PODCASTER_PROJECTS_DIR to choose another local root. Existing recordings in Documents/Podcaster Recordings are not moved or overwritten.
+
+Each project has its own directory with takes and assets. Takes are written exclusively as project_audio_001.webm, project_video_001.webm, and so on. Numbering advances per project and media type. A take may have a WebM video container even when its intended use is narration. Select one or more takes in Project library and Approve selected takes copies them into the applicable asset folder. No original is deleted. The file picker and drag-and-drop import copies additional files into the selected category. The media apps read their local project library from the integrated server and retain their native importers. Video Editor imports into its asset repository before the user drags clips or uses Add to timeline. Animation Studio keeps its sprites and audio importers separate.
+
+Sound Studio can create an independent WAV variant of an approved audio/video recording using local FFmpeg: pitch (-12 to 12 semitones), tempo (0.5x to 2x), and gain (-12 to 12 dB). Pitch and tempo are separate transformations; a limiter protects against clipping. Each output is a new numbered asset. Source files remain untouched. This is editing existing recorded material, not generating new speech or songs. Set PODCASTER_FFMPEG to the path of a local FFmpeg executable if the default installed binary is unavailable.
+
+The integrated Music Studio also reuses its existing native score reader for MusicXML, MXL and supported scanned scores. Local HTTP POST routes require the same origin and validate inputs. Cloud hosting does not access this private local folder; use the separately authenticated shared workspace and explicit file sharing if needed.
+
+Tests: tools/project-library.test.cjs runs against a test recording explicitly selected via PODCASTER_TEST_AUDIO, and PODCASTER_FFMPEG. The browser tests use a simulated microphone. Real microphone and voice recognition behavior still requires the speaker's device test.
