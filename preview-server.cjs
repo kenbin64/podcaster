@@ -15,6 +15,7 @@ const library=new ProjectLibrary(RECORDINGS,fs.existsSync(ffmpeg)?ffmpeg:null);
 const appRoots={'/music/':path.resolve(ROOT,'..','music-studio'),'/video-editor/':path.resolve(ROOT,'..','video-editor'),'/animation/':path.resolve(ROOT,'..','animation-studio')};
 let score=null,scoreBusy=false;try{score=require(path.join(appRoots['/music/'],'agents','score-engine.cjs'));}catch{}
 const sameOrigin=req=>["http://127.0.0.1:"+PORT,"http://localhost:"+PORT].includes(req.headers.origin);
+let audioRoutes=null;try{const agents=path.join(appRoots['/music/'],'agents');const {createAudioRoutes}=require(path.join(agents,'audio-routes.cjs'));audioRoutes=createAudioRoutes({voice:require(path.join(agents,'voice-engine.cjs')),foley:require(path.join(agents,'foley-library.cjs')),sameOrigin});}catch{}
 const sendJSON=(res,status,object)=>{res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(object));};
 async function readJSON(req){let chunks=[],size=0;for await(const part of req){size+=part.length;if(size>65536)throw Error('Request too large');chunks.push(part);}return JSON.parse(Buffer.concat(chunks).toString('utf8'));}
 const MIME = {
@@ -28,6 +29,8 @@ const server = http.createServer((request, response) => {
   // Do not accept remote origins or arbitrary paths. File names are generated here and never overwritten.
   const url = new URL(request.url, 'http://localhost');
   if (!['127.0.0.1:'+PORT,'localhost:'+PORT].includes(request.headers.host)) {response.writeHead(403);response.end();return;}
+  if(audioRoutes&&audioRoutes(request,response,url.pathname))return;
+  if(!audioRoutes&&(/^\/(voice|foley)\//).test(url.pathname)){sendJSON(response,503,{error:'Local Sound Studio service is not installed'});return;}
   if (request.method === 'POST' && url.pathname === '/savescene') {
     if(!sameOrigin(request)){response.writeHead(403);response.end();return;}
     const mime=request.headers['content-type']||'';const length=Number(request.headers['content-length']);
